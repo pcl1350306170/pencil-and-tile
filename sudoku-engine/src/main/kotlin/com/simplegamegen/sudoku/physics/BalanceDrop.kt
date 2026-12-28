@@ -1,0 +1,390 @@
+package com.simplegamegen.sudoku.physics
+
+import com.simplegamegen.sudoku.solver.checkpoint
+import kotlin.math.abs
+import kotlin.math.floor
+import kotlin.random.Random
+
+/** One square of a block. Row 0 is the top row; [BalanceDrop.height] is the base line. */
+data class Cell(val row: Int, val col: Int)
+
+/** A rigid blob of one to four squares. Tapping it takes the whole thing away. */
+data class Block(val id: Int, val cells: List<Cell>, val color: Int)
+
+enum class DropStatus { PLAYING, WON, LOST }
+
+/** A level preset: tower size, how solid it is packed, and which shapes may appear. */
+data class DropLevel(val width: Int, val height: Int, val fill: Int, val shapes: List<List<Pair<Int, Int>>>)
+
+/**
+ * Balance drop: a hexagon rests on a tower of stacked blocks. Tap an exposed block to remove it;
+ * whatever lost its support sinks a row at a time and the hexagon rolls toward the gap. Dig a
+ * shaft all the way down to the base without letting the hexagon roll off the side.
+ *
+ * The simulation is discrete and deterministic — an integer grid, a fixed time step — so a tower
+ * can be seeded, saved, undone and replayed exactly like every other game here.
+ */
+data class BalanceDrop(
+    val seed: Long,
+    val level: Int,
+    val width: Int,
+    val height: Int,
+    val blocks: List<Block>,
+    val hexX: Double,
+    val hexY: Double,
+    val startY: Double,
+    val vx: Double = 0.0,
+    val vy: Double = 0.0,
+    val score: Int = 0,
+    val layers: Int = 1,
+    val moves: Int = 0,
+    val totalBlocks: Int,
+    val status: DropStatus = DropStatus.PLAYING,
+    val lastGain: Int = 0,
+    val lastPerfect: Boolean = false,
+    val lastFell: Int = 0,
+) {
+    init {
+        require(level in LEVELS.indices) { "unknown level $level" }
+        require(width > 1 && height > 1) { "the tower needs a size" }
+        require(blocks.map { it.id }.distinct().size == blocks.size) { "block ids must be unique" }
+        require(blocks.sumOf { it.cells.size } == blocks.flatMap { it.cells }.distinct().size) { "blocks can't share a square" }
+        require(blocks.all { b -> b.cells.isNotEmpty() && b.cells.all { it.row in 0 until height && it.col in 0 until width } }) {
+            "every block needs squares inside the tower"
+        }
+    }
+
+    /** Which block owns a square, if any. */
+    private val placed: Map<Cell, Block> by lazy {
+        buildMap { blocks.forEach { b -> b.cells.forEach { put(it, b) } } }
+    }
+
+    /** The block covering a square, for turning a tap into a move. */
+    fun blockAt(row: Int, col: Int): Int? = placed[Cell(row, col)]?.id
+
+    /** The row the surface shows in [col]. Columns outside the tower report [height] plus a margin. */
+    fun topRow(col: Int): Int {
+        if (col < 0 || col >= width) return height + 60
+        for (row in 0 until height) if (placed.containsKey(Cell(row, col))) return row
+        return height
+    }
+
+    private fun topAt(x: Double): Int = topRow(floor(x).toInt())
+
+    /** The centre height the surface would hold the hexagon at, with the tower's own columns. */
+    private fun restY(x: Double): Double = topRow(floor(x).toInt().coerceIn(0, width - 1)).toDouble() - HEX_RADIUS
+
+    /** Does the base still reach under the hexagon? Beyond its edges it falls freely. */
+    private fun afloat(x: Double): Boolean = x >= 0 && x <= width
+
+    /** A block may be tapped when one of its squares touches open air above or to the side. */
+    fun exposed(block: Block): Boolean = block.cells.any { c ->
+        !placed.containsKey(Cell(c.row - 1, c.col)) || !placed.containsKey(Cell(c.row, c.col - 1)) ||
+            !placed.containsKey(Cell(c.row, c.col + 1))
+    }
+
+    /** Blocks the player can tap right now. */
+    val removable: Set<Int> get() = if (status == DropStatus.PLAYING) blocks.filter { exposed(it) }.map { it.id }.toSet() else emptySet()
+
+    /** The square directly under [cell], or null when something holds the block there. */
+    private fun held(block: Block, cell: Cell, grid: Map<Cell, Int>): Boolean {
+        val below = Cell(cell.row + 1, cell.col)
+        if (below.row >= height) return true
+        val owner = grid[below]
+        return owner != null && owner != block.id
+    }
+
+    /**
+     * One gravity pass: each block with nothing under it sinks a single row, bottom-most first.
+     * Returns the new tower and whether anything moved.
+     */
+    private fun collapseRound(): Pair<BalanceDrop, Boolean> {
+        val grid = HashMap<Cell, Int>()
+        blocks.forEach { b -> b.cells.forEach { grid[it] = b.id } }
+        val sunk = HashMap<Int, Block>()
+        for (block in blocks.sortedByDescending { it.cells.maxOf { c -> c.row } }) {
+            if (block.cells.any { held(block, it, grid) }) continue
+            val dropped = block.cells.map { Cell(it.row + 1, it.col) }
+            if (dropped.any { grid.containsKey(it) && grid.getValue(it) != block.id }) continue
+            block.cells.forEach { grid.remove(it) }
+            dropped.forEach { grid[it] = block.id }
+            sunk[block.id] = block.copy(cells = dropped.sortedWith(compareBy({ it.row }, { it.col })))
+        }
+        if (sunk.isEmpty()) return this to false
+        return copy(blocks = blocks.map { sunk[it.id] ?: it }, lastFell = sunk.size) to true
+    }
+
+    /**
+     * One step of the hexagon: it accelerates down the slope between its two contact points, is
+     * slowed by friction, rides down steps and stops against walls it cannot climb.
+     */
+    private fun rollStep(): BalanceDrop {
+        if (status != DropStatus.PLAYING) return this
+        if (!afloat(hexX)) return freeFall()
+        // The contact squares either side of the hexagon decide which way it tips, and how hard.
+        val left = topAt(hexX - CONTACT)
+        val right = topAt(hexX + CONTACT)
+        var velocity = (vx + GRAVITY * ((right - left) / (2 * CONTACT)) * DT) / (1 + HEX_FRICTION * DT)
+        if (left == right && abs(velocity) < REST_SPEED) velocity = 0.0
+        val x = hexX + velocity * DT
+        val surface = restY(x)
+        if (surface < hexY - 0.0001) {
+            // The next square is taller than the hexagon: it leans on the wall and stops there.
+            return copy(vx = 0.0)
+        }
+        return copy(hexX = x, hexY = surface, vx = velocity, vy = 0.0)
+    }
+
+    /** Gone past the tower's edge: it drops, and the run ends once it leaves the screen. */
+    private fun freeFall(): BalanceDrop {
+        val velocity = vy + GRAVITY * DT
+        val y = hexY + velocity * DT
+        val x = hexX + vx * DT
+        return if (y > height + FALL_OUT) copy(hexX = x, hexY = y, vx = vx, vy = velocity, status = DropStatus.LOST)
+        else copy(hexX = x, hexY = y, vx = vx, vy = velocity)
+    }
+
+    /** Runs gravity and rolling until everything stands still, then scores the drop. */
+    fun settled(): BalanceDrop {
+        var s = this
+        var quiet = 0
+        var tick = 0
+        while (tick < MAX_TICKS && s.status == DropStatus.PLAYING) {
+            val round = s.collapseRound()
+            val before = round.first
+            val after = before.rollStep()
+            val still = !round.second && abs(after.hexX - before.hexX) < 0.001 && abs(after.hexY - before.hexY) < 0.001
+            s = after
+            tick++
+            if (still) { quiet++; if (quiet >= REST_TICKS) break } else quiet = 0
+        }
+        if (s.status != DropStatus.PLAYING) return s
+        if (tick >= MAX_TICKS) s = s.copy(vx = 0.0, vy = 0.0)
+        return s.scoreDrop()
+    }
+
+    /** Layer and centre bonuses, and the win when the hexagon comes to rest on the base. */
+    private fun scoreDrop(): BalanceDrop {
+        val reached = (1 + floor(hexY - startY)).toInt().coerceAtLeast(1)
+        val gained = (reached - layers).coerceAtLeast(0)
+        val centreHit = gained > 0 && abs(hexX - centre()) <= PERFECT
+        val bonus = gained * LAYER_POINTS + if (centreHit) PERFECT_POINTS else 0
+        val landed = afloat(hexX) && abs(restY(hexX) - hexY) < 0.02 &&
+            topRow(floor(hexX).toInt().coerceIn(0, width - 1)) >= height
+        return copy(
+            layers = layers + gained,
+            score = score + bonus,
+            lastGain = bonus,
+            lastPerfect = centreHit,
+            status = if (landed && status == DropStatus.PLAYING) DropStatus.WON else status,
+        )
+    }
+
+    /** The tower's centre line: where a hexagon sits perfectly. */
+    fun centre(): Double = width / 2.0
+
+    /** Takes [id] away and lets the tower answer. Null when it can't be tapped. */
+    fun remove(id: Int): BalanceDrop? {
+        if (status != DropStatus.PLAYING) return null
+        val block = blocks.firstOrNull { it.id == id } ?: return null
+        if (!exposed(block)) return null
+        return copy(
+            blocks = blocks.filterNot { it.id == id },
+            moves = moves + 1,
+            score = score + BLOCK_POINTS,
+            lastGain = BLOCK_POINTS,
+            lastPerfect = false,
+            lastFell = 0,
+        ).settled()
+    }
+
+    /** Rows each block sank since [previous], so the screen can animate the collapse. */
+    fun dropsSince(previous: BalanceDrop): Map<Int, Int> = blocks.mapNotNull { b ->
+        val was = previous.blocks.firstOrNull { it.id == b.id } ?: return@mapNotNull null
+        val rows = b.cells.minOf { it.row } - was.cells.minOf { it.row }
+        if (rows == 0) null else b.id to rows
+    }.toMap()
+
+    /**
+     * The block to tap next: dig under the hexagon first, then toward the middle, and leave the
+     * outermost columns standing so the hexagon can't roll off. Doubles as the in-game hint.
+     */
+    fun dig(): Int? {
+        val column = floor(hexX).toInt().coerceIn(0, width - 1)
+        val canTap = blocks.filter { exposed(it) }
+        val inward = if (column < width / 2) 1 else -1
+        val order = listOf(0, inward, -inward, 2 * inward, 1, -1, 3 * inward, 2, -2)
+        for (step in order) {
+            val c = column + step
+            if (c !in 1 until width - 1) continue
+            val pick = canTap.filter { b -> b.cells.any { it.col == c } }
+                .maxByOrNull { it.cells.maxOf { cell -> cell.row } }
+            if (pick != null) return pick.id
+        }
+        return canTap.filter { b -> b.cells.none { it.col == 0 || it.col == width - 1 } }.minByOrNull { it.id }?.id
+            ?: canTap.minByOrNull { it.id }?.id
+    }
+
+    companion object {
+        /** Hexagon radius in squares, and half the gap between its two contact points. */
+        const val HEX_RADIUS = 0.5
+        const val CONTACT = 0.62
+
+        const val GRAVITY = 16.0
+        const val HEX_FRICTION = 3.4
+        const val DT = 1.0 / 60
+        const val REST_SPEED = 0.02
+        const val REST_TICKS = 10
+        const val MAX_TICKS = 260
+        const val FALL_OUT = 1.6
+
+        const val BLOCK_POINTS = 10
+        const val LAYER_POINTS = 50
+        const val PERFECT_POINTS = 20
+
+        /** How close to the centre line counts as a perfect drop, in squares. */
+        const val PERFECT = 0.25
+
+        private val Square = listOf(listOf(0 to 0, 0 to 1, 1 to 0, 1 to 1))
+        private val Row3 = listOf(listOf(0 to 0, 0 to 1, 0 to 2))
+        private val Corner = listOf(listOf(0 to 0, 1 to 0, 1 to 1), listOf(0 to 0, 0 to 1, 1 to 1))
+        private val Row4 = listOf(listOf(0 to 0, 0 to 1, 0 to 2, 0 to 3))
+        private val Tee = listOf(listOf(0 to 0, 0 to 1, 0 to 2, 1 to 1))
+        private val Skew = listOf(listOf(0 to 0, 0 to 1, 1 to 1, 1 to 2), listOf(0 to 1, 1 to 0, 1 to 1))
+
+        /** Easy stands in neat blocks; the harder levels are taller and packed with shapes that tip. */
+        val LEVELS = listOf(
+            DropLevel(6, 10, 78, Square + Row3 + Corner),
+            DropLevel(7, 12, 70, Square + Row3 + Corner + Row4 + Tee),
+            DropLevel(8, 14, 64, Square + Row3 + Corner + Row4 + Tee + Skew),
+        )
+
+        /** Builds a tower that stands still on its own and can actually be solved. */
+        fun generate(seed: Long, setting: Int): BalanceDrop {
+            require(setting in LEVELS.indices)
+            for (try_ in 0 until 200) build(seed + try_ * 7_919L, setting).board?.let { return it }
+            error("Couldn't build a Balance drop tower for setting $setting")
+        }
+
+        /** One build, then the same checks the generator makes. Null board means "try again". */
+        fun attempt(seed: Long, setting: Int): BalanceDrop? = build(seed, setting).board
+
+        private fun build(seed: Long, setting: Int): Trace {
+            checkpoint()
+            val spec = LEVELS[setting]
+            val random = Random(seed)
+            val w = spec.width
+            val h = spec.height
+
+            // A skyline of solid columns: no ceilings, no buried holes.
+            val heights = IntArray(w)
+            var cur = h * 3 / 4
+            for (c in 0 until w) {
+                cur = (cur + random.nextInt(-2, 3)).coerceIn(h / 3, h - 1)
+                heights[c] = cur
+            }
+            val middle = w / 2
+            val top = heights.max()
+            if (top < 4) return Trace(null, "flat")
+            heights[middle] = top
+            heights[middle + 1] = top
+            if (middle > 0) heights[middle - 1] = maxOf(heights[middle - 1], top - 1)
+            if (middle + 2 < w) heights[middle + 2] = maxOf(heights[middle + 2], top - 1)
+
+            val cells = mutableSetOf<Cell>()
+            for (c in 0 until w) {
+                val surface = h - heights[c]
+                val thin = random.nextInt(100) >= spec.fill
+                val from = if (thin) (surface + 1 + random.nextInt(2)).coerceAtMost(h - 1) else surface
+                for (row in from until h) cells += Cell(row, c)
+            }
+            // Keep the hexagon's plateau solid.
+            for (c in middle..middle + 1) for (row in h - top until h) cells += Cell(row, c)
+
+            // Merge the skyline squares into blocks of one to four squares.
+            val used = mutableSetOf<Cell>()
+            val blocks = mutableListOf<Block>()
+            var id = 0
+            for (cell in cells.sortedWith(compareBy({ it.row }, { it.col }))) {
+                if (cell in used) continue
+                val shape = spec.shapes.shuffled(random)
+                    .map { s -> s.map { Cell(cell.row + it.first, cell.col + it.second) } }
+                    .firstOrNull { s -> s.all { it in cells && it !in used } } ?: listOf(cell)
+                used += shape
+                blocks += Block(id++, shape.sortedWith(compareBy({ it.row }, { it.col })), random.nextInt(COLORS))
+            }
+
+            val plate = (h - top).toDouble() - HEX_RADIUS
+            val board = BalanceDrop(
+                seed = seed, level = setting, width = w, height = h, blocks = blocks,
+                hexX = middle + 1.0, hexY = plate, startY = plate,
+                totalBlocks = blocks.size,
+            )
+
+            // It must start still, and a plain dig must be able to deliver the hexagon.
+            val still = board.settled()
+            if (still.status != DropStatus.PLAYING) return Trace(null, "drift:${still.status}")
+            if (abs(still.hexX - board.hexX) > 0.01 || abs(still.hexY - board.hexY) > 0.01) return Trace(null, "moved")
+            if (still.blocks != board.blocks) return Trace(null, "sank")
+            val run = board.playOut()
+            return if (run == DropStatus.WON) Trace(board, "ok") else Trace(null, "dig:$run")
+        }
+
+        /** What the last build attempt decided, for tests and diagnostics. */
+        data class Trace(val board: BalanceDrop?, val why: String)
+
+        /** Builds once and reports why it was accepted or dropped. */
+        fun probe(seed: Long, setting: Int): Trace = build(seed, setting)
+
+        /**
+         * Runs the obvious strategy — always undercut the column the hexagon sits on — and reports
+         * how the tower ended. A board the greedy dig can deliver counts as solvable.
+         */
+        fun BalanceDrop.playOut(): DropStatus {
+            var s = this
+            var guard = totalBlocks + 2
+            while (s.status == DropStatus.PLAYING && guard-- > 0) {
+                val pick = s.dig() ?: break
+                s = s.remove(pick) ?: break
+            }
+            return s.status
+        }
+
+        /** Colour choices for the blocks, low saturation so the hexagon stays the focus. */
+        const val COLORS = 6
+    }
+}
+
+/** Versioned text save: the tower, the hexagon and the score. Validated on the way back in. */
+object BalanceDropCodec {
+    fun encode(g: BalanceDrop): String = listOf(
+        "1", g.seed.toString(), g.level.toString(), "${g.width}x${g.height}",
+        g.blocks.joinToString(";") { b -> "${b.id},${b.color}:" + b.cells.joinToString(",") { c -> "${c.row}.${c.col}" } },
+        "${g.hexX},${g.hexY},${g.vx},${g.vy},${g.startY}",
+        "${g.score},${g.layers},${g.moves},${g.totalBlocks},${g.status.name},${g.lastGain},${g.lastPerfect},${g.lastFell}",
+    ).joinToString("\n")
+
+    fun decode(text: String): BalanceDrop? = try {
+        val lines = text.split('\n')
+        require(lines.size == 7 && lines[0] == "1")
+        val size = lines[3].split('x')
+        val ball = lines[5].split(',')
+        val tally = lines[6].split(',')
+        BalanceDrop(
+            seed = lines[1].toLong(), level = lines[2].toInt(),
+            width = size[0].toInt(), height = size[1].toInt(),
+            blocks = if (lines[4].isEmpty()) emptyList() else lines[4].split(';').map { part ->
+                val head = part.substringBefore(':')
+                val cells = part.substringAfter(':').split(',').map { Cell(it.substringBefore('.').toInt(), it.substringAfter('.').toInt()) }
+                Block(head.substringBefore(',').toInt(), cells, head.substringAfter(',').toInt())
+            },
+            hexX = ball[0].toDouble(), hexY = ball[1].toDouble(), vx = ball[2].toDouble(), vy = ball[3].toDouble(),
+            startY = ball[4].toDouble(),
+            score = tally[0].toInt(), layers = tally[1].toInt(), moves = tally[2].toInt(),
+            totalBlocks = tally[3].toInt(), status = DropStatus.valueOf(tally[4]),
+            lastGain = tally[5].toInt(), lastPerfect = tally[6].toBoolean(), lastFell = tally[7].toInt(),
+        )
+    } catch (_: Exception) {
+        null
+    }
+}

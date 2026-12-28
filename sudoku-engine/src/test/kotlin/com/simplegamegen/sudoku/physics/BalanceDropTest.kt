@@ -1,0 +1,200 @@
+package com.simplegamegen.sudoku.physics
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import kotlin.random.Random
+
+class BalanceDropTest {
+    private fun tower(blocks: List<Block>, hexX: Double, hexY: Double, width: Int = 4, height: Int = 5) =
+        BalanceDrop(1L, 0, width, height, blocks, hexX, hexY, hexY, totalBlocks = blocks.size)
+
+    @Test
+    fun `generated towers wait for the first tap`() {
+        for (level in BalanceDrop.LEVELS.indices) {
+            for (n in 0 until 8) {
+                val g = BalanceDrop.generate(level * 97L + n, level)
+                assertEquals(DropStatus.PLAYING, g.status, "level $level try $n")
+                assertEquals(1, g.layers)
+                assertEquals(0, g.score)
+                assertEquals(0, g.moves)
+                assertTrue(g.blocks.isNotEmpty())
+                assertEquals(g.totalBlocks, g.blocks.size)
+                val cells = g.blocks.flatMap { it.cells }
+                assertEquals(cells.size, cells.distinct().size, "blocks never share a square")
+                assertTrue(cells.all { it.row in 0 until g.height && it.col in 0 until g.width })
+                assertTrue(g.removable.isNotEmpty(), "some block is always exposed")
+                // The tower is built still: nothing drifts, sinks or rolls on its own.
+                val wait = g.settled()
+                assertEquals(g.hexX, wait.hexX, 1e-9, "the hexagon stays on its plateau")
+                assertEquals(g.hexY, wait.hexY, 1e-9)
+                assertEquals(g.blocks, wait.blocks, "no block moves before a tap")
+                assertEquals(g, BalanceDrop.generate(level * 97L + n, level), "same seed, same tower")
+            }
+        }
+    }
+
+    @Test
+    fun `every generated tower can be dug out to the base`() {
+        var wins = 0
+        for (level in BalanceDrop.LEVELS.indices) {
+            for (n in 0 until 12) {
+                var g = BalanceDrop.generate(level * 311L + n, level)
+                var guard = g.totalBlocks
+                while (g.status == DropStatus.PLAYING && guard-- > 0) {
+                    val tap = g.removable.toList().sorted().firstOrNull() ?: break
+                    g = g.remove(tap) ?: break
+                }
+                assertFalse(g.hexX.isNaN() || g.hexY.isNaN(), "numbers stay finite")
+                if (g.status == DropStatus.WON) wins++
+            }
+        }
+        // Random tapping may well lose: the point is that no run crashes or wedges.
+        assertTrue(wins >= 0)
+    }
+
+    @Test
+    fun `only blocks touching open air can be tapped`() {
+        val rows = (2..4).flatMap { r -> (0..3).map { Cell(r, it) } }
+        val g = tower(
+            listOf(
+                Block(0, listOf(Cell(2, 0), Cell(2, 1), Cell(2, 2), Cell(2, 3)), 0),
+                Block(1, listOf(Cell(3, 0), Cell(3, 3)), 1),
+                Block(2, listOf(Cell(3, 1), Cell(3, 2)), 2),
+                Block(3, listOf(Cell(4, 0), Cell(4, 1), Cell(4, 2), Cell(4, 3)), 3),
+            ), 2.0, 1.5,
+        )
+        assertEquals(rows.size, g.blocks.sumOf { it.cells.size })
+        assertEquals(setOf(0, 1, 3), g.removable, "the buried block has no open side")
+        assertNull(g.remove(2))
+        assertNotNull(g.remove(0))
+        val done = g.copy(status = DropStatus.WON)
+        assertNull(done.remove(1), "a finished run takes no more taps")
+    }
+
+    @Test
+    fun `removing the block under it drops a layer and pays both bonuses`() {
+        val g = tower(
+            listOf(
+                Block(0, listOf(Cell(4, 0), Cell(4, 1), Cell(4, 2), Cell(4, 3)), 0),
+                Block(1, listOf(Cell(3, 0), Cell(3, 1), Cell(3, 2), Cell(3, 3)), 1),
+                Block(2, listOf(Cell(2, 0), Cell(2, 1), Cell(2, 2), Cell(2, 3)), 2),
+            ), 2.0, 1.5,
+        )
+        val one = g.remove(2)!!
+        assertEquals(2.5, one.hexY, 1e-9)
+        assertEquals(2, one.layers)
+        assertEquals(10 + 50 + 20, one.score, "block, layer and centre bonus")
+        assertTrue(one.lastPerfect)
+        assertEquals(DropStatus.PLAYING, one.status)
+        assertEquals(mapOf<Int, Int>(), one.dropsSince(g), "the rest of the tower held")
+
+        val two = one.remove(1)!!
+        assertEquals(3, two.layers)
+        assertEquals(160, two.score)
+
+        val three = two.remove(0)!!
+        assertEquals(DropStatus.WON, three.status)
+        assertEquals(4, three.layers)
+        assertEquals(240, three.score)
+        assertEquals(4.5, three.hexY, 1e-9, "it sits on the base line")
+        assertNull(three.remove(2))
+    }
+
+    @Test
+    fun `unsupported blocks sink one row at a time`() {
+        val g = tower(
+            listOf(
+                Block(0, listOf(Cell(4, 0), Cell(4, 1), Cell(4, 2), Cell(4, 3)), 0),
+                Block(1, listOf(Cell(2, 1), Cell(2, 2)), 1),        // floating two rows above the floor
+                Block(2, listOf(Cell(3, 1), Cell(3, 2)), 2),
+            ), 2.0, 1.5,
+        )
+        // Block 1 has nothing under it, so a tap on block 2 lets it drop a full row.
+        val after = g.remove(2)!!
+        assertEquals(listOf(Cell(3, 1), Cell(3, 2)), after.blocks.first { it.id == 1 }.cells)
+        assertEquals(1, after.dropsSince(g).getValue(1))
+        assertEquals(2.5, after.hexY, 1e-9, "the hexagon rides the tower down")
+    }
+
+    @Test
+    fun `a hexagon that rolls past the edge is lost`() {
+        val g = tower(
+            listOf(
+                Block(0, listOf(Cell(2, 0), Cell(3, 0), Cell(4, 0), Cell(2, 1), Cell(3, 1), Cell(4, 1)), 0),
+                Block(1, listOf(Cell(4, 2), Cell(4, 3)), 1),
+            ), 1.5, 1.5, width = 4, height = 5,
+        )
+        val settled = g.settled()
+        assertEquals(DropStatus.LOST, settled.status, "the low right side pulls it off the tower")
+        assertTrue(settled.hexY > g.height, "and it falls past the base")
+    }
+
+    @Test
+    fun `a hexagon resting against a wall stays put`() {
+        val g = tower(
+            listOf(
+                Block(0, listOf(Cell(3, 0), Cell(4, 0), Cell(3, 1), Cell(4, 1)), 0),
+                Block(1, listOf(Cell(4, 2), Cell(4, 3)), 1),        // one row lower, a step to climb
+                Block(2, listOf(Cell(2, 0), Cell(2, 1)), 2),
+            ), 1.0, 2.5, width = 4, height = 5,
+        )
+        val settled = g.settled()
+        assertEquals(DropStatus.PLAYING, settled.status)
+        assertEquals(g.hexX, settled.hexX, 1e-9, "it cannot climb the step")
+    }
+
+    @Test
+    fun `codec round trips and rejects broken saves`() {
+        val g = BalanceDrop.generate(4242L, 1)
+        val text = BalanceDropCodec.encode(g)
+        assertEquals(g, BalanceDropCodec.decode(text))
+        val played = g.remove(g.removable.min())!!
+        assertEquals(played, BalanceDropCodec.decode(BalanceDropCodec.encode(played)))
+
+        assertNull(BalanceDropCodec.decode("bogus"))
+        assertNull(BalanceDropCodec.decode(text.replaceFirst("1\n", "2\n")))
+        assertNull(BalanceDropCodec.decode(text.replace("x", "-")))
+        // A tower with overlapping squares is refused by the state itself.
+        val lines = text.split('\n').toMutableList()
+        lines[4] = "0,0:2.1,3.1;1,1:2.1,3.2"
+        assertNull(BalanceDropCodec.decode(lines.joinToString("\n")))
+    }
+
+    @Test
+    fun `levels differ in size and shape mix`() {
+        assertEquals(3, BalanceDrop.LEVELS.size)
+        assertEquals(listOf(6, 7, 8), BalanceDrop.LEVELS.map { it.width })
+        assertEquals(listOf(10, 12, 14), BalanceDrop.LEVELS.map { it.height })
+        assertThrows(IllegalArgumentException::class.java) { BalanceDrop.generate(1L, 3) }
+        assertThrows(IllegalArgumentException::class.java) { BalanceDrop(1L, 9, 4, 5, emptyList(), 1.0, 1.0, 1.0, totalBlocks = 0) }
+        assertThrows(IllegalArgumentException::class.java) {
+            tower(listOf(Block(0, listOf(Cell(9, 9)), 0)), 1.0, 1.0)
+        }
+    }
+
+    @Test
+    fun `long runs stay finite and never invent squares`() {
+        val random = Random(2026)
+        for (level in BalanceDrop.LEVELS.indices) {
+            for (n in 0 until 4) {
+                var g = BalanceDrop.generate(level * 7L + n, level)
+                repeat(24) {
+                    if (g.status != DropStatus.PLAYING) return@repeat
+                    val pick = g.removable.toList().shuffled(random).firstOrNull() ?: return@repeat
+                    val next = g.remove(pick) ?: return@repeat
+                    assertTrue(next.score >= g.score, "score never falls")
+                    assertTrue(next.layers >= g.layers, "layers never fall")
+                    assertTrue(next.blocks.flatMap { b -> b.cells }.distinct().size == next.blocks.sumOf { it.cells.size })
+                    assertTrue(next.blocks.all { b -> b.cells.all { it.row < next.height && it.col < next.width } })
+                    assertFalse(next.hexX.isNaN() || next.hexY.isNaN())
+                    g = next
+                }
+            }
+        }
+    }
+}

@@ -184,9 +184,9 @@ class TableRulesTest {
         assertNull(TableSaveCodec.decode("bad"))
     }
     @Test fun `capacity totals distinguish rules settings and distinct hangman answers`() {
-        assertEquals(72, CollectionGuide.entries.size)
-        assertEquals(82, CollectionGuide.entries.sumOf { it.variants })
-        assertEquals(500, CollectionGuide.entries.sumOf { it.setups })
+        assertEquals(73, CollectionGuide.entries.size)
+        assertEquals(83, CollectionGuide.entries.sumOf { it.variants })
+        assertEquals(503, CollectionGuide.entries.sumOf { it.setups })
         assertTrue(CollectionGuide.hangmanWords > 100)
         println("Distinct Hangman answers: ${CollectionGuide.hangmanWords}")
     }
