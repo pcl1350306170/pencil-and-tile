@@ -168,6 +168,106 @@ class BalanceDropTest {
     }
 
     @Test
+    fun `a plank hanging past one support topples onto its side`() {
+        val g = tower(
+            listOf(
+                Block(0, listOf(Cell(3, 0), Cell(4, 0), Cell(3, 1), Cell(4, 1)), 0),   // the stump
+                Block(1, listOf(Cell(2, 0), Cell(2, 1), Cell(2, 2), Cell(2, 3)), 1),   // the plank
+            ), 1.0, 2.1, width = 4, height = 5,
+        )
+        val settled = g.settled()
+        val plank = settled.blocks.first { it.id == 1 }
+        assertEquals(listOf(2), plank.cells.map { it.col }.distinct(), "it swung down the stump's right face")
+        assertEquals(listOf(1, 2, 3, 4), plank.cells.map { it.row }.sorted(), "as a standing column of four")
+        assertEquals(g.hexX, settled.hexX, 1e-9, "and it took nothing with it")
+        val topplies = settled.topplesSince(g)
+        assertEquals(1, topplies.size)
+        assertEquals(1, topplies.getValue(1).dir)
+        assertEquals(Cell(2, 1), topplies.getValue(1).pivot)
+        assertEquals(90, topplies.getValue(1).turn, "a full quarter turn, not a slide")
+        assertEquals(listOf(1, 2, 3, 4), topplies.getValue(1).swing.map { it.row }.sorted())
+        assertNothingFloats(settled)
+    }
+
+    @Test
+    fun `a plank bridging a hole on two supports stays level`() {
+        val g = tower(
+            listOf(
+                Block(0, listOf(Cell(4, 0), Cell(4, 3)), 0),
+                Block(1, listOf(Cell(3, 0), Cell(3, 1), Cell(3, 2), Cell(3, 3)), 1),
+            ), 2.0, 2.1, width = 4, height = 5,
+        )
+        val settled = g.settled()
+        assertEquals(g.blocks, settled.blocks, "both ends are held, so the middle may hang")
+        assertTrue(settled.topplesSince(g).isEmpty())
+    }
+
+    @Test
+    fun `a block with no room to swing slides into the gap or sheds the overhang`() {
+        val g = tower(
+            listOf(
+                Block(0, listOf(Cell(4, 1)), 0),
+                Block(1, listOf(Cell(3, 0), Cell(3, 1), Cell(3, 2), Cell(3, 3)), 1),
+            ), 1.0, 2.1, width = 4, height = 5,
+        )
+        val settled = g.settled()
+        assertNothingFloats(settled)
+        val tips = settled.topplesSince(g)
+        assertTrue(tips.isNotEmpty() || settled.blocks.size > 2, "the arm either swings in or breaks off")
+        assertTrue(settled.blocks.sumOf { it.cells.size } <= 5, "no square is invented on the way down")
+    }
+
+    @Test
+    fun `a block with room to spare swings over instead of breaking`() {
+        // Two rows of clear air to the right of the pivot: the plank can lie down.
+        val g = tower(
+            listOf(
+                Block(0, listOf(Cell(4, 1), Cell(4, 2)), 0),
+                Block(1, listOf(Cell(2, 1), Cell(2, 2), Cell(2, 3)), 1),
+            ), 2.0, 1.1, width = 5, height = 5,
+        )
+        val settled = g.settled()
+        val tips = settled.topplesSince(g)
+        assertEquals(1, tips.size, "the plank turned, nothing broke off")
+        assertEquals(90, tips.getValue(1).turn)
+        assertEquals(1, tips.getValue(1).swing.map { it.col }.distinct().size, "it ended up standing up")
+        assertEquals(settled.blocks.size, g.blocks.size, "no extra pieces")
+        assertNothingFloats(settled)
+    }
+
+    /** Every square either rests on the base or has a square under it. */
+    private fun assertNothingFloats(g: BalanceDrop) {
+        val held = g.blocks.flatMap { it.cells }.toSet()
+        for (square in held) {
+            val below = Cell(square.row + 1, square.col)
+            assertTrue(below.row >= g.height || below in held, "$square hangs over thin air")
+        }
+    }
+
+    @Test
+    fun `a long dig stays finite as blocks topple and break`() {
+        val random = Random(7331)
+        for (level in BalanceDrop.LEVELS.indices) {
+            for (n in 0 until 6) {
+                var g = BalanceDrop.generate(level * 613L + n, level)
+                var guard = g.totalBlocks + 8
+                val squares = g.blocks.sumOf { it.cells.size }
+                while (g.status == DropStatus.PLAYING && guard-- > 0) {
+                    val pick = g.removable.toList().shuffled(random).firstOrNull() ?: break
+                    val next = g.remove(pick) ?: break
+                    assertTrue(next.blocks.size <= squares, "breaking off cannot outgrow the squares")
+                    assertTrue(next.blocks.sumOf { it.cells.size } <= squares,
+                        "toppling moves squares, it never makes new ones")
+                    assertEquals(next.blocks.flatMap { it.cells }.distinct().size,
+                        next.blocks.sumOf { it.cells.size }, "no square ends up in two blocks")
+                    assertFalse(next.hexX.isNaN() || next.hexY.isNaN())
+                    g = next
+                }
+            }
+        }
+    }
+
+    @Test
     fun `codec round trips and rejects broken saves`() {
         val g = BalanceDrop.generate(4242L, 1)
         val text = BalanceDropCodec.encode(g)
