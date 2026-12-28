@@ -2880,3 +2880,44 @@ Number slide	数字华容道	スライドパズル	Puzle deslizante	Schiebepuzzl
 Slide the digits in order	滑动数字，按顺序排好				
 Slide the numbers back into order around one empty square.	滑动数字，绕着一个空格把它们按顺序排好。				
 Tap a tile in the empty square's row or column to slide it into the gap.	点击空格所在行或列的数字，把它滑进空位。				
+Xiaotangtang's number games	小糖糖的数字游戏	小糖糖の数字ゲーム	Juegos numéricos de Xiaotangtang	Xiaotangtangs Zahlenspiele
+Big number calculator	大数计算器	大きな数の電卓	Calculadora de números grandes	Großzahl-Rechner
+24 significant digits	24 位有效数字	有効数字24桁	24 cifras significativas	24 signifikante Stellen
+Copy result	复制结果	結果をコピー	Copiar resultado	Ergebnis kopieren
+Copied	已复制	コピーしました	Copiado	Kopiert
+Up to 24 significant digits	上限 24 位有效数字	有効数字24桁まで	Hasta 24 cifras significativas	Bis zu 24 signifikante Stellen
+Exact value	精确值	正確な値	Valor exacto	Exakter Wert
+Truncated to 24 significant digits (not exact)	已截断至 24 位有效数字（非精确值）	有効数字24桁で切り捨て（正確な値ではありません）	Truncado a 24 cifras significativas (no exacto)	Auf 24 signifikante Stellen gekürzt (nicht exakt)
+Press C to clear · ⌫ goes back to edit	按 C 清零 · 按 ⌫ 返回修改	Cでクリア・⌫で修正に戻る	Pulsa C para borrar · ⌫ vuelve a editar	C zum Löschen · ⌫ zurück zum Ändern
+Can't divide by 0	不能除以 0	0では割れません	No se puede dividir entre 0	Division durch 0 nicht möglich
+Over the 24-digit precision limit	超出 24 位精度上限	24桁の精度上限を超えました	Supera el límite de 24 cifras	Über der 24-stelligen Genauigkeitsgrenze
+Backspace	退格	バックスペース	Retroceso	Rücktaste
+Change sign	正负号	符号の反転	Cambiar signo	Vorzeichen
+Decimal point	小数点	小数点	Punto decimal	Dezimalpunkt
+Divide	除	割る	Dividir	Dividieren
+Multiply	乘	掛ける	Multiplicar	Multiplizieren
+Subtract	减	引く	Restar	Subtrahieren
+Add	加	足す	Sumar	Addieren
+Equals	等于	イコール	Igual	Gleich
+A pocket calculator that stays exact up to 24 significant digits.	一台最多保持 24 位有效数字精确值的袖珍计算器。	有効数字24桁まで正確に計算できる電卓です。	Una calculadora de bolsillo exacta hasta 24 cifras significativas.	Ein Taschenrechner, der bis zu 24 signifikante Stellen exakt bleibt.
+Type a number, tap an operator (+, −, × or ÷), type the next number, then tap = to see the answer.	输入一个数，点运算符（+、−、× 或 ÷），再输入下一个数，然后点 = 查看答案。	数を入力し、演算子（+、−、×、÷）を押し、次の数を入力してから = を押すと答えが出ます。	Escribe un número, toca un operador (+, −, × o ÷), escribe el siguiente número y toca = para ver la respuesta.	Zahl eingeben, einen Operator (+, −, × oder ÷) antippen, die nächste Zahl eingeben und dann = für das Ergebnis.
+Numbers are kept exact; an answer that needs more than 24 significant digits is cut to 24 and marked ≈.	所有数字都保持精确；答案超过 24 位有效数字时会被截断到 24 位并标上 ≈。	数値は正確に保たれます。有効数字が24桁を超える答えは24桁に切り捨てられ、≈ が付きます。	Los números se guardan con exactitud; una respuesta que necesita más de 24 cifras significativas se corta a 24 y se marca con ≈.	Zahlen bleiben exakt; ein Ergebnis, das mehr als 24 signifikante Stellen braucht, wird auf 24 gekürzt und mit ≈ markiert.
+Each typed number can hold up to 24 significant digits; an answer that would need more is shown as an overflow error.	每个输入的数字最多 24 位有效数字；计算结果需要更多位时会提示超出精度上限。	入力できる数は有効数字24桁までです。それを超える答えは桁あふれエラーになります。	Cada número escrito admite hasta 24 cifras significativas; una respuesta que necesite más muestra un error de desbordamiento.	Jede eingegebene Zahl kann bis zu 24 signifikante Stellen haben; ein Ergebnis, das mehr bräuchte, zeigt einen Überlauf-Fehler.
+Dividing by 0 shows an error; ± flips the sign, ⌫ deletes the last digit and C clears everything.	除以 0 会报错；± 切换正负号，⌫ 删除最后一位，C 全部清零。	0で割るとエラーになります。± は符号を反転、⌫ は最後の1桁を消し、C はすべてクリアします。	Dividir entre 0 muestra un error; ± cambia el signo, ⌫ borra la última cifra y C lo borra todo.	Teilen durch 0 zeigt einen Fehler; ± wechselt das Vorzeichen, ⌫ löscht die letzte Ziffer und C löscht alles.
+Tap = again to repeat the same operation on the new answer: 2 + 3 = gives 5, then 8, then 11.	再按一次 = 会用新答案重复刚才的运算：2 + 3 = 得到 5，再按得到 8，再按得到 11。	= をもう一度押すと、新しい答えで同じ計算を繰り返します。2 + 3 = で 5、次に 8、次に 11。	Toca = otra vez para repetir la misma operación sobre la nueva respuesta: 2 + 3 = da 5, luego 8 y luego 11.	Noch einmal = wiederholt die letzte Rechnung mit dem neuen Ergebnis: 2 + 3 = ergibt 5, dann 8, dann 11.
+After an answer, tap an operator to keep calculating with that answer.	得到答案后，点一个运算符就能继续用这个答案计算。	答えが出たあとに演算子を押すと、その答えを使って計算を続けられます。	Después de una respuesta, toca un operador para seguir calculando con ella.	Nach einem Ergebnis tippe auf einen Operator, um mit diesem Ergebnis weiterzurechnen.
+Copy result puts the plain number on the clipboard, with no thousands commas.	“复制结果”会把不带千分位逗号的纯数字复制到剪贴板。	「結果をコピー」は、桁区切りのカンマなしの数字をクリップボードにコピーします。	Copiar resultado copia al portapapeles el número sin comas de millares.	Ergebnis kopieren legt die reine Zahl ohne Tausenderpunkte in die Zwischenablage.
+This is a pocket calculator for very big and very small numbers: it holds up to 24 significant digits, far more than an ordinary phone calculator.	这是一台能算很大和很小的数的袖珍计算器：它最多能容纳 24 位有效数字，比普通手机计算器多得多。	とても大きな数も小さな数も扱える電卓です。有効数字24桁まで扱え、ふつうのスマホの電卓よりずっと多く計算できます。	Esta es una calculadora de bolsillo para números muy grandes y muy pequeños: admite hasta 24 cifras significativas, muchas más que una calculadora normal de móvil.	Das ist ein Taschenrechner für sehr große und sehr kleine Zahlen: Er hält bis zu 24 signifikante Stellen, viel mehr als ein gewöhnlicher Handy-Rechner.
+Tap 7 to start a sum.	点 7 开始一道加法。	7 を押して足し算を始めましょう。	Toca 7 para empezar una suma.	Tippe auf 7, um eine Summe zu beginnen.
+Tap + to say you want to add.	点 + 表示要相加。	足し算をするので + を押します。	Toca + para indicar que quieres sumar.	Tippe auf +, um addieren zu wollen.
+Tap 8 as the second number.	点 8 作为第二个数。	2つ目の数として 8 を押します。	Toca 8 como segundo número.	Tippe auf 8 als zweite Zahl.
+Tap = to see the answer.	点 = 查看答案。	= を押して答えを見ます。	Toca = para ver la respuesta.	Tippe auf =, um das Ergebnis zu sehen.
+A 24-digit number like this one is still shown exactly. Only when an answer needs a 25th digit is it cut to 24 and marked ≈, or refused as an overflow.	像这样 24 位的数字仍然可以精确显示。只有当答案需要第 25 位数字时，才会被截断到 24 位并标上 ≈，或者作为溢出被拒绝。	このような24桁の数も正確に表示されます。答えに25桁目が必要になったときだけ、24桁に切り捨てて ≈ を付け、または桁あふれとして拒否します。	Un número de 24 cifras como este todavía se muestra exacto. Solo cuando una respuesta necesita una cifra número 25 se corta a 24 y se marca con ≈, o se rechaza por desbordamiento.	Eine 24-stellige Zahl wie diese wird noch exakt angezeigt. Erst wenn ein Ergebnis eine 25. Stelle bräuchte, wird es auf 24 gekürzt und mit ≈ markiert oder als Überlauf abgelehnt.
+7 is on the display.	屏幕上显示 7。	画面に 7 が表示されました。	La pantalla muestra 7.	Auf dem Display steht 7.
+7 sits at the left of the second row of keys.	7 在第二行按键的最左边。	7 はキーの2行目の左端にあります。	El 7 está a la izquierda de la segunda fila de teclas.	Die 7 sitzt links in der zweiten Tastenreihe.
+The display shows 7 +, ready for the second number.	屏幕显示 7 +，等待第二个数。	画面に 7 + と表示され、2つ目の数を待っています。	La pantalla muestra 7 +, lista para el segundo número.	Das Display zeigt 7 + und wartet auf die zweite Zahl.
+The + key is on the right, below × and −.	+ 键在右侧，位于 × 和 − 的下方。	+ キーは右側、× と − の下にあります。	La tecla + está a la derecha, debajo de × y −.	Die +-Taste ist rechts, unter × und −.
+Now the sum reads 7 + 8.	现在算式是 7 + 8。	これで式は 7 + 8 になりました。	Ahora la suma dice 7 + 8.	Jetzt steht die Summe 7 + 8 da.
+15. Exact, because it fits easily in 24 digits.	15。这是精确值，因为它轻松装在 24 位之内。	15 です。24桁にゆうに収まるので正確な値です。	15. Exacto, porque cabe de sobra en 24 cifras.	15. Exakt, denn es passt mühelos in 24 Stellen.
+The = key is the tall key in the bottom-right corner.	= 键是右下角那个加高的按键。	= キーは右下にある縦長のキーです。	La tecla = es la tecla alta de la esquina inferior derecha.	Die =-Taste ist die hohe Taste unten rechts.
+Try 1 ÷ 3: the answer is 0.333…, cut to 24 threes and marked ≈.	试试 1 ÷ 3：答案是 0.333…，截断到 24 个 3 并标上 ≈。	1 ÷ 3 を試してみましょう。答えは 0.333… で、24個の3に切り捨てられ ≈ が付きます。	Prueba 1 ÷ 3: la respuesta es 0.333…, cortada a 24 treses y marcada con ≈.	Probiere 1 ÷ 3: Das Ergebnis ist 0.333…, auf 24 Dreien gekürzt und mit ≈ markiert.

@@ -4,6 +4,7 @@ import com.simplegamegen.sudoku.logic.LogicKind
 import com.simplegamegen.sudoku.tabletop.TableGame
 
 enum class GameGroup(val title: String) {
+    KIDS("Xiaotangtang's number games"),
     NUMBERS("Number puzzles"), WORDS("Word games"), TABLE("Cards and tiles"), BOARD("Board and strategy"),
     /** Paper-and-pencil games. */
     CLASSICS("Classics"), ARCADE("Arcade")
@@ -78,7 +79,8 @@ enum class GameId(val title: String, val route: String, val blurb: String, val g
     TRID("Tri-D Chess", "play_TRID", "Movable attack boards", GameGroup.BOARD),
     RAUMSCHACH("Raumschach", "play_RAUMSCHACH", "5×5×5 with a unicorn", GameGroup.BOARD),
     KNIFE_FLIP("Knife Flip", "play_KNIFE_FLIP", "Toss and stick", GameGroup.ARCADE),
-    NUMBER_SLIDE("Number slide", "play_NUMBER_SLIDE", "Slide the digits in order", GameGroup.NUMBERS);
+    NUMBER_SLIDE("Number slide", "play_NUMBER_SLIDE", "Slide the digits in order", GameGroup.NUMBERS),
+    CALCULATOR("Big number calculator", "calculator", "24 significant digits", GameGroup.KIDS);
 
     /** Variants are reached inside their family rather than duplicated on the home screen. */
     val parent: GameId? get() = when (this) {

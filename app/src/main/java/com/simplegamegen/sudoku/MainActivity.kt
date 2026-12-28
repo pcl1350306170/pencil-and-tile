@@ -29,6 +29,7 @@ import com.simplegamegen.sudoku.tabletop.TableGame
 import com.simplegamegen.sudoku.ui.AppearanceViewModel
 import com.simplegamegen.sudoku.ui.ArcadeGame
 import com.simplegamegen.sudoku.ui.ArcadeViewModel
+import com.simplegamegen.sudoku.ui.CalculatorViewModel
 import com.simplegamegen.sudoku.ui.GameViewModel
 import com.simplegamegen.sudoku.ui.LogicViewModel
 import com.simplegamegen.sudoku.ui.playGames
@@ -57,6 +58,7 @@ import com.simplegamegen.sudoku.ui.tutorial.tutorialRoute
 import androidx.compose.runtime.CompositionLocalProvider
 import com.simplegamegen.sudoku.ui.screens.AppearanceScreen
 import com.simplegamegen.sudoku.ui.screens.ArcadeScreen
+import com.simplegamegen.sudoku.ui.screens.CalculatorScreen
 import com.simplegamegen.sudoku.ui.screens.CollectionGuideScreen
 import com.simplegamegen.sudoku.ui.screens.GameScreen
 import com.simplegamegen.sudoku.ui.screens.HomeScreen
@@ -113,6 +115,9 @@ class MainActivity : ComponentActivity() {
                     val gridEditor: GridEditorViewModel = viewModel(key = "grid_editor", factory = viewModelFactory {
                         initializer { GridEditorViewModel(app.collection) }
                     })
+                    val calculator: CalculatorViewModel = viewModel(key = "calculator", factory = viewModelFactory {
+                        initializer { CalculatorViewModel() }
+                    })
                     val logic = LogicKind.entries.associateWith { kind ->
                         viewModel<LogicViewModel>(key = "logic_${kind.name}", factory = viewModelFactory {
                             initializer { LogicViewModel(kind, app.collection, app.puzzles) }
@@ -153,6 +158,7 @@ class MainActivity : ComponentActivity() {
                         LogicKind.entries.forEach { kind -> composable("logic_${kind.name}") { LogicScreen(nav, logic.getValue(kind)) } }
                         playGames(nav, app.collection, app.puzzles)
                         composable("guide") { CollectionGuideScreen(nav) }
+                        composable("calculator") { CalculatorScreen(nav, calculator) }
                         composable("themes") { AppearanceScreen(nav, appearance) }
                         composable("theme_edit/{id}") { entry ->
                             ThemeEditorScreen(nav, appearance, entry.arguments?.getString("id")?.takeIf { it != "new" })

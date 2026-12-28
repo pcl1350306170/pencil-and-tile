@@ -75,5 +75,6 @@ object CollectionGuide {
         GameCapacity("Raumschach", 1, 5, "The International Raumschach Federation's 5×5×5 × 4 computer strengths, plus pass-and-play. Rook, bishop and unicorn move on one, two and three axes. Pawns step through a face and capture through an edge. They promote to a queen, rook, bishop, unicorn, or knight. Not Maack's 8×8×8. Checkmate wins.", "1 opening board; matches differ by play."),
         GameCapacity("Knife Flip", 1, 8, "Three knives and a water bottle at five fills, from one quarter to full. A knife scores when the point sticks. A bottle scores when it lands upright.", "Each toss follows that model's mass, balance and spin. There is no final level."),
         GameCapacity("Number slide", 1, 4, "Classic 15-puzzle: 3×3 to 6×6 boards × 4 levels. Slide the tiles into order from 1 around one empty square; tap a tile in the gap's row or column and every square slid counts as one move.", "Each board is dealt from the reachable half of arrangements (parity checked), so every game can be finished."),
+        GameCapacity("Big number calculator", 1, 1, "A pocket calculator with the four operations on exact fixed-point numbers, holding up to 24 significant digits. Answers that need more digits are cut to 24 and marked ≈.", "Every operation is exact whenever it fits in 24 significant digits; there is no level or score."),
     )
 }

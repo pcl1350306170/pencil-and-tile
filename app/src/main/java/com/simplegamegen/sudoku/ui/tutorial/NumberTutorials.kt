@@ -525,4 +525,59 @@ internal object NumberTutorials {
             Step("Clear a path downward, then slide it onto the opening.", dots("Opening")),
         ),
     )
+
+    val calculator: Tutorial get() {
+        fun sizeFor(text: String): Float = minOf(0.52f, 6f / text.length.coerceAtLeast(1))
+        fun scene(expression: String, value: String, pressed: String = "", good: Boolean = false): Scene {
+            val items = mutableListOf(
+                Item("panel", 0f, 0f, 4f, 1.1f, Cell(fill = Fill.COVER), tone = if (good) Tone.GOOD else Tone.PLAIN, describe = "Display"),
+                Item("expr", 0.16f, 0.06f, 3.7f, 0.36f, Label(expression.ifEmpty { " " }, 0.3f, center = false), describe = "Expression ${expression.trim()}"),
+                Item("value", 0.16f, 0.45f, 3.7f, 0.6f, Label(value, sizeFor(value), bold = true, center = false), describe = "Shows $value"),
+            )
+            val keys = listOf(
+                Triple("kClear", "C", 0 to 0), Triple("kBack", "⌫", 1 to 0), Triple("kDiv", "÷", 2 to 0), Triple("kMul", "×", 3 to 0),
+                Triple("k7", "7", 0 to 1), Triple("k8", "8", 1 to 1), Triple("k9", "9", 2 to 1), Triple("kSub", "−", 3 to 1),
+                Triple("k4", "4", 0 to 2), Triple("k5", "5", 1 to 2), Triple("k6", "6", 2 to 2), Triple("kAdd", "+", 3 to 2),
+                Triple("k1", "1", 0 to 3), Triple("k2", "2", 1 to 3), Triple("k3", "3", 2 to 3),
+                Triple("kSign", "±", 0 to 4), Triple("k0", "0", 1 to 4), Triple("kDot", ".", 2 to 4),
+            )
+            keys.forEach { (id, label, cell) ->
+                val (col, row) = cell
+                items += Item(id, col * 1.02f, 1.3f + row * 0.82f, 0.94f, 0.74f, Cell(text = label), describe = "Key $label")
+            }
+            items += Item("kEq", 3.06f, 3.76f, 0.94f, 1.56f, Cell(text = "="), describe = "Key =")
+            val base = Scene(4f, 5.35f, items, maxUnit = 56)
+            return if (pressed.isNotEmpty()) base.tone(Tone.SELECTED, pressed) else base
+        }
+        val start = scene("", "0")
+        val s7 = scene("", "7", pressed = "k7")
+        val plus = scene("7 +", "0", pressed = "kAdd")
+        val s8 = scene("7 +", "8", pressed = "k8")
+        val done = scene("7 + 8 =", "15", pressed = "kEq", good = true)
+        val big = scene("", "123456789012345678901234", good = true)
+        return Tutorial(
+            GameId.CALCULATOR,
+            "A pocket calculator that stays exact up to 24 significant digits.",
+            rules = listOf(
+                "Type a number, tap an operator (+, −, × or ÷), type the next number, then tap = to see the answer.",
+                "Numbers are kept exact; an answer that needs more than 24 significant digits is cut to 24 and marked ≈.",
+                "Each typed number can hold up to 24 significant digits; an answer that would need more is shown as an overflow error.",
+                "Dividing by 0 shows an error; ± flips the sign, ⌫ deletes the last digit and C clears everything.",
+            ),
+            tips = listOf(
+                "Tap = again to repeat the same operation on the new answer: 2 + 3 = gives 5, then 8, then 11.",
+                "After an answer, tap an operator to keep calculating with that answer.",
+                "Copy result puts the plain number on the clipboard, with no thousands commas.",
+            ),
+            steps = listOf(
+                Step("This is a pocket calculator for very big and very small numbers: it holds up to 24 significant digits, far more than an ordinary phone calculator.", start),
+                Step("Tap 7 to start a sum.", start, tap = setOf("k7"), after = s7, then = "7 is on the display.", help = "7 sits at the left of the second row of keys."),
+                Step("Tap + to say you want to add.", s7, tap = setOf("kAdd"), after = plus, then = "The display shows 7 +, ready for the second number.", help = "The + key is on the right, below × and −."),
+                Step("Tap 8 as the second number.", plus, tap = setOf("k8"), after = s8, then = "Now the sum reads 7 + 8."),
+                Step("Tap = to see the answer.", s8, tap = setOf("kEq"), after = done, then = "15. Exact, because it fits easily in 24 digits.", help = "The = key is the tall key in the bottom-right corner."),
+                Step("A 24-digit number like this one is still shown exactly. Only when an answer needs a 25th digit is it cut to 24 and marked ≈, or refused as an overflow.", big,
+                    then = "Try 1 ÷ 3: the answer is 0.333…, cut to 24 threes and marked ≈."),
+            ),
+        )
+    }
 }

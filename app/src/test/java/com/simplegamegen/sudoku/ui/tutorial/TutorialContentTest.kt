@@ -1,5 +1,8 @@
 package com.simplegamegen.sudoku.ui.tutorial
 
+import com.simplegamegen.sudoku.calc.CalcOp
+import com.simplegamegen.sudoku.calc.CalcState
+import com.simplegamegen.sudoku.calc.Calculator
 import com.simplegamegen.sudoku.ui.GameId
 import com.simplegamegen.sudoku.wordplay.BlotTier
 import com.simplegamegen.sudoku.wordplay.BlotEffect
@@ -329,5 +332,19 @@ class TutorialContentTest {
         assertTrue(c["colors"].accepts("Baby blue") && c["colors"].accepts("Blue"))
         assertTrue(!c["fruit"].accepts("Apple") || !com.simplegamegen.sudoku.wordplay.LoneAnswers.startsWith("Apple", 'B'))
         assertEquals("bear", c["animals"].picksFor('B').first())
+    }
+
+    @Test fun `calculator tutorial steps follow the real engine`() {
+        val steps = Tutorials.of(GameId.CALCULATOR).steps
+        val sum = CalcState().digit('7').operator(CalcOp.ADD).digit('8').equals()
+        assertEquals("15", sum.result!!.value.plain)
+        assertTrue(sum.result!!.exact)
+        val done = steps[4].result
+        assertEquals("7 + 8 =", (done.item("expr")!!.look as Label).text)
+        assertEquals("15", (done.item("value")!!.look as Label).text)
+        val big = (steps.last().result.item("value")!!.look as Label).text
+        val typed = big.fold(CalcState()) { s, ch -> s.digit(ch) }
+        assertEquals(big, typed.buffer)
+        assertEquals(24, Calculator.significantCount(typed.buffer))
     }
 }

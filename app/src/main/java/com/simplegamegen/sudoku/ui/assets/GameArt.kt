@@ -474,6 +474,24 @@ fun GameArt(id: GameId, modifier: Modifier = Modifier) {
                     drawText(layout, topLeft = Offset(x + (cell - layout.size.width) / 2, y + (cell - layout.size.height) / 2))
                 }
             }
+            GameId.CALCULATOR -> Canvas(Modifier.size(56.dp)) {
+                drawRoundRect(Color(0xFF37474F), cornerRadius = CornerRadius(10f))
+                drawRoundRect(Color(0xFFCFE8D2), Offset(size.width * 0.16f, size.height * 0.12f), Size(size.width * 0.68f, size.height * 0.2f), CornerRadius(3f))
+                val digits = measurer.measure("24", TextStyle(color = Color(0xFF1B5E20), fontWeight = FontWeight.Bold, fontSize = (size.width * 0.15f / density).sp))
+                drawText(digits, topLeft = Offset(size.width * 0.84f - digits.size.width, size.height * 0.22f - digits.size.height / 2))
+                val x0 = size.width * 0.14f; val y0 = size.height * 0.40f
+                val gapX = size.width * 0.04f; val gapY = size.height * 0.055f
+                val kw = (size.width * 0.72f - gapX * 3) / 4
+                val kh = (size.height * 0.5f - gapY * 2) / 3
+                for (r in 0 until 3) for (k in 0 until 4) {
+                    val col = when {
+                        r == 2 && k == 3 -> Color(0xFFEF9F27)
+                        k == 3 -> Color(0xFF78909C)
+                        else -> Color(0xFFB0BEC5)
+                    }
+                    drawRoundRect(col, Offset(x0 + k * (kw + gapX), y0 + r * (kh + gapY)), Size(kw, kh), CornerRadius(2f))
+                }
+            }
             else -> Canvas(Modifier.fillMaxSize()) {
                 val side = minOf(size.width, size.height) * 0.86f
                 val o = Offset((size.width - side) / 2, (size.height - side) / 2)
