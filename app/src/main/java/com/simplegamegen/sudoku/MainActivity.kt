@@ -35,6 +35,7 @@ import com.simplegamegen.sudoku.ui.LogicViewModel
 import com.simplegamegen.sudoku.ui.playGames
 import com.simplegamegen.sudoku.ui.TableViewModel
 import com.simplegamegen.sudoku.ui.WordGameViewModel
+import com.simplegamegen.sudoku.ui.components.LandscapeImmersive
 import com.simplegamegen.sudoku.ui.components.ProvideSystemBars
 import com.simplegamegen.sudoku.ui.components.LocalOpenTutorial
 import com.simplegamegen.sudoku.ui.LocalPlayer
@@ -94,6 +95,8 @@ class MainActivity : ComponentActivity() {
                 DarkMode.DARK -> true
             }
             GameTheme(settings.selected, dark) {
+                // Landscape hands the whole screen to the game: system bars and headers step aside.
+                LandscapeImmersive()
                 ProvideSystemBars({ statusOnDark, navOnDark -> applySystemBars(statusOnDark, navOnDark) }) {
                     val nav = rememberNavController()
                     val vm: GameViewModel = viewModel(factory = viewModelFactory {

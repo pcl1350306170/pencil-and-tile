@@ -44,6 +44,7 @@ import com.simplegamegen.sudoku.ui.GameId
 import com.simplegamegen.sudoku.ui.GameViewModel
 import com.simplegamegen.sudoku.ui.assets.GameArt
 import com.simplegamegen.sudoku.ui.assets.GameIcons
+import com.simplegamegen.sudoku.ui.components.LandscapeImmersive
 import com.simplegamegen.sudoku.ui.components.SectionTitle
 import com.simplegamegen.sudoku.ui.components.SystemBarsFor
 import com.simplegamegen.sudoku.ui.theme.HomeLayout
@@ -57,15 +58,19 @@ fun HomeScreen(nav: NavController, vm: GameViewModel) {
     val look = LocalGameLook.current
     val c = look.colors
     SystemBarsFor(c.topBar, c.background)
+    // In landscape the system bars are gone and the header shrinks to its icons, so the tiles get the height.
+    val immersive = LandscapeImmersive()
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().background(c.background).verticalScroll(rememberScrollState())) {
         Column(
-            Modifier.fillMaxWidth().background(c.topBar).statusBarsPadding().padding(start = 20.dp, end = 8.dp, top = 12.dp, bottom = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            Modifier.fillMaxWidth().background(c.topBar).statusBarsPadding()
+                .padding(if (immersive) androidx.compose.foundation.layout.PaddingValues(start = 12.dp, end = 8.dp, top = 2.dp, bottom = 2.dp)
+                else androidx.compose.foundation.layout.PaddingValues(start = 20.dp, end = 8.dp, top = 12.dp, bottom = 20.dp)),
+            verticalArrangement = Arrangement.spacedBy(if (immersive) 0.dp else 10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // The brand name stays the same in every language.
-                androidx.compose.material3.Text(
+                if (!immersive) androidx.compose.material3.Text(
                     stringResource(R.string.app_name),
                     Modifier.weight(1f),
                     style = MaterialTheme.typography.headlineMedium,
@@ -76,8 +81,9 @@ fun HomeScreen(nav: NavController, vm: GameViewModel) {
                 IconButton(onClick = { nav.navigate("guide") }) { Icon(GameIcons.Rules, contentDescription = tr("Games and possibilities"), tint = c.onTopBar) }
                 IconButton(onClick = { nav.navigate("profile") }) { Icon(GameIcons.Person, contentDescription = tr("Profile"), tint = c.onTopBar) }
                 IconButton(onClick = { nav.navigate("settings") }) { Icon(GameIcons.Settings, contentDescription = tr("Settings"), tint = c.onTopBar) }
+                if (immersive) Spacer(Modifier.weight(1f))
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (!immersive) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 HomeFact("${CollectionGuide.entries.size} games")
                 HomeFact("Offline")
             }

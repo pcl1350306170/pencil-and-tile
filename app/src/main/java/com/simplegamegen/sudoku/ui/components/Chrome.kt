@@ -118,6 +118,8 @@ fun GameScaffold(
 ) {
     val look = LocalGameLook.current
     val openTutorial = LocalOpenTutorial.current
+    // Landscape gives the board the whole height: no system bars, no header.
+    val immersive = LandscapeImmersive()
     val header = look.headerColor(game)
     val onHeader = look.onHeader(game)
     SystemBarsFor(header, if (bottomBar != null) look.colors.surface else background)
@@ -127,7 +129,7 @@ fun GameScaffold(
         snackbarHost = { snackbar?.let { SnackbarHost(it) } },
         topBar = {
             Column {
-                TopAppBar(
+                if (!immersive) TopAppBar(
                     title = {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             if (game != null) Box(Modifier.size(40.dp).background(Color.White.copy(alpha = 0.16f), MaterialTheme.shapes.small),
