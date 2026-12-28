@@ -1,5 +1,7 @@
 package com.simplegamegen.sudoku.ui.screens
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -16,11 +18,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -34,6 +38,7 @@ import com.simplegamegen.sudoku.ui.assets.GameIcons
 import com.simplegamegen.sudoku.ui.components.GameScaffold
 import com.simplegamegen.sudoku.ui.components.HeaderAction
 import com.simplegamegen.sudoku.ui.components.InfoChip
+import com.simplegamegen.sudoku.ui.components.MessageLine
 import com.simplegamegen.sudoku.ui.components.OptionGroup
 import com.simplegamegen.sudoku.ui.i18n.Text
 import com.simplegamegen.sudoku.ui.i18n.say
@@ -54,7 +59,23 @@ fun NumberTouchScreen(nav: NavController) {
     var value by rememberSaveable { mutableStateOf(0L) }
     var taps by rememberSaveable { mutableStateOf(0) }
     var secondsLeft by rememberSaveable { mutableStateOf(NumberTouch.clock(0)) }
+    var seenDigits by rememberSaveable { mutableStateOf(1) }
+    var cheer by remember { mutableStateOf(false) }
+    val pop = remember { Animatable(1f) }
     val state = NumberTouch(setting, value, taps, secondsLeft)
+
+    // The web page spoke when the number got big; here the number itself jumps instead.
+    LaunchedEffect(state.digits) {
+        if (state.digits > seenDigits) {
+            cheer = true
+            pop.animateTo(1.14f, tween(130))
+            pop.animateTo(1f, tween(280))
+        }
+        seenDigits = state.digits
+    }
+    LaunchedEffect(cheer) {
+        if (cheer) { delay(1500); cheer = false }
+    }
 
     fun fresh(level: Int) = NumberTouch(level, 0, 0, NumberTouch.clock(level))
     fun apply(next: NumberTouch) {
@@ -86,9 +107,11 @@ fun NumberTouchScreen(nav: NavController) {
             val shown = Calculator.group(state.value.toString())
             val size = minOf(maxWidth.value / (shown.length.coerceAtLeast(1) * 0.66f),
                 maxHeight.value * 0.7f, 150f).coerceAtLeast(28f)
-            Text(shown, fontSize = size.sp, fontWeight = FontWeight.Bold, color = c.text,
-                maxLines = 1, softWrap = false, modifier = Modifier.semantics { contentDescription = say("Current number") })
+            Text(shown, fontSize = size.sp, fontWeight = FontWeight.Bold, color = if (cheer) c.highlight else c.text,
+                maxLines = 1, softWrap = false, modifier = Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value }
+                    .semantics { contentDescription = say("Current number") })
         }
+        MessageLine("Number grew a digit!".takeIf { cheer })
 
         // Two big halves: take away on the left, add on the right.
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
