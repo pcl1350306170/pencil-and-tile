@@ -73,21 +73,21 @@ private fun bandColors(c: GamePalette) =
 val BalanceDropSetup: (PuzzleFactory) -> PlaySetup<BalanceDrop> = { factory ->
     PlaySetup(
         rules = "A hexagon balances on a tower of stacked blocks. Tap a block that has open air on one side to remove it: " +
-            "whatever lost its support sinks a row and the hexagon rolls toward the gap. Dig a shaft all the way down to the " +
-            "base without letting the hexagon roll off the side. A block is 10 points, every new layer 50 more, and coming to " +
-            "rest near the centre line pays 20 extra.",
+            "whatever lost its support sinks a row, topples off its corner into the gap, and the hexagon rolls toward the hole. " +
+            "Dig a shaft all the way down to the base to clear the stage, then a taller tower is dealt and your points carry " +
+            "over. The run only ends when the hexagon rolls off the side. A block is 10 points, every new layer 50 more, " +
+            "coming to rest near the centre line pays 20 extra, and clearing a stage pays 100.",
         settingTitle = "Tower", settings = listOf("Starter tower", "Tall tower", "Great tower"),
         describe = { DropTowers[it] },
-        settingOf = { it.level }, inProgress = { it.status == DropStatus.PLAYING },
-        subtitle = { "Layer ${it.layers} · ${it.score} points" },
+        settingOf = { it.level }, inProgress = { it.status != DropStatus.LOST },
+        subtitle = { "Stage ${it.stage} · ${it.total} points" },
         create = { level -> { factory.custom("drop:$level", { seed -> BalanceDrop.generate(seed, level) },
             verify = { it.status == DropStatus.PLAYING && it.blocks.isNotEmpty() && it.settled() == it },
             fingerprint = { b -> b.blocks.joinToString("|") { k -> k.cells.joinToString(",") { c -> "${c.row}.${c.col}" } } }) } },
         identity = { it.seed.toString() },
         outcome = { g -> when (g.status) {
-            DropStatus.PLAYING -> null
-            DropStatus.WON -> Outcome(Result.WON, g.score.toLong())
-            DropStatus.LOST -> Outcome(Result.LOST, g.score.toLong())
+            DropStatus.PLAYING, DropStatus.CLEARED -> null
+            DropStatus.LOST -> Outcome(Result.LOST, g.total.toLong())
         } },
     )
 }
@@ -137,16 +137,25 @@ fun BalanceDropScreen(nav: NavController, vm: PlayViewModel<BalanceDrop>, factor
                 wobble++
             }
         }
+        // A clear is not the end: once the tower has finished settling, deal the next one.
+        LaunchedEffect(game) {
+            if (game.status != DropStatus.CLEARED) return@LaunchedEffect
+            while (progress < 1f) delay(16)
+            delay(1500)
+            vm.play(null) { if (it.status == DropStatus.CLEARED) it.nextStage() else null }
+        }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            InfoChip("Layer ${game.layers}")
-            InfoChip("${game.score} points")
+            InfoChip("Stage ${game.stage}")
+            InfoChip("${game.total} points")
             // Counted in squares, because a block that topples with no room to turn breaks apart.
             InfoChip("${game.blocks.sumOf { it.cells.size }} squares left")
         }
         when (game.status) {
-            DropStatus.WON -> WinBanner("The hexagon reached the base · ${game.score} points")
-            DropStatus.LOST -> LoseBanner("The hexagon rolled off the tower")
+            DropStatus.CLEARED -> WinBanner(
+                "Stage ${game.stage} cleared · +${game.score + BalanceDrop.CLEAR_POINTS} · on to stage ${game.stage + 1}")
+            DropStatus.LOST -> LoseBanner(
+                "The hexagon rolled off at stage ${game.stage} · ${game.total} points")
             DropStatus.PLAYING -> {}
         }
 
@@ -177,7 +186,7 @@ fun BalanceDropScreen(nav: NavController, vm: PlayViewModel<BalanceDrop>, factor
                             pop = Pop("+${next.lastGain}", at.x / side, at.y / side)
                             val bonus = next.lastGain - BalanceDrop.BLOCK_POINTS
                             val note = when {
-                                next.status == DropStatus.WON -> "The hexagon reached the base"
+                                next.status == DropStatus.CLEARED -> "Stage ${next.stage} cleared"
                                 next.status == DropStatus.LOST -> "It rolled off the tower"
                                 bonus > 0 -> "+$bonus bonus"
                                 else -> null
@@ -347,7 +356,7 @@ private fun DrawScope.drawTower(
     val risky = after.hexX < 1.4 + circum || after.hexX > after.width - 1.4 - circum
     val tint = when {
         after.status == DropStatus.LOST -> c.danger
-        after.status == DropStatus.WON -> c.success
+        after.status == DropStatus.CLEARED -> c.success
         risky -> c.danger
         else -> c.highlight
     }
