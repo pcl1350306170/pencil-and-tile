@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
@@ -40,6 +41,7 @@ import com.simplegamegen.sudoku.data.Outcome
 import com.simplegamegen.sudoku.data.PuzzleFactory
 import com.simplegamegen.sudoku.data.Result
 import com.simplegamegen.sudoku.physics.BalanceDrop
+import com.simplegamegen.sudoku.physics.Block
 import com.simplegamegen.sudoku.physics.DropStatus
 import com.simplegamegen.sudoku.ui.GameId
 import com.simplegamegen.sudoku.ui.PlayViewModel
@@ -51,6 +53,7 @@ import com.simplegamegen.sudoku.ui.theme.LocalGameLook
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.sin
+import kotlin.random.Random
 import kotlinx.coroutines.delay
 
 /** What each tower level is made of, shown on the new-game sheet. */
@@ -85,23 +88,35 @@ fun BalanceDropScreen(nav: NavController, vm: PlayViewModel<BalanceDrop>, factor
     PlayShell(nav, vm, GameId.BALANCE_DROP, setup, scroll = false) { game, _ ->
         val look = LocalGameLook.current
         val c = look.colors
+        val palette = remember(c) { listOf(c.accent, c.highlight, c.success, c.cardBack, c.boardDark, c.playerTwo) }
         // The move is worked out at once; the picture replays it so the fall can be seen.
         var from by remember { mutableStateOf(game) }
         var to by remember { mutableStateOf(game) }
         var progress by remember { mutableStateOf(1f) }
+        var shards by remember { mutableStateOf<List<Shard>>(emptyList()) }
+        // Blocks the held finger would send off, wobbling as long as it stays down.
+        var preview by remember { mutableStateOf(emptySet<Int>()) }
+        var wobble by remember { mutableStateOf(0) }
         LaunchedEffect(game) {
             if (game === to) return@LaunchedEffect
             if (game.seed != to.seed) {
                 // A fresh tower: no reason to morph into it.
-                from = game; to = game; progress = 1f
+                from = game; to = game; progress = 1f; shards = emptyList(); preview = emptySet()
                 return@LaunchedEffect
             }
             from = to
             to = game
             progress = 0f
+            preview = emptySet()
             while (progress < 1f) {
                 delay(16)
-                progress = (progress + 0.08f).coerceAtMost(1f)
+                progress = (progress + 0.052f).coerceAtMost(1f)
+            }
+        }
+        LaunchedEffect(preview) {
+            while (preview.isNotEmpty()) {
+                delay(40)
+                wobble++
             }
         }
 
@@ -117,27 +132,42 @@ fun BalanceDropScreen(nav: NavController, vm: PlayViewModel<BalanceDrop>, factor
         }
 
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-            val rows = game.height + 1.4f
+            val rows = game.height + 1.9f
             val cell = min(maxWidth / game.width, maxHeight / rows)
-            Box(Modifier.size(cell * game.width, cell * rows)
+            Box(Modifier.size(min(maxWidth, cell * game.width), min(maxHeight, cell * rows))
                 .pointerInput(game) {
                     val side = cell.toPx()
-                    detectTapGestures { at ->
-                        val id = tapBlock(game, at.x, at.y, side) ?: return@detectTapGestures
-                        if (id !in game.removable) return@detectTapGestures
-                        val next = game.remove(id) ?: return@detectTapGestures
-                        val bonus = next.lastGain - BalanceDrop.BLOCK_POINTS
-                        val note = when {
-                            next.status == DropStatus.WON -> "The hexagon reached the base"
-                            next.status == DropStatus.LOST -> "It rolled off the tower"
-                            bonus > 0 -> "+$bonus bonus"
-                            else -> null
-                        }
-                        vm.play(note) { it.remove(id) }
-                    }
+                    detectTapGestures(
+                        onPress = { at ->
+                            val id = tapBlock(game, at.x, at.y, side)
+                            if (id != null && id in game.removable) {
+                                preview = game.wouldFall(id).keys.toSet()
+                                // A press that never turns into a tap drops the warning again.
+                                awaitRelease()
+                                preview = emptySet()
+                            }
+                        },
+                        onTap = { at ->
+                            val id = tapBlock(game, at.x, at.y, side) ?: return@detectTapGestures
+                            if (id !in game.removable) return@detectTapGestures
+                            val next = game.remove(id) ?: return@detectTapGestures
+                            val tapped = game.blocks.firstOrNull { it.id == id }
+                            if (tapped != null) shards = shardsOf(tapped, palette[tapped.color % palette.size])
+                            val bonus = next.lastGain - BalanceDrop.BLOCK_POINTS
+                            val note = when {
+                                next.status == DropStatus.WON -> "The hexagon reached the base"
+                                next.status == DropStatus.LOST -> "It rolled off the tower"
+                                bonus > 0 -> "+$bonus bonus"
+                                else -> null
+                            }
+                            vm.play(note) { it.remove(id) }
+                        },
+                    )
                 }
                 .semantics { contentDescription = say("Tower of ${game.blocks.size} blocks. The hexagon is on layer ${game.layers}.") }) {
-                Canvas(Modifier.fillMaxSize()) { drawTower(from, to, progress, cell.toPx(), game.removable, c, look.dark) }
+                Canvas(Modifier.fillMaxSize()) {
+                    drawTower(from, to, progress, cell.toPx(), game.removable, preview, wobble, shards, c, look.dark)
+                }
             }
         }
 
@@ -157,13 +187,42 @@ private fun LoseBanner(text: String) {
     }
 }
 
-/** Draws one frame of the replay between [before] and [after] at fraction [t]. */
+/** One fragment of a smashed block, in square units, carried along by the replay clock. */
+private class Shard(val x: Float, val y: Float, val vx: Float, val vy: Float, val size: Float, val spin: Float, val color: Color)
+
+/** Four bits per square, flung sideways and thrown upward so gravity can bring them back down. */
+private fun shardsOf(block: Block, color: Color): List<Shard> {
+    val random = Random(block.id * 977L + block.cells.size)
+    return block.cells.flatMap { cell ->
+        (0 until 4).map { k ->
+            val angle = Math.toRadians(45.0 + 90.0 * k + random.nextDouble() * 40.0 - 20.0)
+            val speed = 0.5 + random.nextDouble() * 0.8
+            Shard(
+                x = cell.col + 0.5f + (random.nextFloat() - 0.5f) * 0.4f,
+                y = cell.row + 0.5f + (random.nextFloat() - 0.5f) * 0.4f,
+                vx = (cos(angle) * speed).toFloat(),
+                vy = (sin(angle) * speed).toFloat() - 0.75f,
+                size = 0.11f + random.nextFloat() * 0.13f,
+                spin = (random.nextFloat() - 0.5f) * 3f,
+                color = if (k == 0) color.copy(alpha = 0.55f) else color,
+            )
+        }
+    }
+}
+
+/**
+ * Draws one frame of the replay between [before] and [after] at fraction [t]. Blocks that have to
+ * fall first tremble in place, then drop with a bounce; the tapped block breaks into fragments.
+ */
 private fun DrawScope.drawTower(
-    before: BalanceDrop, after: BalanceDrop, t: Float, cell: Float, removable: Set<Int>, c: GamePalette, dark: Boolean,
+    before: BalanceDrop, after: BalanceDrop, t: Float, cell: Float, removable: Set<Int>,
+    preview: Set<Int>, wobble: Int, shards: List<Shard>, c: GamePalette, dark: Boolean,
 ) {
-    val ease = t * t
     val palette = listOf(c.accent, c.highlight, c.success, c.cardBack, c.boardDark, c.playerTwo)
     val ink = if (dark) 0.9f else 1f
+    // Nothing moves for the first beat: that pause is what reads as "about to collapse".
+    val drop = ((t - TREMBLE) / (1f - TREMBLE)).coerceIn(0f, 1f)
+    val land = bounceOut(drop)
 
     // The base the hexagon has to reach.
     val baseTop = after.height * cell
@@ -174,53 +233,117 @@ private fun DrawScope.drawTower(
     val drops = after.dropsSince(before)
     val gone = before.blocks.map { it.id }.toSet() - after.blocks.map { it.id }.toSet()
 
-    // The tapped block fades and shrinks away.
+    // The tapped block flashes, comes apart and is gone by the time the tower settles.
     before.blocks.filter { it.id in gone }.forEach { block ->
         val color = palette[block.color % palette.size]
-        val inset = cell * 0.1f * t
+        val fade = (1f - t / 0.42f).coerceAtLeast(0f)
+        if (fade <= 0f) return@forEach
+        val inset = cell * (0.05f + 0.4f * (1f - fade))
         block.cells.forEach { square ->
-            drawRoundRect(color.copy(alpha = ((1f - t) * ink).coerceAtLeast(0f)),
+            drawRoundRect(color.copy(alpha = fade * ink),
                 Offset(square.col * cell + inset, square.row * cell + inset),
                 Size(cell - inset * 2f, cell - inset * 2f), CornerRadius(cell * 0.16f))
         }
+        // A ring of light where the finger landed.
+        val ring = cell * (0.6f + 1.4f * (1f - fade))
+        val head = block.cells.minWith(compareBy({ it.row }, { it.col }))
+        drawCircle(color.copy(alpha = fade * 0.45f), ring,
+            Offset(head.col * cell + cell * 0.5f, head.row * cell + cell * 0.5f), style = Stroke(cell * 0.07f))
     }
 
     // Every remaining block, lifted by the rows it has yet to sink.
     after.blocks.forEach { block ->
         val color = palette[block.color % palette.size]
-        val sunk = (drops[block.id] ?: 0) * (1f - ease)
+        val rows = drops[block.id] ?: 0
+        val sunk = rows * (1f - land)
         val exposed = block.id in removable
+        val warned = block.id in preview || (rows > 0 && t < TREMBLE)
+        val shake = when {
+            block.id in preview -> sin((wobble + block.id) * 1.9f) * cell * 0.06f
+            warned -> sin((t * 34f + block.id) * 1.4f) * cell * 0.05f * (1f - t / TREMBLE)
+            else -> 0f
+        }
         val fill = lerp(c.surface, color, if (exposed) 0.62f else 0.36f)
         block.cells.forEach { square ->
-            val at = Offset(square.col * cell + cell * 0.05f, (square.row - sunk) * cell + cell * 0.05f)
+            val at = Offset(square.col * cell + cell * 0.05f + shake, (square.row - sunk) * cell + cell * 0.05f)
             drawRoundRect(fill, at, Size(cell * 0.9f, cell * 0.9f), CornerRadius(cell * 0.16f))
             drawRoundRect(color.copy(alpha = if (exposed) 1f else 0.5f), at, Size(cell * 0.9f, cell * 0.9f),
                 CornerRadius(cell * 0.16f), style = Stroke(cell * 0.055f))
+            if (warned) drawRoundRect(c.highlight.copy(alpha = 0.85f), at, Size(cell * 0.9f, cell * 0.9f),
+                CornerRadius(cell * 0.16f), style = Stroke(cell * 0.075f))
         }
     }
 
-    // The hexagon, rolling as it goes and tinted when it is close to an edge.
-    val x = ((before.hexX + (after.hexX - before.hexX) * t) * cell).toFloat()
-    val y = ((before.hexY + (after.hexY - before.hexY) * ease) * cell).toFloat()
-    val risky = after.hexX < 1.4 || after.hexX > after.width - 1.4
+    // Fragments off the smashed block, arcing out and fading.
+    val fly = (t / 0.72f).coerceAtMost(1f)
+    if (fly < 1f) shards.forEach { s ->
+        val alpha = (1f - fly) * ink
+        val side = s.size * (1f - 0.5f * fly) * cell
+        val at = Offset((s.x + s.vx * fly) * cell, (s.y + s.vy * fly + 3.1f * fly * fly) * cell)
+        rotate(s.spin * fly * 420f, at) {
+            drawRoundRect(s.color.copy(alpha = alpha), Offset(at.x - side / 2f, at.y - side / 2f),
+                Size(side, side), CornerRadius(side * 0.3f))
+        }
+    }
+
+    // The hexagon: big, rolling without slipping, and bouncing when the tower stops under it.
+    val apothem = BalanceDrop.HEX_RADIUS.toFloat()
+    val circum = apothem / 0.866f          // corner distance, and the side the hexagon rolls over
+    val shift = after.hexX - before.hexX
+    val x = ((before.hexX + shift * smooth(t)) * cell).toFloat()
+    val y = ((before.hexY + (after.hexY - before.hexY) * land) * cell).toFloat()
+    val risky = after.hexX < 1.4 + circum || after.hexX > after.width - 1.4 - circum
     val tint = when {
         after.status == DropStatus.LOST -> c.danger
         after.status == DropStatus.WON -> c.success
         risky -> c.danger
         else -> c.highlight
     }
-    val spin = ((after.hexX - before.hexX) * t * 3.2).toDouble()
-    val hex = Path().apply {
-        for (i in 0 until 6) {
-            val angle = Math.toRadians(60.0 * i - 30.0) + spin
-            val point = Offset(x + cell * 0.5f * cos(angle).toFloat(), y + cell * 0.5f * sin(angle).toFloat())
-            if (i == 0) moveTo(point.x, point.y) else lineTo(point.x, point.y)
-        }
-        close()
+    // One flat face comes under it every side-length of travel, so that is how far it turns.
+    val spin = Math.toRadians(60.0) * (shift * smooth(t)) / circum
+    // Squat and spread on the beat it lands, then spring back to shape.
+    val squash = if (after.hexY > before.hexY) 1f - 0.12f * sin(land * PI) else 1f
+    val ry = cell * apothem * squash
+    val rx = cell * circum / squash
+    val cy = y + cell * apothem - ry
+    drawOval(c.boardDark.copy(alpha = 0.2f * ink), Offset(x - rx * 0.8f, cy + ry - cell * 0.11f),
+        Size(rx * 1.6f, cell * 0.22f))
+    val body = hexagonPath(x, cy, rx, ry, spin)
+    drawPath(body, lerp(c.surface, tint, 0.68f))
+    drawPath(body, lerp(Color.White, tint, 0.2f), alpha = 0.95f, style = Stroke(rx * 0.22f, cap = StrokeCap.Round))
+    drawPath(hexagonPath(x, cy, rx * 0.56f, ry * 0.56f, spin), lerp(Color.White, tint, 0.12f), alpha = 0.8f)
+    if (risky && after.status == DropStatus.PLAYING) {
+        drawPath(hexagonPath(x, cy, rx * 1.2f, ry * 1.2f, spin), c.danger.copy(alpha = 0.4f),
+            style = Stroke(rx * 0.12f, cap = StrokeCap.Round))
     }
-    drawPath(hex, lerp(c.surface, tint, 0.55f))
-    drawPath(hex, tint, style = Stroke(cell * 0.09f, cap = StrokeCap.Round))
 }
+
+/** Corners of a flat-topped hexagon around (cx, cy), turned by [spin] radians. */
+private fun hexagonPath(cx: Float, cy: Float, rx: Float, ry: Float, spin: Double): Path {
+    val path = Path()
+    for (i in 0 until 6) {
+        val angle = Math.toRadians(60.0 * i) + spin
+        val px = cx + rx * cos(angle).toFloat()
+        val py = cy + ry * sin(angle).toFloat()
+        if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
+    }
+    path.close()
+    return path
+}
+
+/** Eases out of the tremble and into the drop without a jerk at either end. */
+private fun smooth(t: Float) = t * t * (3f - 2f * t)
+
+/** Falls, overshoots a hair and settles: the thud of a block hitting what is left. */
+private fun bounceOut(t: Float): Float {
+    val u = t - 1f
+    return 1f + 1.15f * u * u * u + 0.62f * u * u
+}
+
+/** How long the doomed blocks shake before anything actually moves. */
+private const val TREMBLE = 0.26f
+
+private const val PI = 3.1415926535897932f
 
 /** The block under a tap, or null when the tap fell outside the tower. */
 private fun tapBlock(game: BalanceDrop, x: Float, y: Float, cell: Float): Int? {

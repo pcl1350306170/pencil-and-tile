@@ -66,7 +66,7 @@ class BalanceDropTest {
                 Block(1, listOf(Cell(3, 0), Cell(3, 3)), 1),
                 Block(2, listOf(Cell(3, 1), Cell(3, 2)), 2),
                 Block(3, listOf(Cell(4, 0), Cell(4, 1), Cell(4, 2), Cell(4, 3)), 3),
-            ), 2.0, 1.5,
+            ), 2.0, 1.1,
         )
         assertEquals(rows.size, g.blocks.sumOf { it.cells.size })
         assertEquals(setOf(0, 1, 3), g.removable, "the buried block has no open side")
@@ -83,10 +83,10 @@ class BalanceDropTest {
                 Block(0, listOf(Cell(4, 0), Cell(4, 1), Cell(4, 2), Cell(4, 3)), 0),
                 Block(1, listOf(Cell(3, 0), Cell(3, 1), Cell(3, 2), Cell(3, 3)), 1),
                 Block(2, listOf(Cell(2, 0), Cell(2, 1), Cell(2, 2), Cell(2, 3)), 2),
-            ), 2.0, 1.5,
+            ), 2.0, 1.1,
         )
         val one = g.remove(2)!!
-        assertEquals(2.5, one.hexY, 1e-9)
+        assertEquals(2.1, one.hexY, 1e-9, "the wider hexagon rides one row down")
         assertEquals(2, one.layers)
         assertEquals(10 + 50 + 20, one.score, "block, layer and centre bonus")
         assertTrue(one.lastPerfect)
@@ -101,7 +101,7 @@ class BalanceDropTest {
         assertEquals(DropStatus.WON, three.status)
         assertEquals(4, three.layers)
         assertEquals(240, three.score)
-        assertEquals(4.5, three.hexY, 1e-9, "it sits on the base line")
+        assertEquals(4.1, three.hexY, 1e-9, "it sits on the base line")
         assertNull(three.remove(2))
     }
 
@@ -118,7 +118,7 @@ class BalanceDropTest {
         val after = g.remove(2)!!
         assertEquals(listOf(Cell(3, 1), Cell(3, 2)), after.blocks.first { it.id == 1 }.cells)
         assertEquals(1, after.dropsSince(g).getValue(1))
-        assertEquals(2.5, after.hexY, 1e-9, "the hexagon rides the tower down")
+        assertEquals(2.1, after.hexY, 1e-9, "the hexagon rides the tower down")
     }
 
     @Test
@@ -127,7 +127,7 @@ class BalanceDropTest {
             listOf(
                 Block(0, listOf(Cell(2, 0), Cell(3, 0), Cell(4, 0), Cell(2, 1), Cell(3, 1), Cell(4, 1)), 0),
                 Block(1, listOf(Cell(4, 2), Cell(4, 3)), 1),
-            ), 1.5, 1.5, width = 4, height = 5,
+            ), 1.5, 1.1, width = 4, height = 5,
         )
         val settled = g.settled()
         assertEquals(DropStatus.LOST, settled.status, "the low right side pulls it off the tower")
@@ -146,6 +146,25 @@ class BalanceDropTest {
         val settled = g.settled()
         assertEquals(DropStatus.PLAYING, settled.status)
         assertEquals(g.hexX, settled.hexX, 1e-9, "it cannot climb the step")
+    }
+
+    @Test
+    fun `a tap warns which blocks lose their footing`() {
+        val g = tower(
+            listOf(
+                Block(0, listOf(Cell(4, 0), Cell(4, 1), Cell(4, 2), Cell(4, 3)), 0),
+                Block(1, listOf(Cell(3, 1), Cell(3, 2)), 1),
+                Block(2, listOf(Cell(2, 1), Cell(2, 2)), 2),
+                Block(3, listOf(Cell(3, 0)), 3),
+            ), 2.0, 1.1,
+        )
+        assertEquals(setOf(0, 1, 2, 3), g.removable)
+        assertEquals(mapOf(2 to 1), g.wouldFall(1), "only the block above the hole starts to go")
+        assertEquals(mapOf(1 to 1, 3 to 1, 2 to 1), g.wouldFall(0), "pulling the floor out shakes the whole stack")
+        assertEquals(emptyMap<Int, Int>(), g.wouldFall(2), "taking the top block disturbs nothing")
+        assertEquals(emptyMap<Int, Int>(), g.wouldFall(3))
+        assertEquals(emptyMap<Int, Int>(), g.wouldFall(99), "an unknown block warns nothing")
+        assertEquals(g.wouldFall(1), g.remove(1)?.dropsSince(g), "the warning matches the collapse that follows")
     }
 
     @Test

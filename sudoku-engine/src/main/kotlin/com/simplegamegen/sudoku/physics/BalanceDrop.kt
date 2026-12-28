@@ -3,6 +3,7 @@ package com.simplegamegen.sudoku.physics
 import com.simplegamegen.sudoku.solver.checkpoint
 import kotlin.math.abs
 import kotlin.math.floor
+import kotlin.math.roundToInt
 import kotlin.random.Random
 
 /** One square of a block. Row 0 is the top row; [BalanceDrop.height] is the base line. */
@@ -86,6 +87,22 @@ data class BalanceDrop(
     /** Blocks the player can tap right now. */
     val removable: Set<Int> get() = if (status == DropStatus.PLAYING) blocks.filter { exposed(it) }.map { it.id }.toSet() else emptySet()
 
+    /**
+     * Which blocks start to sink if [id] were tapped, and by how many rows in the first gravity
+     * pass. The screen shakes these before the real collapse, empty for a block that holds nothing.
+     */
+    fun wouldFall(id: Int): Map<Int, Int> {
+        if (id !in removable) return emptyMap()
+        val without = copy(blocks = blocks.filterNot { it.id == id })
+        val (sunk, moved) = without.collapseRound()
+        if (!moved) return emptyMap()
+        return sunk.blocks.mapNotNull { b ->
+            val was = blocks.firstOrNull { it.id == b.id } ?: return@mapNotNull null
+            val rows = b.cells.minOf { it.row } - was.cells.minOf { it.row }
+            if (rows == 0) null else b.id to rows
+        }.toMap()
+    }
+
     /** The square directly under [cell], or null when something holds the block there. */
     private fun held(block: Block, cell: Cell, grid: Map<Cell, Int>): Boolean {
         val below = Cell(cell.row + 1, cell.col)
@@ -165,7 +182,11 @@ data class BalanceDrop(
 
     /** Layer and centre bonuses, and the win when the hexagon comes to rest on the base. */
     private fun scoreDrop(): BalanceDrop {
-        val reached = (1 + floor(hexY - startY)).toInt().coerceAtLeast(1)
+        // Count layers in whole rows from the surface it rests on: subtracting the saved centre
+        // heights would lose a layer to binary rounding whenever the radius isn't an exact float.
+        val rest = topRow(floor(hexX).toInt().coerceIn(0, width - 1))
+        val start = (startY + HEX_RADIUS).roundToInt().coerceAtLeast(0)
+        val reached = 1 + (rest - start).coerceAtLeast(0)
         val gained = (reached - layers).coerceAtLeast(0)
         val centreHit = gained > 0 && abs(hexX - centre()) <= PERFECT
         val bonus = gained * LAYER_POINTS + if (centreHit) PERFECT_POINTS else 0
@@ -226,9 +247,16 @@ data class BalanceDrop(
     }
 
     companion object {
-        /** Hexagon radius in squares, and half the gap between its two contact points. */
-        const val HEX_RADIUS = 0.5
-        const val CONTACT = 0.62
+        /**
+         * Hexagon size in squares. [HEX_RADIUS] is the apothem — the distance from the centre to the
+         * middle of a flat face, so it is also how far the centre floats above the tower. A flat face
+         * is [HEX_FACE] wide on either side of the centre, which is where the tower pushes it up.
+         */
+        const val HEX_RADIUS = 0.9
+
+        /** Half the flat face: corner distance is radius / cos 30°, and a corner sits at half that. */
+        const val HEX_FACE = 0.52f
+        const val CONTACT = 0.52
 
         const val GRAVITY = 16.0
         const val HEX_FRICTION = 3.4
