@@ -1019,4 +1019,48 @@ internal object ArcadeTutorials {
             ),
         )
     }
+
+    val balanceDrop: Tutorial get() {
+        fun scene(rows: List<String>, hex: Pair<Float, Float>, picked: String = "", landed: Boolean = false): Scene {
+            val items = mutableListOf<Item>()
+            rows.forEachIndexed { r, line ->
+                line.forEachIndexed { c, ch ->
+                    if (ch == '#') items += Item("b$r$c", c.toFloat(), (r + 1).toFloat(), 1f, 1f, Cell(), describe = "Block")
+                }
+            }
+            items += Item("base", 0f, 5f, 4f, 0.6f, Cell(fill = Fill.COVER), describe = "The base")
+            items += Item("hex", hex.first, hex.second, 1f, 1f, Cell(text = "⬡"),
+                tone = if (landed) Tone.GOOD else Tone.PLAIN, describe = "The hexagon")
+            val built = Scene(4f, 5.6f, items, maxUnit = 44)
+            return if (picked.isEmpty()) built else built.tone(Tone.SELECTED, picked)
+        }
+        val start = scene(listOf("....", "....", ".##.", "####"), 1f to 2f)
+        val rolled = scene(listOf("....", "....", "..#.", "####"), 2f to 2f, picked = "b21")
+        val sunk = scene(listOf("....", "....", "....", "####"), 2f to 3f, picked = "b22")
+        val won = scene(listOf("....", "....", "....", "...."), 2f to 4f, picked = "b32", landed = true)
+        return Tutorial(
+            GameId.BALANCE_DROP,
+            "Tap a stacked tower down and roll a hexagon safely to the base.",
+            rules = listOf(
+                "Tap a block that has open air on its top or one side; a block walled in on all three stays put.",
+                "Whatever loses its support sinks a row at a time, so the tower settles again after every tap.",
+                "The hexagon rolls toward the lower side and cannot climb a step, so the side you clear decides where it goes.",
+                "You win when it comes to rest on the base line, and lose if it rolls off the side of the tower.",
+            ),
+            tips = listOf(
+                "Leave the outer columns standing: they are the rails that keep the hexagon in.",
+                "Undercut the column it sits on to gain layers fast — 50 points each, plus 20 for resting near the middle.",
+                "Undo takes a whole cascade back, so no single tap is fatal.",
+            ),
+            steps = listOf(
+                Step("The hexagon balances on two blocks over a solid floor. Your aim is to bring it down to the base.", start),
+                Step("Take the block out from under its left side.", start, tap = setOf("b21"), after = rolled,
+                    then = "With air on the left and a step on the right, it rolls one column over.", help = "That block has open air above and to the left."),
+                Step("Now the last block under it can go.", rolled, tap = setOf("b22"), after = sunk,
+                    then = "It drops a full layer, and layers are what pay."),
+                Step("Open the floor beneath it and the run is won.", sunk, tap = setOf("b32"), after = won,
+                    then = "It rests on the base: that's the whole game, one careful hole at a time."),
+            ),
+        )
+    }
 }

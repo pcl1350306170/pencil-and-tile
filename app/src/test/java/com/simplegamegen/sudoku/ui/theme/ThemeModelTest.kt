@@ -50,7 +50,8 @@ class ThemeModelTest {
         assertEquals(GameId.NUMBER_TOUCH.ordinal + 1, GameId.NUMBER_TICK.ordinal)
         assertEquals(GameId.NUMBER_TICK.ordinal + 1, GameId.ADD_THEM_UP.ordinal)
         assertEquals(GameId.ADD_THEM_UP.ordinal + 1, GameId.CALENDAR.ordinal)
-        assertEquals(GameId.CALENDAR.ordinal, GAME_COUNT - 1)
+        assertEquals(GameId.CALENDAR.ordinal + 1, GameId.BALANCE_DROP.ordinal)
+        assertEquals(GameId.BALANCE_DROP.ordinal, GAME_COUNT - 1)
         assertSame(BuiltInThemes.table, BuiltInThemes.default)
     }
 

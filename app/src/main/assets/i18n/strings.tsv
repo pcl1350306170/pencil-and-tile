@@ -3072,3 +3072,35 @@ Fri	五	金	Vie	Fr
 Sat	六	土	Sáb	Sa
 Sun	日	日	Dom	So
 Number grew a digit!	数字多了一位！	桁が増えた！	¡El número ganó una cifra!	Die Zahl hat eine Stelle mehr!
+Balance drop	平衡下落			
+Steer it down	把它稳稳送到底			
+Starter tower	小塔			
+Tall tower	高塔			
+Great tower	巨塔			
+6 × 10 tower · neat blocks	6 × 10 的塔 · 方正的积木			
+7 × 12 tower · trickier shapes	7 × 12 的塔 · 更容易翻的形状			
+8 × 14 tower · tall and loose	8 × 14 的塔 · 又高又松			
+A hexagon balances on a tower of stacked blocks. Tap a block that has open air on one side to remove it: whatever lost its support sinks a row and the hexagon rolls toward the gap. Dig a shaft all the way down to the base without letting the hexagon roll off the side. A block is 10 points, every new layer 50 more, and coming to rest near the centre line pays 20 extra.	一个六边形平衡地立在一堆积木上。点一个有一侧透风的方块就能把它取走：失去支撑的东西会一层层下沉，六边形则朝缺口滚过去。你要挖一条一直通到底座的竖井，同时别让它从侧面滚出去。一个方块 10 分，每下降一层再加 50 分，停在中间线附近另有 20 分。			
+Layer {0}	第 {0} 层			
+{0} blocks left	还剩 {0} 块			
+The hexagon reached the base	六边形到达底座			
+The hexagon rolled off the tower	六边形从塔边滚落了			
++{0} bonus	额外 +{0} 分			
+Tap a block with open air on one side. The outer columns keep the hexagon from rolling off.	点一个有一侧透风的方块。最外侧两列是护栏，能挡住六边形。			
+Tower	塔			
+Tap a stacked tower down and roll a hexagon safely to the base.	把堆好的塔一层层点掉，让六边形安全滚到底座。			
+Tap a block that has open air on its top or one side; a block walled in on all three stays put.	点顶部或左右某一侧透风的方块；三面都被挡住的方块不会动。			
+Whatever loses its support sinks a row at a time, so the tower settles again after every tap.	失去支撑的部分会一次下沉一行，所以每点一下塔都会重新停稳。			
+The hexagon rolls toward the lower side and cannot climb a step, so the side you clear decides where it goes.	六边形朝低的一侧滚，而且不会往上爬台阶，所以你清哪一侧就决定它去哪。			
+You win when it comes to rest on the base line, and lose if it rolls off the side of the tower.	停在底座线上就赢，从塔边滚出去就输。			
+Leave the outer columns standing: they are the rails that keep the hexagon in.	最外两列留着别删，它们就是不让六边形跑出去的护栏。			
+Undercut the column it sits on to gain layers fast — 50 points each, plus 20 for resting near the middle.	把它所在那一列从下面掏空就能快速升层——每层 50 分，停在中间附近再给 20 分。			
+Undo takes a whole cascade back, so no single tap is fatal.	撤销会把整段连锁全部退回，所以任何一下都不是致命错误。			
+The hexagon balances on two blocks over a solid floor. Your aim is to bring it down to the base.	六边形平衡地立在两块积木上，下面是结实的地板。你的目标是把它送到底座。			
+Take the block out from under its left side.	把它左下方的那块积木抽掉。			
+With air on the left and a step on the right, it rolls one column over.	左边变空、右边是台阶，它就往右滚过一列。			
+That block has open air above and to the left.	这块积木的上方和左侧都是空的。			
+Now the last block under it can go.	现在它下面最后一块也可以拿掉了。			
+It drops a full layer, and layers are what pay.	它整整落下一层——层数才是得分点。			
+Open the floor beneath it and the run is won.	把它脚下的地面也打开，这一局就赢了。			
+It rests on the base: that's the whole game, one careful hole at a time.	它稳稳停在底座上：这就是全部玩法——一次小心地挖一个洞。			

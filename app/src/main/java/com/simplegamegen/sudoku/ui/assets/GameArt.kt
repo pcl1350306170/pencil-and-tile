@@ -25,6 +25,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.simplegamegen.sudoku.ui.GameId
 import com.simplegamegen.sudoku.ui.theme.LocalGameLook
+import kotlin.math.cos
+import kotlin.math.sin
 
 /** Small illustration for each game, drawn with the same assets used in play. Fill a ~64dp box. */
 @Composable
@@ -539,6 +541,26 @@ fun GameArt(id: GameId, modifier: Modifier = Modifier) {
                         Size(cell * 0.68f, cell * 0.6f), CornerRadius(3f))
                     else drawCircle(Color(0xFF6B5B45), cell * 0.13f, Offset(cx, cy))
                 }
+            }
+            GameId.BALANCE_DROP -> Canvas(Modifier.size(56.dp)) {
+                drawRoundRect(Color(0xFF2E2A21), cornerRadius = CornerRadius(8f))
+                val cell = size.width / 6
+                listOf(1 to 4, 2 to 4, 3 to 4, 4 to 4, 2 to 3, 3 to 3, 4 to 3, 3 to 2, 4 to 2, 4 to 1).forEachIndexed { i, (c, r) ->
+                    val shade = listOf(0xFFEF9F27, 0xFF5DCAA5, 0xFF9FB6E8, 0xFFD8A0B4)[i % 4]
+                    drawRoundRect(Color(shade), Offset(c * cell + 1.5f, r * cell + 1.5f), Size(cell - 3f, cell - 3f), CornerRadius(2f))
+                }
+                drawRoundRect(Color(0xFFB8A57E), Offset(cell * 0.6f, size.height - cell * 0.7f), Size(size.width - cell * 1.2f, cell * 0.5f), CornerRadius(2f))
+                val cx = cell * 1.6f; val cy = cell * 1.5f; val r = cell * 0.85f
+                val hex = Path().apply {
+                    for (i in 0 until 6) {
+                        val a = Math.toRadians(60.0 * i - 30.0)
+                        val px = cx + r * cos(a).toFloat(); val py = cy + r * sin(a).toFloat()
+                        if (i == 0) moveTo(px, py) else lineTo(px, py)
+                    }
+                    close()
+                }
+                drawPath(hex, Color(0xFFFDF3D8))
+                drawPath(hex, Color(0xFFEF9F27), style = Stroke(2.5f))
             }
             else -> Canvas(Modifier.fillMaxSize()) {
                 val side = minOf(size.width, size.height) * 0.86f

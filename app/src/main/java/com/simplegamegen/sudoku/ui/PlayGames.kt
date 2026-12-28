@@ -181,6 +181,9 @@ import com.simplegamegen.sudoku.wordplay.LetterDraw
 import com.simplegamegen.sudoku.wordplay.LetterDrawCodec
 import com.simplegamegen.sudoku.wordplay.WordLadder
 import com.simplegamegen.sudoku.ui.screens.ThreadsScreen
+import com.simplegamegen.sudoku.physics.BalanceDrop
+import com.simplegamegen.sudoku.physics.BalanceDropCodec
+import com.simplegamegen.sudoku.ui.screens.BalanceDropScreen
 
 fun <S> codecOf(encode: (S) -> String, decode: (String) -> S?): GameCodec<S> = object : GameCodec<S> {
     override fun encode(state: S) = encode(state)
@@ -494,5 +497,8 @@ fun NavGraphBuilder.playGames(nav: NavController, store: ArcadeStore, factory: P
     }
     composable(GameId.NUMBER_SLIDE.route) {
         NumberSlideScreen(nav, playModel<NumberSlide>(GameId.NUMBER_SLIDE, store, codecOf(NumberSlideCodec::encode, NumberSlideCodec::decode)), factory)
+    }
+    composable(GameId.BALANCE_DROP.route) {
+        BalanceDropScreen(nav, playModel<BalanceDrop>(GameId.BALANCE_DROP, store, codecOf(BalanceDropCodec::encode, BalanceDropCodec::decode)), factory)
     }
 }
