@@ -100,6 +100,8 @@ fun HomeScreen(nav: NavController, vm: GameViewModel) {
                 }
             }
             GameGroup.entries.forEach { group ->
+                // The custom-game branch hides the Word games group on the home screen; its screens and routes stay.
+                if (group == GameGroup.WORDS) return@forEach
                 SectionTitle(group.title, Modifier.padding(top = 8.dp))
                 // Variants are selected inside each game family.
                 val games = GameId.entries.filter { it.group == group && it.parent == null }
