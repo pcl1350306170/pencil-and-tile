@@ -2879,7 +2879,7 @@ Bottle	瓶子	ボトル	Botella	Flasche
 Number slide	数字华容道	スライドパズル	Puzle deslizante	Schiebepuzzle
 Slide the digits in order	滑动数字，按顺序排好			
 Slide the numbers back into order around one empty square.	滑动数字，绕着一个空格把它们按顺序排好。			
-Tap a tile in the empty square's row or column to slide it into the gap.	点击空格所在行或列的数字，把它滑进空位。			
+Tap or drag a tile in the empty square's row or column to slide it into the gap.	点击或拖动空格所在行、列里的数字，把它滑进空位。			
 Xiaotangtang's number games	小糖糖的数字游戏	小糖糖の数字ゲーム	Juegos numéricos de Xiaotangtang	Xiaotangtangs Zahlenspiele
 Big number calculator	大数计算器	大きな数の電卓	Calculadora de números grandes	Großzahl-Rechner
 24 significant digits	24 位有效数字	有効数字24桁	24 cifras significativas	24 signifikante Stellen
@@ -3104,3 +3104,4 @@ Now the last block under it can go.	现在它下面最后一块也可以拿掉�
 It drops a full layer, and layers are what pay.	它整整落下一层——层数才是得分点。			
 Open the floor beneath it and the run is won.	把它脚下的地面也打开，这一局就赢了。			
 It rests on the base: that's the whole game, one careful hole at a time.	它稳稳停在底座上：这就是全部玩法——一次小心地挖一个洞。			
+Slide the tiles into order from 1, left to right and top to bottom, with the empty square last. Tap or drag a tile in the same row or column as the empty square: it slides into the gap, and the tiles between the two shift one step. Every square a tile slides counts as one move. Each board is dealt in a solvable order, so every game can be finished.	把数字从 1 开始按从左到右、从上到下排好，最后留一个空格。点或拖动空格同一行、同一列里的数字：它会滑进空位，两者之间的数字各前进一格。数字每滑过一格算一步。每局牌面都保证有解，一定能完成。			
