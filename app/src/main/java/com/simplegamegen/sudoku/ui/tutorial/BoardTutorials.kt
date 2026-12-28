@@ -1045,7 +1045,7 @@ internal object ArcadeTutorials {
                 "Tap a block that has open air on its top or one side; a block walled in on all three stays put.",
                 "Whatever loses its support sinks a row at a time, so the tower settles again after every tap.",
                 "The hexagon rolls toward the lower side and cannot climb a step, so the side you clear decides where it goes.",
-                "You win when it comes to rest on the base line, and lose if it rolls off the side of the tower.",
+                "Resting on the base clears the stage: a taller tower is dealt and your points carry over. Roll off the side and the run ends.",
             ),
             tips = listOf(
                 "Leave the outer columns standing: they are the rails that keep the hexagon in.",
@@ -1058,8 +1058,8 @@ internal object ArcadeTutorials {
                     then = "With air on the left and a step on the right, it rolls one column over.", help = "That block has open air above and to the left."),
                 Step("Now the last block under it can go.", rolled, tap = setOf("b22"), after = sunk,
                     then = "It drops a full layer, and layers are what pay."),
-                Step("Open the floor beneath it and the run is won.", sunk, tap = setOf("b32"), after = won,
-                    then = "It rests on the base: that's the whole game, one careful hole at a time."),
+                Step("Open the floor beneath it and the stage is cleared.", sunk, tap = setOf("b32"), after = won,
+                    then = "It rests on the base: the points bank, and a taller tower comes in for the next stage."),
             ),
         )
     }

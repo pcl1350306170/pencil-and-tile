@@ -828,7 +828,7 @@ No more moves. Undo or start a new game.	没有更多走法了。撤销或开始
 No move was proved from the visible clues. Flags are not assumed correct; a guess may be needed.	根据可见线索无法推出安全的一步。旗子不一定正确，可能需要猜一次。	見えている手がかりからは確実な手が見つかりません。旗は正しいとはかぎりません。推測が必要かもしれません。	Con las pistas visibles no se deduce ningún movimiento. Las banderas no se dan por buenas; puede que haya que adivinar.	Aus den sichtbaren Hinweisen folgt kein sicherer Zug. Flaggen gelten nicht als sicher; vielleicht musst du raten.
 No moves left.	没有可走的步了。	もう手がありません。	No quedan movimientos.	Keine Züge mehr.
 No moves left. Final score {0}.	无路可走。最终得分 {0}。	もう動かせません。最終スコア {0}。	No quedan movimientos. Puntuación final: {0}.	Keine Züge mehr. Endstand: {0} Punkte.
-No moves left. Undo or start a new game.	没有可走的步了。撤销或开始新游戏。	もう動かせません。元に戻すか、新しいゲームを始めてください。	No quedan movimientos. Deshaz o empieza una partida nueva.	Keine Züge mehr. Nimm zurück oder starte ein neues Spiel.
+No moves left. Undo or start a new game.	没有可走的步了。撤销或开始新局。	手がありません。元に戻すか、新しいゲームを始めます。	No quedan jugadas. Deshaz o empieza una partida nueva.	Keine Züge mehr. Rückgängig oder neues Spiel.
 No new word there. Try another straight line.	这里没有新的单词，换一条直线试试。	そこには新しい言葉がありません。別のまっすぐな線を試してください。	Ahí no hay ninguna palabra nueva. Prueba otra línea recta.	Da ist kein neues Wort. Versuch eine andere gerade Linie.
 No pairs. Turn a stock card.	没有能配对的牌，翻一张牌堆里的牌。	組めるペアがありません。山札をめくりましょう。	No hay parejas. Gira una carta del mazo.	Keine Paare. Deck eine Karte vom Stapel auf.
 no piece falling	没有方块在下落	落下中のピースなし	no cae ninguna pieza	kein Teil fällt
@@ -3055,7 +3055,6 @@ Tap Today to come back home.	点“今天”回到家。
 Straight back to this month and today's date.	一下回到本月和今天的日期。			
 Type a year such as -44 and the calendar shows Rome's calendar — proleptic Gregorian all the way to 3000 BC.	输入 -44 这样的年份，日历会显示古罗马年代的日期——回溯格里高利历一直算到公元前 3000 年。			
 Weekdays stay exact across the era boundary, because year 0 is 1 BC here.	跨过公元边界星期几依然准确，因为这里的第 0 年就是公元前 1 年。			
-
 On to eight figures in a few dozen taps. Set a clock and see how high you can get before it runs out.	几十下就能到八位数。设个计时，看看时间到之前能数到多高。			
 Choose no clock when you only want to see how far the number can go.	只想看看能数多远时，选“不计时”那一档。			
 It's the same half — it just moves further.	还是同一半边——只是现在每下跳得更远。			
@@ -3080,7 +3079,7 @@ Great tower	巨塔
 6 × 10 tower · neat blocks	6 × 10 的塔 · 方正的积木			
 7 × 12 tower · trickier shapes	7 × 12 的塔 · 更容易翻的形状			
 8 × 14 tower · tall and loose	8 × 14 的塔 · 又高又松			
-A hexagon balances on a tower of stacked blocks. Tap a block that has open air on one side to remove it: whatever lost its support sinks a row and the hexagon rolls toward the gap. Dig a shaft all the way down to the base without letting the hexagon roll off the side. A block is 10 points, every new layer 50 more, and coming to rest near the centre line pays 20 extra.	一个六边形平衡地立在一堆积木上。点一个有一侧透风的方块就能把它取走：失去支撑的东西会一层层下沉，六边形则朝缺口滚过去。你要挖一条一直通到底座的竖井，同时别让它从侧面滚出去。一个方块 10 分，每下降一层再加 50 分，停在中间线附近另有 20 分。			
+A hexagon balances on a tower of stacked blocks. Tap a block that has open air on one side to remove it: whatever lost its support sinks a row, topples off its corner into the gap, and the hexagon rolls toward the hole. Dig a shaft all the way down to the base to clear the stage, then a taller tower is dealt and your points carry over. The run only ends when the hexagon rolls off the side. A block is 10 points, every new layer 50 more, coming to rest near the centre line pays 20 extra, and clearing a stage pays 100.	一个六边形平衡地立在一堆积木上。点一个有一侧透风的方块就能把它取走：失去支撑的会一次下沉一行，或者绕着角翻进缺口，六边形则朝坑那边滚过去。挖一条通到底座的竖井就能过一关，之后会发一座更高的塔，分数接着累加。只有六边形从侧面滚出去，这一局才算结束。一个方块 10 分，每下降一层再加 50 分，停在中间线附近另有 20 分，过关再送 100 分。			
 Layer {0}	第 {0} 层			
 {0} blocks left	还剩 {0} 块			
 The hexagon reached the base	六边形到达底座			
@@ -3092,7 +3091,7 @@ Tap a stacked tower down and roll a hexagon safely to the base.	把堆好的塔�
 Tap a block that has open air on its top or one side; a block walled in on all three stays put.	点顶部或左右某一侧透风的方块；三面都被挡住的方块不会动。			
 Whatever loses its support sinks a row at a time, so the tower settles again after every tap.	失去支撑的部分会一次下沉一行，所以每点一下塔都会重新停稳。			
 The hexagon rolls toward the lower side and cannot climb a step, so the side you clear decides where it goes.	六边形朝低的一侧滚，而且不会往上爬台阶，所以你清哪一侧就决定它去哪。			
-You win when it comes to rest on the base line, and lose if it rolls off the side of the tower.	停在底座线上就赢，从塔边滚出去就输。			
+Resting on the base clears the stage: a taller tower is dealt and your points carry over. Roll off the side and the run ends.	停在底座线上就过一关：接着发一座更高的塔，分数继续累加。从侧面滚出去，这一局才结束。			
 Leave the outer columns standing: they are the rails that keep the hexagon in.	最外两列留着别删，它们就是不让六边形跑出去的护栏。			
 Undercut the column it sits on to gain layers fast — 50 points each, plus 20 for resting near the middle.	把它所在那一列从下面掏空就能快速升层——每层 50 分，停在中间附近再给 20 分。			
 Undo takes a whole cascade back, so no single tap is fatal.	撤销会把整段连锁全部退回，所以任何一下都不是致命错误。			
@@ -3102,6 +3101,13 @@ With air on the left and a step on the right, it rolls one column over.	左边�
 That block has open air above and to the left.	这块积木的上方和左侧都是空的。			
 Now the last block under it can go.	现在它下面最后一块也可以拿掉了。			
 It drops a full layer, and layers are what pay.	它整整落下一层——层数才是得分点。			
-Open the floor beneath it and the run is won.	把它脚下的地面也打开，这一局就赢了。			
-It rests on the base: that's the whole game, one careful hole at a time.	它稳稳停在底座上：这就是全部玩法——一次小心地挖一个洞。			
+Open the floor beneath it and the stage is cleared.	把它底下的地板挖开，这一关就通过了。			
+It rests on the base: the points bank, and a taller tower comes in for the next stage.	它稳稳停在底座上：分数存进总账，下一关会换一座更高的塔。			
 Slide the tiles into order from 1, left to right and top to bottom, with the empty square last. Tap or drag a tile in the same row or column as the empty square: it slides into the gap, and the tiles between the two shift one step. Every square a tile slides counts as one move. Each board is dealt in a solvable order, so every game can be finished.	把数字从 1 开始按从左到右、从上到下排好，最后留一个空格。点或拖动空格同一行、同一列里的数字：它会滑进空位，两者之间的数字各前进一格。数字每滑过一格算一步。每局牌面都保证有解，一定能完成。			
+Stage {0}	第 {0} 关			
+Stage {0} · {1} points	第 {0} 关 · {1} 分			
+Stage {0} cleared	第 {0} 关通过			
+Stage {0} cleared · +{1} · on to stage {2}	第 {0} 关通过 · +{1} 分 · 进入第 {2} 关			
+The hexagon rolled off at stage {0} · {1} points	六边形在第 {0} 关滚出塔外 · 共 {1} 分			
+Tap open-sided blocks out of a stacked tower so it sinks and topples, and roll a hexagon down to the base. Clear the stage and a taller tower is dealt: one row up each stage, a column wider every three.	点掉堆塔里透风的方块，它会下沉或翻倒，把六边形安全送到底座。过一关就换一座更高的塔：每关高一行，每三关宽一列。			
+Every tower is generated from a seed and checked to stand still on its own and to be diggable to the base. Layers pay by height lost, and a clear banks 100 more.	每座塔都由种子生成，并校验它能自己站住、且确实能挖到底座。层数按下降的高度计分，过关另存 100 分。			
