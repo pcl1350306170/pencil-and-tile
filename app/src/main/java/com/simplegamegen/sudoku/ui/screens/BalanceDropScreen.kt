@@ -41,7 +41,9 @@ import com.simplegamegen.sudoku.data.Outcome
 import com.simplegamegen.sudoku.data.PuzzleFactory
 import com.simplegamegen.sudoku.data.Result
 import com.simplegamegen.sudoku.physics.BalanceDrop
+import com.simplegamegen.sudoku.physics.BalanceDrop.Topple
 import com.simplegamegen.sudoku.physics.Block
+import com.simplegamegen.sudoku.physics.Cell
 import com.simplegamegen.sudoku.physics.DropStatus
 import com.simplegamegen.sudoku.ui.GameId
 import com.simplegamegen.sudoku.ui.PlayViewModel
@@ -94,6 +96,7 @@ fun BalanceDropScreen(nav: NavController, vm: PlayViewModel<BalanceDrop>, factor
         var to by remember { mutableStateOf(game) }
         var progress by remember { mutableStateOf(1f) }
         var shards by remember { mutableStateOf<List<Shard>>(emptyList()) }
+        var tips by remember { mutableStateOf<Map<Int, Topple>>(emptyMap()) }
         // Blocks the held finger would send off, wobbling as long as it stays down.
         var preview by remember { mutableStateOf(emptySet<Int>()) }
         var wobble by remember { mutableStateOf(0) }
@@ -102,15 +105,20 @@ fun BalanceDropScreen(nav: NavController, vm: PlayViewModel<BalanceDrop>, factor
             if (game.seed != to.seed) {
                 // A fresh tower: no reason to morph into it.
                 from = game; to = game; progress = 1f; shards = emptyList(); preview = emptySet()
+                tips = emptyMap()
                 return@LaunchedEffect
             }
             from = to
             to = game
             progress = 0f
             preview = emptySet()
+            tips = game.topplesSince(from)
+            // A collapse that topples or drops several rows gets more time, so the turn reads.
+            val busy = tips.isNotEmpty() || (game.dropsSince(from).values.maxOrNull() ?: 0) > 1
+            val step = if (busy) 0.032f else 0.052f
             while (progress < 1f) {
                 delay(16)
-                progress = (progress + 0.052f).coerceAtMost(1f)
+                progress = (progress + step).coerceAtMost(1f)
             }
         }
         LaunchedEffect(preview) {
@@ -123,7 +131,8 @@ fun BalanceDropScreen(nav: NavController, vm: PlayViewModel<BalanceDrop>, factor
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             InfoChip("Layer ${game.layers}")
             InfoChip("${game.score} points")
-            InfoChip("${game.blocks.size} blocks left")
+            // Counted in squares, because a block that topples with no room to turn breaks apart.
+            InfoChip("${game.blocks.sumOf { it.cells.size }} squares left")
         }
         when (game.status) {
             DropStatus.WON -> WinBanner("The hexagon reached the base · ${game.score} points")
@@ -166,7 +175,7 @@ fun BalanceDropScreen(nav: NavController, vm: PlayViewModel<BalanceDrop>, factor
                 }
                 .semantics { contentDescription = say("Tower of ${game.blocks.size} blocks. The hexagon is on layer ${game.layers}.") }) {
                 Canvas(Modifier.fillMaxSize()) {
-                    drawTower(from, to, progress, cell.toPx(), game.removable, preview, wobble, shards, c, look.dark)
+                    drawTower(from, to, progress, cell.toPx(), game.removable, preview, wobble, shards, tips, c, look.dark)
                 }
             }
         }
@@ -216,7 +225,7 @@ private fun shardsOf(block: Block, color: Color): List<Shard> {
  */
 private fun DrawScope.drawTower(
     before: BalanceDrop, after: BalanceDrop, t: Float, cell: Float, removable: Set<Int>,
-    preview: Set<Int>, wobble: Int, shards: List<Shard>, c: GamePalette, dark: Boolean,
+    preview: Set<Int>, wobble: Int, shards: List<Shard>, tips: Map<Int, Topple>, c: GamePalette, dark: Boolean,
 ) {
     val palette = listOf(c.accent, c.highlight, c.success, c.cardBack, c.boardDark, c.playerTwo)
     val ink = if (dark) 0.9f else 1f
@@ -251,23 +260,37 @@ private fun DrawScope.drawTower(
             Offset(head.col * cell + cell * 0.5f, head.row * cell + cell * 0.5f), style = Stroke(cell * 0.07f))
     }
 
-    // Every remaining block, lifted by the rows it has yet to sink.
+    // Every remaining block: swung about its own corner if it toppled, otherwise lifted by the rows
+    // it has yet to sink.
     after.blocks.forEach { block ->
         val color = palette[block.color % palette.size]
-        val rows = drops[block.id] ?: 0
-        val sunk = rows * (1f - land)
+        val tip = tips[block.id]
         val exposed = block.id in removable
+        val fill = lerp(c.surface, color, if (exposed) 0.62f else 0.36f)
+        val outline = color.copy(alpha = if (exposed) 1f else 0.5f)
+        val swing = if (tip == null) 1f else ((t - TREMBLE) / TURN).coerceIn(0f, 1f)
+        if (tip != null && swing < 1f) {
+            // Turn the squares it started from about the corner it tipped over, whole block and all.
+            val hinge = if (tip.dir > 0) Offset((tip.pivot.col + 1) * cell, (tip.pivot.row + 1) * cell)
+            else Offset(tip.pivot.col * cell, (tip.pivot.row + 1) * cell)
+            rotate(tip.dir * tip.turn * smooth(swing), hinge) { squares(tip.origin, fill, outline, cell) }
+            return@forEach
+        }
+        // Then the rest of the way down, once it has come to rest in its new shape.
+        val settle = if (tip == null) drop else ((t - TREMBLE - TURN) / (1f - TREMBLE - TURN)).coerceIn(0f, 1f)
+        val rows = if (tip == null) drops[block.id] ?: 0
+        else (block.cells.minOf { it.row } - tip.swing.minOf { it.row }).coerceAtLeast(0)
+        val sunk = rows * (1f - bounceOut(settle))
         val warned = block.id in preview || (rows > 0 && t < TREMBLE)
         val shake = when {
             block.id in preview -> sin((wobble + block.id) * 1.9f) * cell * 0.06f
             warned -> sin((t * 34f + block.id) * 1.4f) * cell * 0.05f * (1f - t / TREMBLE)
             else -> 0f
         }
-        val fill = lerp(c.surface, color, if (exposed) 0.62f else 0.36f)
         block.cells.forEach { square ->
             val at = Offset(square.col * cell + cell * 0.05f + shake, (square.row - sunk) * cell + cell * 0.05f)
             drawRoundRect(fill, at, Size(cell * 0.9f, cell * 0.9f), CornerRadius(cell * 0.16f))
-            drawRoundRect(color.copy(alpha = if (exposed) 1f else 0.5f), at, Size(cell * 0.9f, cell * 0.9f),
+            drawRoundRect(outline, at, Size(cell * 0.9f, cell * 0.9f),
                 CornerRadius(cell * 0.16f), style = Stroke(cell * 0.055f))
             if (warned) drawRoundRect(c.highlight.copy(alpha = 0.85f), at, Size(cell * 0.9f, cell * 0.9f),
                 CornerRadius(cell * 0.16f), style = Stroke(cell * 0.075f))
@@ -331,17 +354,28 @@ private fun hexagonPath(cx: Float, cy: Float, rx: Float, ry: Float, spin: Double
     return path
 }
 
+/** The squares of a block, inset a little so the tower reads as separate pieces. */
+private fun DrawScope.squares(cells: List<Cell>, fill: Color, outline: Color, cell: Float) {
+    cells.forEach { square ->
+        val at = Offset(square.col * cell + cell * 0.05f, square.row * cell + cell * 0.05f)
+        drawRoundRect(fill, at, Size(cell * 0.9f, cell * 0.9f), CornerRadius(cell * 0.16f))
+        drawRoundRect(outline, at, Size(cell * 0.9f, cell * 0.9f), CornerRadius(cell * 0.16f),
+            style = Stroke(cell * 0.055f))
+    }
+}
+
 /** Eases out of the tremble and into the drop without a jerk at either end. */
 private fun smooth(t: Float) = t * t * (3f - 2f * t)
 
 /** Falls, overshoots a hair and settles: the thud of a block hitting what is left. */
 private fun bounceOut(t: Float): Float {
     val u = t - 1f
-    return 1f + 1.15f * u * u * u + 0.62f * u * u
+    return 1f + 1.62f * u * u * u + 0.62f * u * u
 }
 
-/** How long the doomed blocks shake before anything actually moves. */
+/** How long the doomed blocks shake before anything actually moves, and how long a turn takes. */
 private const val TREMBLE = 0.26f
+private const val TURN = 0.45f
 
 private const val PI = 3.1415926535897932f
 
