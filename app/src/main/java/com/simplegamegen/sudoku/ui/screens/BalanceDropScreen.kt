@@ -1,5 +1,7 @@
 package com.simplegamegen.sudoku.ui.screens
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -8,6 +10,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
@@ -30,9 +33,11 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
@@ -60,6 +65,10 @@ import kotlinx.coroutines.delay
 
 /** What each tower level is made of, shown on the new-game sheet. */
 private val DropTowers = listOf("6 × 10 tower · neat blocks", "7 × 12 tower · trickier shapes", "8 × 14 tower · tall and loose")
+
+/** The block bands, warm at the top and cooling towards the base, all from the game's own palette. */
+private fun bandColors(c: GamePalette) =
+    listOf(c.highlight, c.accent, c.success, c.cardBack, c.playerTwo, c.boardDark)
 
 val BalanceDropSetup: (PuzzleFactory) -> PlaySetup<BalanceDrop> = { factory ->
     PlaySetup(
@@ -90,13 +99,14 @@ fun BalanceDropScreen(nav: NavController, vm: PlayViewModel<BalanceDrop>, factor
     PlayShell(nav, vm, GameId.BALANCE_DROP, setup, scroll = false) { game, _ ->
         val look = LocalGameLook.current
         val c = look.colors
-        val palette = remember(c) { listOf(c.accent, c.highlight, c.success, c.cardBack, c.boardDark, c.playerTwo) }
+        val palette = bandColors(c)
         // The move is worked out at once; the picture replays it so the fall can be seen.
         var from by remember { mutableStateOf(game) }
         var to by remember { mutableStateOf(game) }
         var progress by remember { mutableStateOf(1f) }
         var shards by remember { mutableStateOf<List<Shard>>(emptyList()) }
         var tips by remember { mutableStateOf<Map<Int, Topple>>(emptyMap()) }
+        var pop by remember { mutableStateOf<Pop?>(null) }
         // Blocks the held finger would send off, wobbling as long as it stays down.
         var preview by remember { mutableStateOf(emptySet<Int>()) }
         var wobble by remember { mutableStateOf(0) }
@@ -105,7 +115,7 @@ fun BalanceDropScreen(nav: NavController, vm: PlayViewModel<BalanceDrop>, factor
             if (game.seed != to.seed) {
                 // A fresh tower: no reason to morph into it.
                 from = game; to = game; progress = 1f; shards = emptyList(); preview = emptySet()
-                tips = emptyMap()
+                tips = emptyMap(); pop = null
                 return@LaunchedEffect
             }
             from = to
@@ -114,8 +124,8 @@ fun BalanceDropScreen(nav: NavController, vm: PlayViewModel<BalanceDrop>, factor
             preview = emptySet()
             tips = game.topplesSince(from)
             // A collapse that topples or drops several rows gets more time, so the turn reads.
-            val busy = tips.isNotEmpty() || (game.dropsSince(from).values.maxOrNull() ?: 0) > 1
-            val step = if (busy) 0.032f else 0.052f
+            val slow = tips.isNotEmpty() || (game.dropsSince(from).values.maxOrNull() ?: 0) > 1
+            val step = if (slow) 0.032f else 0.052f
             while (progress < 1f) {
                 delay(16)
                 progress = (progress + step).coerceAtMost(1f)
@@ -149,7 +159,8 @@ fun BalanceDropScreen(nav: NavController, vm: PlayViewModel<BalanceDrop>, factor
                     detectTapGestures(
                         onPress = { at ->
                             val id = tapBlock(game, at.x, at.y, side)
-                            if (id != null && id in game.removable) {
+                            // The last collapse has to finish first, so each tap can be watched.
+                            if (id != null && progress >= 1f && id in game.removable) {
                                 preview = game.wouldFall(id).keys.toSet()
                                 // A press that never turns into a tap drops the warning again.
                                 awaitRelease()
@@ -157,11 +168,13 @@ fun BalanceDropScreen(nav: NavController, vm: PlayViewModel<BalanceDrop>, factor
                             }
                         },
                         onTap = { at ->
+                            if (progress < 1f) return@detectTapGestures
                             val id = tapBlock(game, at.x, at.y, side) ?: return@detectTapGestures
                             if (id !in game.removable) return@detectTapGestures
                             val next = game.remove(id) ?: return@detectTapGestures
                             val tapped = game.blocks.firstOrNull { it.id == id }
                             if (tapped != null) shards = shardsOf(tapped, palette[tapped.color % palette.size])
+                            pop = Pop("+${next.lastGain}", at.x / side, at.y / side)
                             val bonus = next.lastGain - BalanceDrop.BLOCK_POINTS
                             val note = when {
                                 next.status == DropStatus.WON -> "The hexagon reached the base"
@@ -176,6 +189,19 @@ fun BalanceDropScreen(nav: NavController, vm: PlayViewModel<BalanceDrop>, factor
                 .semantics { contentDescription = say("Tower of ${game.blocks.size} blocks. The hexagon is on layer ${game.layers}.") }) {
                 Canvas(Modifier.fillMaxSize()) {
                     drawTower(from, to, progress, cell.toPx(), game.removable, preview, wobble, shards, tips, c, look.dark)
+                }
+                // The points a tap earned, floating up off the block it came from.
+                pop?.let { p ->
+                    val rise = remember(p) { Animatable(0f) }
+                    LaunchedEffect(p) {
+                        rise.animateTo(1f, tween(760))
+                        if (pop === p) pop = null
+                    }
+                    Text(p.text, color = c.success, fontWeight = FontWeight.Bold, maxLines = 1,
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.align(Alignment.TopStart)
+                            .offset(x = cell * p.gx - 22.dp, y = cell * p.gy - 10.dp - 30.dp * rise.value)
+                            .graphicsLayer { alpha = 1f - rise.value * rise.value })
                 }
             }
         }
@@ -195,6 +221,9 @@ private fun LoseBanner(text: String) {
         Text(text, Modifier.padding(14.dp), style = MaterialTheme.typography.titleMedium, color = c.danger)
     }
 }
+
+/** A score that floats off the block the finger tapped, in grid units. */
+private class Pop(val text: String, val gx: Float, val gy: Float)
 
 /** One fragment of a smashed block, in square units, carried along by the replay clock. */
 private class Shard(val x: Float, val y: Float, val vx: Float, val vy: Float, val size: Float, val spin: Float, val color: Color)
@@ -227,7 +256,7 @@ private fun DrawScope.drawTower(
     before: BalanceDrop, after: BalanceDrop, t: Float, cell: Float, removable: Set<Int>,
     preview: Set<Int>, wobble: Int, shards: List<Shard>, tips: Map<Int, Topple>, c: GamePalette, dark: Boolean,
 ) {
-    val palette = listOf(c.accent, c.highlight, c.success, c.cardBack, c.boardDark, c.playerTwo)
+    val palette = bandColors(c)
     val ink = if (dark) 0.9f else 1f
     // Nothing moves for the first beat: that pause is what reads as "about to collapse".
     val drop = ((t - TREMBLE) / (1f - TREMBLE)).coerceIn(0f, 1f)
