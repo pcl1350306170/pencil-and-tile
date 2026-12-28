@@ -215,7 +215,7 @@ https://play.google.com/store/apps/details?id=com.simplegamegen.puzzles 安装
   每种模式的存档/恢复、撤销、重开和新游戏都独立工作。
 
 首页的信息按钮（**游戏与可能性**）解释了这些数字：
-**72 款游戏、82 种规则变体、500 种设置组合**。这些不是唯一的
+**73 款游戏、83 种规则变体、503 种设置组合**。这些不是唯一的
 盘面数量。参见[容量表](docs/GAME_CAPACITY.md)。
 
 ## 缩放与移动
@@ -255,7 +255,7 @@ https://play.google.com/store/apps/details?id=com.simplegamegen.puzzles 安装
   游戏的规则、生成器、电脑玩家和版本化存档。
 - `sudoku-engine/.../logic/` — 武士数独、聪明格、数和与不等式数独：共享模型、
   计数求解器、带种子的生成器、唯一性验证器和存档格式。
-- `app/` — 全部 72 款游戏和数独统计的 Compose 界面，由
+- `app/` — 全部 73 款游戏和数独统计的 Compose 界面，由
   引擎支撑。`ui/theme/` 存放主题模型、存储和 Compose 主题；
   `ui/assets/` 绘制游戏零件和图标；`ui/components/` 共享界面骨架。
 
