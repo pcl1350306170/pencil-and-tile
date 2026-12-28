@@ -268,6 +268,17 @@ class BalanceDropTest {
     }
 
     @Test
+    fun `blocks wear their row so the tower reads as bands`() {
+        val g = BalanceDrop.generate(5150L, 1)
+        val byRow = g.blocks.groupBy { it.cells.minOf { c -> c.row } }
+        assertTrue(byRow.keys.size > 3, "the tower spans several bands")
+        byRow.forEach { (row, list) ->
+            assertEquals(setOf(row % BalanceDrop.COLORS), list.map { it.color }.toSet(), "row $row shares one band")
+        }
+        assertEquals((0 until BalanceDrop.COLORS).toSet(), g.blocks.map { it.color }.toSet(), "the cycle gets used")
+    }
+
+    @Test
     fun `codec round trips and rejects broken saves`() {
         val g = BalanceDrop.generate(4242L, 1)
         val text = BalanceDropCodec.encode(g)

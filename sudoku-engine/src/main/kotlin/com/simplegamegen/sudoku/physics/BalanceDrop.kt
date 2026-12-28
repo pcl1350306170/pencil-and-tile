@@ -487,7 +487,9 @@ data class BalanceDrop(
                     .map { s -> s.map { Cell(cell.row + it.first, cell.col + it.second) } }
                     .firstOrNull { s -> s.all { it in cells && it !in used } } ?: listOf(cell)
                 used += shape
-                blocks += Block(id++, shape.sortedWith(compareBy({ it.row }, { it.col })), random.nextInt(COLORS))
+                // Coloured by the row it starts on, so the tower reads as bands and the eye can
+                // tell one layer from the next; a broken-off piece keeps its parent's colour.
+                blocks += Block(id++, shape.sortedWith(compareBy({ it.row }, { it.col })), shape.minOf { it.row } % COLORS)
             }
             if ((cells - used).isNotEmpty()) return Trace(null, "orphan")
 
@@ -527,7 +529,7 @@ data class BalanceDrop(
             return s.status
         }
 
-        /** Colour choices for the blocks, low saturation so the hexagon stays the focus. */
+        /** Colour bands, one per row, cycled down the tower. */
         const val COLORS = 6
     }
 }
