@@ -286,6 +286,51 @@ class BalanceDropTest {
     }
 
     @Test
+    fun `a cut-off arm turns over when the whole plank cannot`() {
+        val g = tower(
+            listOf(
+                Block(0, listOf(Cell(3, 1), Cell(4, 1)), 0),
+                Block(1, listOf(Cell(0, 1), Cell(1, 1), Cell(2, 1), Cell(2, 2), Cell(2, 3)), 1),
+            ), 1.0, -0.9, width = 4, height = 5,
+        )
+        val settled = g.settled()
+        val swung = settled.topplesSince(g).values.filter { it.turn == 90 }
+        assertTrue(swung.isNotEmpty(), "the arm swung onto the stump's far side")
+        val arm = swung.first { it.origin.size < 3 }
+        assertEquals(1, arm.swing.map { it.col }.distinct().size, "it came down standing up")
+        assertEquals(2, arm.origin.size, "only the two hanging squares moved")
+        assertNothingFloats(settled)
+    }
+
+    @Test
+    fun `a topple never claims a square that stayed put`() {
+        val random = Random(4711)
+        for (level in BalanceDrop.LEVELS.indices) {
+            for (n in 0 until 8) {
+                var g = BalanceDrop.generate(level * 8191L + n, level)
+                var guard = g.totalBlocks
+                while (g.status == DropStatus.PLAYING && guard-- > 0) {
+                    val pick = g.removable.toList().shuffled(random).firstOrNull() ?: break
+                    val next = g.remove(pick) ?: break
+                    for ((id, tip) in next.topplesSince(g)) {
+                        assertTrue(tip.turn == 0 || tip.turn == 45 || tip.turn == 90, "turn ${tip.turn}")
+                        assertEquals(tip.origin.size, tip.swing.size, "a swing keeps its squares")
+                        if (tip.turn > 0 && g.blocks.none { it.id == id }) {
+                            // A broken-off piece swings out of a block that is still standing, and the
+                            // screen draws both: claiming the squares behind would paint it twice.
+                            val parent = g.blocks.firstOrNull { b -> tip.origin.all { it in b.cells } }
+                            val left = parent?.let { p -> next.blocks.firstOrNull { it.id == p.id } }
+                            assertTrue(left == null || tip.origin.none { it in left.cells },
+                                "block $id swings squares its own parent still holds")
+                        }
+                    }
+                    g = next
+                }
+            }
+        }
+    }
+
+    @Test
     fun `blocks wear their row so the tower reads as bands`() {
         val g = BalanceDrop.generate(5150L, 1)
         val byRow = g.blocks.groupBy { it.cells.minOf { c -> c.row } }

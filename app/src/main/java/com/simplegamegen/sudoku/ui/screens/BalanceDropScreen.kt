@@ -303,19 +303,21 @@ private fun DrawScope.drawTower(
     after.blocks.forEach { block ->
         val color = palette[block.color % palette.size]
         val tip = tips[block.id]
+        val turned = tip != null && tip.turn > 0
         val exposed = block.id in removable
         val fill = lerp(c.surface, color, if (exposed) 0.62f else 0.36f)
         val outline = color.copy(alpha = if (exposed) 1f else 0.5f)
-        val swing = if (tip == null) 1f else ((t - TREMBLE) / TURN).coerceIn(0f, 1f)
-        if (tip != null && swing < 1f) {
-            // Turn the squares it started from about the corner it tipped over, whole block and all.
-            val hinge = if (tip.dir > 0) Offset((tip.pivot.col + 1) * cell, (tip.pivot.row + 1) * cell)
+        val swing = if (!turned) 1f else ((t - TREMBLE) / TURN).coerceIn(0f, 1f)
+        if (turned && swing < 1f) {
+            // Turn the squares that move about the corner they tip over, whole block and all.
+            val hinge = if (tip!!.dir > 0) Offset((tip.pivot.col + 1) * cell, (tip.pivot.row + 1) * cell)
             else Offset(tip.pivot.col * cell, (tip.pivot.row + 1) * cell)
             rotate(tip.dir * tip.turn * smooth(swing), hinge) { squares(tip.origin, fill, outline, cell) }
             return@forEach
         }
-        // Then the rest of the way down, once it has come to rest in its new shape.
-        val settle = if (tip == null) drop else ((t - TREMBLE - TURN) / (1f - TREMBLE - TURN)).coerceIn(0f, 1f)
+        // Then the rest of the way down, once it has come to rest in its new shape. A piece that
+        // merely broke off and dropped straight down has no turn to wait out.
+        val settle = if (turned) ((t - TREMBLE - TURN) / (1f - TREMBLE - TURN)).coerceIn(0f, 1f) else drop
         val rows = if (tip == null) drops[block.id] ?: 0
         else (block.cells.minOf { it.row } - tip.swing.minOf { it.row }).coerceAtLeast(0)
         val sunk = rows * (1f - bounceOut(settle))

@@ -151,20 +151,13 @@ data class BalanceDrop(
         var s = previous.copy(blocks = previous.blocks.filterNot { it.id in gone })
         var guard = MAX_TICKS
         while (guard-- > 0) {
-            val found = s.nextSwing()
-            if (found != null) {
-                val (block, lean, swing) = found
-                val turned = block.rotated(lean.pivot, lean.dir)
-                val turn = when {
-                    turned != null && turned.cells.toSet() == swing.cells.toSet() -> 90
-                    swing.id == block.id -> 45
-                    else -> 90
-                }
-                out[swing.id] = Topple(block.cells, swing.cells, lean.pivot, lean.dir, turn)
+            val move = s.nextSwing()
+            if (move != null) {
+                out[move.into.id] = Topple(move.moving, move.into.cells, move.pivot, move.dir, move.turn)
                 s = s.tipRound().first
             }
             val round = s.collapseRound()
-            if (found == null && !round.second) break
+            if (move == null && !round.second) break
             s = round.first
             if (s.blocks == blocks) break
         }
@@ -251,36 +244,48 @@ data class BalanceDrop(
         cells.all { grid[it] == null || grid[it] == except }
 
     /**
-     * The next block that would topple, the lean it takes, and the shape it ends in. A block with
-     * room swings a quarter turn onto the corner it tips over; failing that it slides down into the
-     * gap; failing that the hanging squares come off as a piece of their own.
+     * A topple waiting to happen: the squares that swing, what the block leaves behind, where the
+     * squares land, the corner they turn on and how far. A block with room swings a quarter turn onto
+     * the corner it tips over; failing that it slides down into the gap; failing that the hanging
+     * squares come off as a piece of their own, which gets its own chance to turn.
      */
-    private fun nextSwing(): Triple<Block, Lean, Block>? {
+    private data class Swing(
+        val from: Int, val moving: List<Cell>, val stays: Block?, val into: Block,
+        val pivot: Cell, val dir: Int, val turn: Int,
+    )
+
+    private fun nextSwing(): Swing? {
         val grid = HashMap<Cell, Int>()
         blocks.forEach { b -> b.cells.forEach { grid[it] = b.id } }
         val order = compareByDescending<Block> { it.cells.maxOf { c -> c.row } }.thenBy { it.id }
         for (block in blocks.sortedWith(order)) {
             val lean = block.lean(grid) ?: continue
             val turned = block.rotated(lean.pivot, lean.dir)?.takeIf { it.freeOf(grid, block.id) }
-            val swing = turned ?: block.slid(lean.dir)?.takeIf { it.freeOf(grid, block.id) }
-            if (swing != null) return Triple(block, lean, swing)
+            if (turned != null) return Swing(block.id, block.cells, null, turned, lean.pivot, lean.dir, 90)
+            val slid = block.slid(lean.dir)?.takeIf { it.freeOf(grid, block.id) }
+            if (slid != null) return Swing(block.id, block.cells, null, slid, lean.pivot, lean.dir, 45)
             if (lean.hanging.size >= block.cells.size) return null
-            val shed = Block(blocks.maxOf { it.id } + 1,
-                lean.hanging.sortedWith(compareBy({ it.row }, { it.col })), block.color)
-            return Triple(block, lean, shed)
+            // No room for the whole plank: cut the arm off and let it go over on its own. Only the
+            // hanging squares move, so the screen must not redraw the part that stays where it is.
+            val stays = block.copy(cells = (block.cells - lean.hanging.toSet())
+                .sortedWith(compareBy({ it.row }, { it.col })))
+            val arm = Block(-1, lean.hanging.sortedWith(compareBy({ it.row }, { it.col })), block.color)
+            val cleared = HashMap(grid)
+            block.cells.forEach { cleared.remove(it) }
+            stays.cells.forEach { cleared[it] = block.id }
+            val flipped = arm.rotated(lean.pivot, lean.dir)?.takeIf { s -> s.cells.all { !cleared.containsKey(it) } }
+            return Swing(block.id, arm.cells, stays,
+                Block(blocks.maxOf { it.id } + 1, flipped?.cells ?: arm.cells, block.color),
+                lean.pivot, lean.dir, if (flipped != null) 90 else 0)
         }
         return null
     }
 
     /** One toppling pass, at most one block. Nothing is left balanced on thin air. */
     private fun tipRound(): Pair<BalanceDrop, Boolean> {
-        val found = nextSwing() ?: return this to false
-        val (block, _, swing) = found
-        val rebuilt = if (swing.id == block.id) blocks.map { if (it.id == block.id) swing else it } else {
-            val stays = block.copy(cells = (block.cells - swing.cells.toSet())
-                .sortedWith(compareBy({ it.row }, { it.col })))
-            blocks.flatMap { if (it.id == block.id) listOf(stays, swing) else listOf(it) }
-        }
+        val move = nextSwing() ?: return this to false
+        val rebuilt = if (move.stays == null) blocks.map { if (it.id == move.from) move.into else it } else
+            blocks.flatMap { if (it.id == move.from) listOf(move.stays, move.into) else listOf(it) }
         return copy(blocks = rebuilt) to true
     }
 
