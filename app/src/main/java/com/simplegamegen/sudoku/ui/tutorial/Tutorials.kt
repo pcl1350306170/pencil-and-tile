@@ -74,5 +74,9 @@ object Tutorials {
         GameId.KNIFE_FLIP -> ArcadeTutorials.knifeFlip
         GameId.NUMBER_SLIDE -> NumberTutorials.numberSlide
         GameId.CALCULATOR -> NumberTutorials.calculator
+        GameId.NUMBER_TOUCH -> KidsTutorials.touch
+        GameId.NUMBER_TICK -> KidsTutorials.tick
+        GameId.ADD_THEM_UP -> KidsTutorials.addThemUp
+        GameId.CALENDAR -> KidsTutorials.calendar
     }
 }

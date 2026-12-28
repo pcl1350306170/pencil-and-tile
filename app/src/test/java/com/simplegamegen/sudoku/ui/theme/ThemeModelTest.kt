@@ -46,7 +46,11 @@ class ThemeModelTest {
         assertEquals(GameId.RAUMSCHACH.ordinal + 1, GameId.KNIFE_FLIP.ordinal)
         assertEquals(GameId.KNIFE_FLIP.ordinal + 1, GameId.NUMBER_SLIDE.ordinal)
         assertEquals(GameId.NUMBER_SLIDE.ordinal + 1, GameId.CALCULATOR.ordinal)
-        assertEquals(GameId.CALCULATOR.ordinal, GAME_COUNT - 1)
+        assertEquals(GameId.CALCULATOR.ordinal + 1, GameId.NUMBER_TOUCH.ordinal)
+        assertEquals(GameId.NUMBER_TOUCH.ordinal + 1, GameId.NUMBER_TICK.ordinal)
+        assertEquals(GameId.NUMBER_TICK.ordinal + 1, GameId.ADD_THEM_UP.ordinal)
+        assertEquals(GameId.ADD_THEM_UP.ordinal + 1, GameId.CALENDAR.ordinal)
+        assertEquals(GameId.CALENDAR.ordinal, GAME_COUNT - 1)
         assertSame(BuiltInThemes.table, BuiltInThemes.default)
     }
 

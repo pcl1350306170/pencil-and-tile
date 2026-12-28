@@ -2877,9 +2877,9 @@ Upright	直立	直立	De pie	Aufrecht
 Stuck	扎住	刺さった	Clavado	Stecken
 Bottle	瓶子	ボトル	Botella	Flasche
 Number slide	数字华容道	スライドパズル	Puzle deslizante	Schiebepuzzle
-Slide the digits in order	滑动数字，按顺序排好				
-Slide the numbers back into order around one empty square.	滑动数字，绕着一个空格把它们按顺序排好。				
-Tap a tile in the empty square's row or column to slide it into the gap.	点击空格所在行或列的数字，把它滑进空位。				
+Slide the digits in order	滑动数字，按顺序排好			
+Slide the numbers back into order around one empty square.	滑动数字，绕着一个空格把它们按顺序排好。			
+Tap a tile in the empty square's row or column to slide it into the gap.	点击空格所在行或列的数字，把它滑进空位。			
 Xiaotangtang's number games	小糖糖的数字游戏	小糖糖の数字ゲーム	Juegos numéricos de Xiaotangtang	Xiaotangtangs Zahlenspiele
 Big number calculator	大数计算器	大きな数の電卓	Calculadora de números grandes	Großzahl-Rechner
 24 significant digits	24 位有效数字	有効数字24桁	24 cifras significativas	24 signifikante Stellen
@@ -2921,3 +2921,153 @@ Now the sum reads 7 + 8.	现在算式是 7 + 8。	これで式は 7 + 8 にな�
 15. Exact, because it fits easily in 24 digits.	15。这是精确值，因为它轻松装在 24 位之内。	15 です。24桁にゆうに収まるので正確な値です。	15. Exacto, porque cabe de sobra en 24 cifras.	15. Exakt, denn es passt mühelos in 24 Stellen.
 The = key is the tall key in the bottom-right corner.	= 键是右下角那个加高的按键。	= キーは右下にある縦長のキーです。	La tecla = es la tecla alta de la esquina inferior derecha.	Die =-Taste ist die hohe Taste unten rechts.
 Try 1 ÷ 3: the answer is 0.333…, cut to 24 threes and marked ≈.	试试 1 ÷ 3：答案是 0.333…，截断到 24 个 3 并标上 ≈。	1 ÷ 3 を試してみましょう。答えは 0.333… で、24個の3に切り捨てられ ≈ が付きます。	Prueba 1 ÷ 3: la respuesta es 0.333…, cortada a 24 treses y marcada con ≈.	Probiere 1 ÷ 3: Das Ergebnis ist 0.333…, auf 24 Dreien gekürzt und mit ≈ markiert.
+Big number touch	拍拍大数	ぽちぽち巨大数字	Toca y cuenta	Zahlen-Klopfen
+Tap to count up	点一点，数到大	タップして数える	Toca para contar	Tippen und zählen
+Number tick	数字在涨	数字ステップ	Conteo automático	Zähler-Takt
+Watch the number climb	看着数字自己往上爬	数字が伸びるのを見よう	Mira subir el número	Sieh dem Zähler zu
+Add them up	一步一步加起来	少しずつ積み足し	Súmalos	Schrittweise addieren
+Watch a sum grow	看总和一步步变大	合計が増えていくのを見よう	Mira crecer la suma	Lass die Summe wachsen
+Perpetual calendar	万年历	万年カレンダー	Calendario perpetuo	Weltkalender
+3000 BC to 3026	公元前 3000 到 3026 年	前3000年〜3026年	3000 a. C. a 3026	3000 v. Chr. bis 3026
+1 minute	1 分钟	1分	1 minuto	1 Minute
+3 minutes	3 分钟	3分	3 minutos	3 Minuten
+5 minutes	5 分钟	5分	5 minutos	5 Minuten
+{0} per tap	每次 {0}	タップごとに{0}	{0} por toque	{0} pro Tipp
+{0} taps	已点 {0} 次	タップ数 {0}	{0} toques	{0} Tipps
+Time's up	时间到	時間だよ	Se acabó el tiempo	Zeit vorbei
+you reached {0}	你数到了 {0}	到達は{0}	llegaste a {0}	du hast {0} erreicht
+Take away {0}	减去 {0}	{0}引く	resta {0}	{0} abziehen
+Add {0}	加上 {0}	{0}足す	suma {0}	{0} addieren
+Tap here	点这里	ここをタップ	Toca aquí	Hier tippen
+Count again	再数一次	もう一度数える	Cuenta otra vez	Nochmal zählen
+Start over	重新开始	やり直し	Empezar de nuevo	Neu beginnen
+Current number	当前数字	現在の数字	Número actual	Aktuelle Zahl
+Clock	计时	タイマー	Temporizador	Uhr
+Tap the right half to add, the left half to take away. The bigger the number gets, the bigger each tap is.	点右半边加，点左半边减。数字越大，每一下跳得越多。			
+Tap one half to add and the other to take away, and watch your taps get mightier as the number grows.	一半加、一半减，看着你的每一次点击随着数字变大而跳得更远。			
+Every 2 seconds	每 2 秒	2秒ごと	Cada 2 segundos	Alle 2 Sekunden
+Every second	每秒一次	毎秒	Cada segundo	Jede Sekunde
+Twice a second	每秒两次	毎秒2回	Dos veces por segundo	Zweimal pro Sekunde
+Five a second	每秒五次	毎秒5回	Cinco por segundo	Fünf pro Sekunde
+Running	正在走	進行中	En marcha	Läuft
++1 each time	每次 +1	毎回+1	+1 cada vez	+1 jedes Mal
+Rainbow colours	彩虹配色	レインボー色	Colores de arcoíris	Regenbogenfarben
+Each number changes colour	每个数字换个颜色	数字ごとに色が変わる	Cada número cambia de color	Jede Zahl wechselt die Farbe
+Start at	起始数字	開始数字	Empezar en	Start bei
+Sit back and watch the number climb, or pause it and guess what comes next.	坐着看数字自己往上爬，或者暂停一下猜猜下一个是多少。			
+{0} of {1} added	已加 {0} / {1} 个	{0}/{1}を足しました	llevamos {0} de {1}	{0} von {1} addiert
+Add ones	数几个 1	1を数える	Contar unos	Einsen zählen
+The sum so far	目前的算式	これまでの式	La suma hasta ahora	Die Summe bisher
+Nothing added yet	还没加任何数	まだ何も足していません	Aún no has sumado nada	Noch nichts addiert
+Add one	加一个	1つ足す	Añadir uno	Eins hinzufügen
+Take one back	退回一个	1つ戻す	Quitar uno	Eins zurücknehmen
+Clear the sum	清空算式	式をクリア	Borrar la suma	Summe löschen
+Way to add	加法方式	足し方	Manera de sumar	Rechenart
+{0} numbers	{0} 个数	{0}個	{0} números	{0} Zahlen
+The total is {0}	总和是 {0}	合計は{0}	la suma es {0}	die Summe ist {0}
+Adding ones is what multiplication means; adding 1 to n is how the class counts up a staircase.	加一个个的 1 就是乘法的含义；把 1 到 n 加起来就像爬一格格的楼梯。			
+Jump by years	按年跳转	年単位で移動	Saltar por años	In Jahren springen
+{0} years	{0} 年	{0}年	{0} años	{0} Jahre
+Today	今天	今日	Hoy	Heute
+Previous month	上个月	前月	Mes anterior	Voriger Monat
+Next month	下个月	翌月	Mes siguiente	Nächster Monat
+Day {0} of the year	一年中的第 {0} 天	年内{0}日目	día {0} del año	Tag {0} des Jahres
+Leap year	闰年	うるう年	año bisiesto	Schaltjahr
+Common year	平年	平年	año común	gemeinjahr
+{0} days from today	距今天还有 {0} 天	今日から{0}日後	faltan {0} días	in {0} Tagen
+{0} days ago	{0} 天前	{0}日前	hace {0} días	vor {0} Tagen
+about {0} years	约 {0} 年	約{0}年	unos {0} años	etwa {0} Jahre
+Jump to a year	跳到某一年	年へジャンプ	Ir a un año	Zu einem Jahr springen
+Year	年份	年	Año	Jahr
+Type a year like 2026, -44 or 44 BC	输入年份，例如 2026、-44 或 44 BC	2026、-44 や 44 BC のように入力	Escribe un año como 2026, -44 o 44 a. C.	Gib ein Jahr ein wie 2026, -44 oder 44 v. Chr.
+Month	月份	月	Mes	Monat
+Centuries	世纪总览	世紀一覧	Siglos	Jahrhunderte
+BC	前	前	a. C.	v. Chr.
+Browse any month from 3000 BC to the year 3026, then tap a day to see how far it sits from today.	从公元前 3000 年到 3026 年随意浏览月份，点某一天看看它离今天有多远。			
+Look up any month from 3000 BC to the year 3026 and see how far a day sits from today.	查阅公元前 3000 年到 3026 年的任意月份，并看看某一天距离今天多远。			
+Tap the halves of the screen to count up to enormous numbers.	点击屏幕两半，把数数到非常大的数字。			
+Tap the right half to add and the left half to take away; the count never goes below zero.	点右半边加，点左半边减；数字不会低于 0。			
+Each tap adds 1 up to 99,999, then 100 up to 99,999,999, and 10,000 after that, so big numbers grow faster.	每一击在 99,999 之前加 1，之后加 100，超过 99,999,999 后加 10,000，所以大数长得更快。			
+Pick a clock of 1, 3 or 5 minutes, or play with no clock at all. When a clock runs out the taps simply stop.	可以选 1、3 或 5 分钟的计时，也可以完全不计时。时间一到，点击就停下来。			
+Start over clears the count back to zero and winds the clock back up.	重新开始会把数字清零，并把计时重新上好。			
+Watch for the tap that makes the number gain a digit — that is when every tap gets bigger.	注意那一下让数字多了一位——从那一刻起每一下都跳得更大。			
+No clock is the level for just exploring how far you can get.	“不计时”那一档适合纯探索，看你能数到哪里。			
+The taps counter shows how much work each new digit cost you.	点击次数会告诉你，每多一位需要点多少下。			
+Two halves and one huge number in the middle. The count starts at 0.	左右两半，中间一个大数字。计数从 0 开始。			
+Tap the right half to add to the number.	点右半边让数字变大。			
+The screen shows 1, and every tap after this adds one more.	屏幕显示 1，之后每一下再加 1。			
+The right half is the warmer, amber side.	右半边是偏暖的琥珀色那一侧。			
+Keep tapping until you arrive at 99,999 — five nines. This is the interesting spot.	一直点，直到 99,999——五个 9。最有趣的地方就在这里。			
+Tap the right half one more time from here.	从这里再点一次右半边。			
+Six figures, and from now on each tap adds 100 instead of 1.	六位数了，从现在开始每一下加 100 而不是 1。			
+It's the same half — it just adds more now.	还是同一半边——只是现在加得更多。			
+The left half takes that same size away.	左半边就按同样的步长往回减。			
+99,900: back down by one stride of 100.	99,900：一次减掉 100。			
+A number that climbs by itself, so you can watch big numbers arrive.	一个自己往上涨的数字，让你看着大数一个个到来。			
+The count goes up by one again and again on its own, at the pace you choose.	数字按你选的节奏，自己一次次 +1。			
+Start sets it going and Pause holds it where it is; nothing is lost while it waits.	点“开始”它就往上走，点“暂停”它就停在原地；等待时什么都不会丢。			
+You pick the starting number and one of four paces, from every 2 seconds to five times a second.	你来选起始数字和四档节奏：从每 2 秒一次到每秒五次。			
+Reset stops the count and returns it to where it began.	重置会让它停下，并回到起点。			
+Pause it just before a round number and guess what comes next.	在整数前暂停，猜猜接下来会是什么。			
+Start at 1,000,000 to watch seven-figure numbers tick upward.	从 1,000,000 开始，看七位数一路往上跳。			
+Rainbow colours make the beat easy to see; turn them off for a calmer screen.	彩虹配色能让节拍更明显；关掉则画面更安静。			
+This toy only counts, and it counts by itself. Right now the number sits still at 0.	这个玩具只会数数，而且是自己数的。现在它停在 0。			
+Tap Start to set it going.	点“开始”让它动起来。			
+The number climbs by one on every beat.	每一下节拍，数字就加 1。			
+Start is the wide button under the number.	“开始”是数字下面那个宽按钮。			
+At every 2 seconds this reaches 10 in twenty seconds. Faster paces race ahead.	最慢档每 2 秒一次，二十秒就到 10；更快的档位一眨眼就冲远了。			
+Tap Pause to hold the number where it is.	点“暂停”把数字定在原地。			
+Held at 14, exactly where you stopped it — nothing is lost.	停在 14，正好是你按下的地方——什么都没丢。			
+Tap Reset to send it back to the start.	点“重置”把它送回起点。			
+Back to 0 and waiting for Start again.	回到 0，等待再次开始。			
+Pick a pace and a starting number below the big display, then sit back and watch it climb.	在大数字下方选节奏和起始数，然后坐好看它往上爬。			
+Build a sum one term at a time and watch the total grow.	一项一项把加法搭起来，看着总和变大。			
+Tap Add one to place the next term of the sum; Back takes the last one off again.	点“加一个”放下下一项，点“退回一个”再收回最后一项。			
+In the counting way every term is 1, so five terms make 5.	“数几个 1”的方式里每一项都是 1，五项就是 5。			
+In the adding way the terms run 1, 2, 3 and on, so the total climbs faster each time.	“加起来”的方式里项依次是 1、2、3……所以总和越涨越快。			
+A board holds 5, 10, 20 or 50 terms by level; the total updates with every term you place.	算式按难度可放 5、10、20 或 50 项；每放一项总和都会更新。			
+Guess the next total before you tap, then check.	点之前先猜下一个总和，然后再核对。			
+Five lots of one is five — that is what multiplying means.	5 个 1 就是 5——这正是乘法的含义。			
+Filling a whole board shows the staircase totals 1, 3, 6, 10, 15 and on.	把整条算式填满，就能看到 1、3、6、10、15 这样的楼梯和。			
+A sum starts with a single term: one 1. Nothing has been added yet beyond it.	一条算式从第一项开始：一个 1。除此之外还没有加任何东西。			
+Tap Add one to place the next term.	点“加一个”放下下一项。			
+Add one is the wide button below the terms.	“加一个”是算式下面那个宽按钮。			
+1 + 2 makes the total 3.	1 + 2 让总和变成 3。			
+Tap Add one again, and the terms keep stepping up.	再点一次“加一个”，项会继续往上跳。			
+1 + 2 + 3 is 6. Each new term is bigger than the last, so the total races away.	1 + 2 + 3 等于 6。每一项都比上一项大，所以总和越跑越快。			
+Switch to the counting way and the terms are all ones.	切换到“数几个 1”，每一项都是 1。			
+Three lots of one make 3 — which is exactly what 3 × 1 means.	3 个 1 就是 3——这正是 3 × 1 的意思。			
+Fill the whole board to see the staircase of totals; Back undoes one term at a time.	把整条算式填满看看总和的楼梯；“退回一个”可以一项一项退回去。			
+Weeks start on Monday, and the shaded squares belong to the month before or after.	一周从周一起始，颜色变淡的格子属于上个月或下个月。			
+Tap any day to read its full name, its place in the year and how many days it is from today.	点任意一天，就能看到它的完整日期、在一年中的第几天，以及离今天多少天。			
+Jump by 1, 10, 100 or 1,000 years, step month by month, or type a year such as 2026, -44 or 44 BC.	可以按 1、10、100、1,000 年跳转，可以按月翻，也可以直接输入 2026、-44 或 44 BC。			
+Years divisible by 4 are leap years with 29 February, except every 100th year unless it divides by 400.	能被 4 整除的年份是闰年（二月 29 天），但能被 100 整除的除外，除非它还能被 400 整除。			
+Use Today to snap back from wherever you have wandered.	不管翻到哪里，点“今天”都能立刻回来。			
+The century strip at the bottom carries you across the whole 6,026-year range.	底部的世纪条能带你走完整整 6,026 年。			
+Leap years are the reason a birthday drifts a weekday now and then.	闰年正是生日偶尔会换星期几的原因。			
+This is one month: 2026 December, with Monday in the first column. The green day is today.	这是一个月的视图：2026 年 12 月，第一列是周一。绿色的格子是今天。			
+Tap a day to pick it out and read what the calendar knows about it.	点某一天把它选中，看看日历知道关于它的什么。			
+15 December 2026 was 13 days before today.	2026 年 12 月 15 日在今天之前 13 天。			
+Tap › to walk into next month.	点 › 翻到下个月。			
+January 2027 begins on a Friday, so the first four squares of its grid belong to December.	2027 年 1 月从周五开始，所以网格前四个格子属于 12 月。			
+The › button sits at the bottom right of the month.	› 按钮在这个月的右下角。			
+Tap Today to come back home.	点“今天”回到家。			
+Straight back to this month and today's date.	一下回到本月和今天的日期。			
+Type a year such as -44 and the calendar shows Rome's calendar — proleptic Gregorian all the way to 3000 BC.	输入 -44 这样的年份，日历会显示古罗马年代的日期——回溯格里高利历一直算到公元前 3000 年。			
+Weekdays stay exact across the era boundary, because year 0 is 1 BC here.	跨过公元边界星期几依然准确，因为这里的第 0 年就是公元前 1 年。			
+
+On to eight figures in a few dozen taps. Set a clock and see how high you can get before it runs out.	几十下就能到八位数。设个计时，看看时间到之前能数到多高。			
+Choose no clock when you only want to see how far the number can go.	只想看看能数多远时，选“不计时”那一档。			
+It's the same half — it just moves further.	还是同一半边——只是现在每下跳得更远。			
+2026 · -44 · 44 BC	2026 · -44 · 44 BC			
+Today is 28 December 2026	今天是 2026 年 12 月 28 日			
+15 December 2026 · 13 days ago	2026 年 12 月 15 日 · 13 天前			
+January 2027 has 31 days and starts on a Friday	2027 年 1 月有 31 天，从周五开始			
+15 March 44 BC · 2,069 years before today	公元前 44 年 3 月 15 日 · 2,069 年前			
+Mon	一	月	Lun	Mo
+Tue	二	火	Mar	Di
+Wed	三	水	Mié	Mi
+Thu	四	木	Jue	Do
+Fri	五	金	Vie	Fr
+Sat	六	土	Sáb	Sa
+Sun	日	日	Dom	So

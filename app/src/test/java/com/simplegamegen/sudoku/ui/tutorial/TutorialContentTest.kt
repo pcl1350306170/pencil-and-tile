@@ -1,5 +1,11 @@
 package com.simplegamegen.sudoku.ui.tutorial
 
+import com.simplegamegen.sudoku.calendar.CalendarRules
+import com.simplegamegen.sudoku.calendar.CivilDate
+import com.simplegamegen.sudoku.calendar.MonthGrid
+import com.simplegamegen.sudoku.calc.NumberTouch
+import com.simplegamegen.sudoku.calc.Accumulate
+import com.simplegamegen.sudoku.calc.AccumulateMode
 import com.simplegamegen.sudoku.calc.CalcOp
 import com.simplegamegen.sudoku.calc.CalcState
 import com.simplegamegen.sudoku.calc.Calculator
@@ -346,5 +352,45 @@ class TutorialContentTest {
         val typed = big.fold(CalcState()) { s, ch -> s.digit(ch) }
         assertEquals(big, typed.buffer)
         assertEquals(24, Calculator.significantCount(typed.buffer))
+    }
+
+    @Test fun `big number touch tutorial shows the real stride change`() {
+        val edge = Tutorials.of(GameId.NUMBER_TOUCH).steps[2].scene
+        val jumped = Tutorials.of(GameId.NUMBER_TOUCH).steps[3].result
+        assertEquals("99,999", (edge.item("display")!!.look as Cell).text)
+        assertEquals("100,000", (jumped.item("display")!!.look as Cell).text)
+        val previous = NumberTouch(3, 99_999)
+        assertEquals(1L, previous.step)
+        assertEquals(100_000L, previous.up().value)
+        assertEquals(100L, previous.up().step)
+        assertEquals(100_100L, previous.up().up().value)
+        assertEquals(99_900L, previous.up().down().value)
+    }
+
+    @Test fun `add them up tutorial totals match the engine`() {
+        val steps = Tutorials.of(GameId.ADD_THEM_UP).steps
+        val rows = listOf(steps[0].scene to AccumulateMode.RANGE, steps[1].result to AccumulateMode.RANGE,
+            steps[2].result to AccumulateMode.RANGE, steps[3].result to AccumulateMode.ONES)
+        rows.forEach { (scene, mode) ->
+            val chips = scene.items.filter { it.id.startsWith("c") }
+            val shown = chips.size
+            val engine = Accumulate(1, mode, shown)
+            assertEquals(engine.total.toString(), (scene.item("total")!!.look as Cell).text.removePrefix("Total "))
+            assertEquals((1..shown).map { engine.termAt(it).toString() }, chips.sortedBy { it.id }.map { (it.look as Cell).text })
+        }
+        assertEquals(3L, Accumulate(2, AccumulateMode.ONES, 3).total)
+        assertEquals(listOf(1, 1, 1), (1..3).map { Accumulate(2, AccumulateMode.ONES, 3).termAt(it) })
+    }
+
+    @Test fun `calendar tutorial months match the calendar rules`() {
+        val december = Tutorials.of(GameId.CALENDAR).steps[0].scene
+        assertEquals(1, MonthGrid(2026, 12).lead)
+        assertEquals(31, MonthGrid(2026, 12).days)
+        assertEquals(31, december.items.count { it.id.startsWith("d") })
+        assertEquals("d28", december.items.first { it.tone == Tone.GOOD }.id, "today is 28 December")
+        assertEquals(13L, CalendarRules.daysBetween(CivilDate(2026, 12, 28), CivilDate(2026, 12, 15)).let { -it })
+        assertEquals(4, MonthGrid(2027, 1).lead)
+        assertEquals(4, MonthGrid(-43, 3).lead, "1 March 44 BC was a Friday")
+        assertEquals(2069, CalendarRules.yearsBetween(CivilDate(-43, 3, 15), CivilDate(2026, 3, 15)))
     }
 }

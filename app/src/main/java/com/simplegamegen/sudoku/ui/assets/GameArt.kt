@@ -492,6 +492,54 @@ fun GameArt(id: GameId, modifier: Modifier = Modifier) {
                     drawRoundRect(col, Offset(x0 + k * (kw + gapX), y0 + r * (kh + gapY)), Size(kw, kh), CornerRadius(2f))
                 }
             }
+            GameId.NUMBER_TOUCH -> Canvas(Modifier.size(56.dp)) {
+                drawRoundRect(Color(0xFF22303C), cornerRadius = CornerRadius(10f))
+                drawRoundRect(Color(0xFF546E7A), Offset(5f, 12f), Size(size.width * 0.40f, size.height - 24f), CornerRadius(6f))
+                drawRoundRect(Color(0xFFEF9F27), Offset(size.width * 0.56f, 12f), Size(size.width * 0.40f, size.height - 24f), CornerRadius(6f))
+                fun mark(text: String, cx: Float, color: Color) {
+                    val l = measurer.measure(text, TextStyle(color = color, fontWeight = FontWeight.Bold, fontSize = (size.width * 0.26f / density).sp))
+                    drawText(l, topLeft = Offset(cx - l.size.width / 2f, size.height / 2f - l.size.height / 2f))
+                }
+                mark("−", size.width * 0.25f, Color(0xFFCFD8DC))
+                mark("+", size.width * 0.76f, Color(0xFF2A1C00))
+            }
+            GameId.NUMBER_TICK -> Canvas(Modifier.size(56.dp)) {
+                drawRoundRect(Color(0xFF0F6E56), cornerRadius = CornerRadius(10f))
+                listOf(0.20f to 0.34f, 0.44f to 0.52f, 0.68f to 0.70f).forEach { (y, w) ->
+                    drawRoundRect(Color(0xFFD9F2E6), Offset(size.width * 0.15f, size.height * y), Size(size.width * w, size.height * 0.16f), CornerRadius(4f))
+                }
+                drawCircle(Color(0xFFFAC775), size.width * 0.16f, Offset(size.width * 0.78f, size.height * 0.22f))
+                val plus = measurer.measure("+", TextStyle(color = Color(0xFF3A2A00), fontWeight = FontWeight.Bold, fontSize = (size.width * 0.2f / density).sp))
+                drawText(plus, topLeft = Offset(size.width * 0.78f - plus.size.width / 2f, size.height * 0.22f - plus.size.height / 2f))
+            }
+            GameId.ADD_THEM_UP -> Canvas(Modifier.size(56.dp)) {
+                drawRoundRect(Color(0xFF534AB7), cornerRadius = CornerRadius(10f))
+                val chipW = size.width * 0.20f; val chipH = size.height * 0.30f; val y = size.height * 0.35f
+                listOf(0.06f, 0.38f, 0.74f).forEach { x ->
+                    drawRoundRect(Color(0xFFEEF0FF), Offset(size.width * x, y), Size(chipW, chipH), CornerRadius(3f))
+                }
+                fun glyph(text: String, cx: Float, color: Color, scale: Float) {
+                    val l = measurer.measure(text, TextStyle(color = color, fontWeight = FontWeight.Bold, fontSize = (size.width * scale / density).sp))
+                    drawText(l, topLeft = Offset(cx - l.size.width / 2f, y + chipH / 2f - l.size.height / 2f))
+                }
+                glyph("1", size.width * 0.16f, Color(0xFF302A6B), 0.18f)
+                glyph("1", size.width * 0.48f, Color(0xFF302A6B), 0.18f)
+                glyph("2", size.width * 0.84f, Color(0xFF302A6B), 0.18f)
+                glyph("+", size.width * 0.31f, Color(0xFFDCE0FF), 0.16f)
+                glyph("=", size.width * 0.65f, Color(0xFFDCE0FF), 0.16f)
+            }
+            GameId.CALENDAR -> Canvas(Modifier.size(56.dp)) {
+                drawRoundRect(Color(0xFFF7F3E9), cornerRadius = CornerRadius(8f))
+                drawRoundRect(Color(0xFFB3261E), Offset(0f, 0f), Size(size.width, size.height * 0.28f), CornerRadius(8f))
+                listOf(0.28f, 0.72f).forEach { x -> drawCircle(Color(0xFF5A1010), size.width * 0.05f, Offset(size.width * x, size.height * 0.13f)) }
+                val cell = size.width / 5
+                for (r in 0 until 4) for (k in 0 until 4) {
+                    val cx = cell * (k + 1); val cy = size.height * 0.40f + r * cell * 0.85f
+                    if (r == 1 && k == 2) drawRoundRect(Color(0xFFB3261E), Offset(cx - cell * 0.34f, cy - cell * 0.3f),
+                        Size(cell * 0.68f, cell * 0.6f), CornerRadius(3f))
+                    else drawCircle(Color(0xFF6B5B45), cell * 0.13f, Offset(cx, cy))
+                }
+            }
             else -> Canvas(Modifier.fillMaxSize()) {
                 val side = minOf(size.width, size.height) * 0.86f
                 val o = Offset((size.width - side) / 2, (size.height - side) / 2)

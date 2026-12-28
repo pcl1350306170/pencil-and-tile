@@ -80,7 +80,11 @@ enum class GameId(val title: String, val route: String, val blurb: String, val g
     RAUMSCHACH("Raumschach", "play_RAUMSCHACH", "5×5×5 with a unicorn", GameGroup.BOARD),
     KNIFE_FLIP("Knife Flip", "play_KNIFE_FLIP", "Toss and stick", GameGroup.ARCADE),
     NUMBER_SLIDE("Number slide", "play_NUMBER_SLIDE", "Slide the digits in order", GameGroup.NUMBERS),
-    CALCULATOR("Big number calculator", "calculator", "24 significant digits", GameGroup.KIDS);
+    CALCULATOR("Big number calculator", "calculator", "24 significant digits", GameGroup.KIDS),
+    NUMBER_TOUCH("Big number touch", "kids_touch", "Tap to count up", GameGroup.KIDS),
+    NUMBER_TICK("Number tick", "kids_tick", "Watch the number climb", GameGroup.KIDS),
+    ADD_THEM_UP("Add them up", "kids_accumulate", "Watch a sum grow", GameGroup.KIDS),
+    CALENDAR("Perpetual calendar", "calendar", "3000 BC to 3026", GameGroup.KIDS);
 
     /** Variants are reached inside their family rather than duplicated on the home screen. */
     val parent: GameId? get() = when (this) {

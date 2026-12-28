@@ -56,13 +56,17 @@ import com.simplegamegen.sudoku.ui.tutorial.TutorialHubScreen
 import com.simplegamegen.sudoku.ui.tutorial.TutorialScreen
 import com.simplegamegen.sudoku.ui.tutorial.tutorialRoute
 import androidx.compose.runtime.CompositionLocalProvider
+import com.simplegamegen.sudoku.ui.screens.AccumulateScreen
 import com.simplegamegen.sudoku.ui.screens.AppearanceScreen
 import com.simplegamegen.sudoku.ui.screens.ArcadeScreen
 import com.simplegamegen.sudoku.ui.screens.CalculatorScreen
+import com.simplegamegen.sudoku.ui.screens.CalendarScreen
 import com.simplegamegen.sudoku.ui.screens.CollectionGuideScreen
 import com.simplegamegen.sudoku.ui.screens.GameScreen
 import com.simplegamegen.sudoku.ui.screens.HomeScreen
 import com.simplegamegen.sudoku.ui.screens.LogicScreen
+import com.simplegamegen.sudoku.ui.screens.NumberTickScreen
+import com.simplegamegen.sudoku.ui.screens.NumberTouchScreen
 import com.simplegamegen.sudoku.ui.screens.StatsScreen
 import com.simplegamegen.sudoku.ui.screens.SudokuHubScreen
 import com.simplegamegen.sudoku.ui.screens.TableScreen
@@ -159,6 +163,10 @@ class MainActivity : ComponentActivity() {
                         playGames(nav, app.collection, app.puzzles)
                         composable("guide") { CollectionGuideScreen(nav) }
                         composable("calculator") { CalculatorScreen(nav, calculator) }
+                        composable("kids_touch") { NumberTouchScreen(nav) }
+                        composable("kids_tick") { NumberTickScreen(nav) }
+                        composable("kids_accumulate") { AccumulateScreen(nav) }
+                        composable("calendar") { CalendarScreen(nav) }
                         composable("themes") { AppearanceScreen(nav, appearance) }
                         composable("theme_edit/{id}") { entry ->
                             ThemeEditorScreen(nav, appearance, entry.arguments?.getString("id")?.takeIf { it != "new" })
