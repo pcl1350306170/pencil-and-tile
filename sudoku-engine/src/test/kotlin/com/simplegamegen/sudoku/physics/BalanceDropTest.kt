@@ -50,7 +50,7 @@ class BalanceDropTest {
                     g = g.remove(tap) ?: break
                 }
                 assertFalse(g.hexX.isNaN() || g.hexY.isNaN(), "numbers stay finite")
-                if (g.status == DropStatus.WON) wins++
+                if (g.status == DropStatus.CLEARED) wins++
             }
         }
         // Random tapping may well lose: the point is that no run crashes or wedges.
@@ -72,7 +72,7 @@ class BalanceDropTest {
         assertEquals(setOf(0, 1, 3), g.removable, "the buried block has no open side")
         assertNull(g.remove(2))
         assertNotNull(g.remove(0))
-        val done = g.copy(status = DropStatus.WON)
+        val done = g.copy(status = DropStatus.CLEARED)
         assertNull(done.remove(1), "a finished run takes no more taps")
     }
 
@@ -98,7 +98,7 @@ class BalanceDropTest {
         assertEquals(160, two.score)
 
         val three = two.remove(0)!!
-        assertEquals(DropStatus.WON, three.status)
+        assertEquals(DropStatus.CLEARED, three.status)
         assertEquals(4, three.layers)
         assertEquals(240, three.score)
         assertEquals(4.1, three.hexY, 1e-9, "it sits on the base line")
@@ -297,15 +297,54 @@ class BalanceDropTest {
     }
 
     @Test
+    fun `a clear hands over to the next stage instead of ending the run`() {
+        var s = BalanceDrop.generate(909L, 0)
+        var guard = s.totalBlocks
+        while (s.status == DropStatus.PLAYING && guard-- > 0) {
+            val pick = s.dig() ?: break
+            s = s.remove(pick) ?: break
+        }
+        assertEquals(DropStatus.CLEARED, s.status, "the greedy dig still clears a stage")
+        val banked = s.total
+        val next = s.nextStage()
+        assertEquals(2, next.stage)
+        assertEquals(banked + BalanceDrop.CLEAR_POINTS, next.bank, "the stage score carries over with a clear bonus")
+        assertEquals(0, next.score, "the new tower starts clean")
+        assertEquals(DropStatus.PLAYING, next.status)
+        assertEquals(BalanceDrop.specFor(0, 2).height, next.height, "and it stands a row taller")
+        assertEquals(next, s.nextStage(), "the same run always deals the same next tower")
+        assertThrows(IllegalArgumentException::class.java) { next.nextStage() }
+    }
+
+    @Test
+    fun `stages climb in size and shape until they hit the ceiling`() {
+        assertEquals(listOf(10, 11, 12, 13), (1..4).map { BalanceDrop.specFor(0, it).height })
+        assertEquals(listOf(6, 6, 6, 7), (1..4).map { BalanceDrop.specFor(0, it).width })
+        assertEquals(BalanceDrop.MAX_HEIGHT, BalanceDrop.specFor(0, 60).height)
+        assertEquals(BalanceDrop.MAX_WIDTH, BalanceDrop.specFor(0, 60).width)
+        assertTrue(BalanceDrop.specFor(0, 1).fill >= BalanceDrop.specFor(0, 30).fill, "later stages are looser")
+        assertTrue(BalanceDrop.specFor(0, 7).shapes.size > BalanceDrop.specFor(0, 1).shapes.size)
+        assertThrows(IllegalArgumentException::class.java) { BalanceDrop.specFor(0, 0) }
+        assertThrows(IllegalArgumentException::class.java) { BalanceDrop.specFor(9, 1) }
+        // A deep stage still builds and still waits for the first tap.
+        val deep = BalanceDrop.generate(31L, 0, 9)
+        assertEquals(9, deep.stage)
+        assertEquals(DropStatus.PLAYING, deep.status)
+        assertEquals(deep, deep.settled(), "the tall tower is dealt standing still")
+    }
+
+    @Test
     fun `codec round trips and rejects broken saves`() {
         val g = BalanceDrop.generate(4242L, 1)
         val text = BalanceDropCodec.encode(g)
         assertEquals(g, BalanceDropCodec.decode(text))
         val played = g.remove(g.removable.min())!!
         assertEquals(played, BalanceDropCodec.decode(BalanceDropCodec.encode(played)))
+        val deep = g.copy(stage = 6, bank = 1480, status = DropStatus.CLEARED)
+        assertEquals(deep, BalanceDropCodec.decode(BalanceDropCodec.encode(deep)))
 
         assertNull(BalanceDropCodec.decode("bogus"))
-        assertNull(BalanceDropCodec.decode(text.replaceFirst("1\n", "2\n")))
+        assertNull(BalanceDropCodec.decode(text.replaceFirst("2\n", "1\n")))
         assertNull(BalanceDropCodec.decode(text.replace("x", "-")))
         // A tower with overlapping squares is refused by the state itself.
         val lines = text.split('\n').toMutableList()

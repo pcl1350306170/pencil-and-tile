@@ -12,7 +12,7 @@ data class Cell(val row: Int, val col: Int)
 /** A rigid blob of one to four squares. Tapping it takes the whole thing away. */
 data class Block(val id: Int, val cells: List<Cell>, val color: Int)
 
-enum class DropStatus { PLAYING, WON, LOST }
+enum class DropStatus { PLAYING, CLEARED, LOST }
 
 /** A level preset: tower size, how solid it is packed, and which shapes may appear. */
 data class DropLevel(val width: Int, val height: Int, val fill: Int, val shapes: List<List<Pair<Int, Int>>>)
@@ -21,6 +21,9 @@ data class DropLevel(val width: Int, val height: Int, val fill: Int, val shapes:
  * Balance drop: a hexagon rests on a tower of stacked blocks. Tap an exposed block to remove it;
  * whatever lost its support sinks a row at a time and the hexagon rolls toward the gap. Dig a
  * shaft all the way down to the base without letting the hexagon roll off the side.
+ *
+ * Getting the ball down clears the stage rather than ending the run: the points go into [bank] and
+ * a taller, wider tower is dealt for the next [stage]. Only a ball that rolls off finishes the run.
  *
  * The simulation is discrete and deterministic — an integer grid, a fixed time step — so a tower
  * can be seeded, saved, undone and replayed exactly like every other game here.
@@ -44,9 +47,13 @@ data class BalanceDrop(
     val lastGain: Int = 0,
     val lastPerfect: Boolean = false,
     val lastFell: Int = 0,
+    val stage: Int = 1,
+    val bank: Int = 0,
 ) {
     init {
         require(level in LEVELS.indices) { "unknown level $level" }
+        require(stage >= 1) { "stages count up from one" }
+        require(bank >= 0 && score >= 0) { "points can't be negative" }
         require(width > 1 && height > 1) { "the tower needs a size" }
         require(blocks.map { it.id }.distinct().size == blocks.size) { "block ids must be unique" }
         require(blocks.sumOf { it.cells.size } == blocks.flatMap { it.cells }.distinct().size) { "blocks can't share a square" }
@@ -62,6 +69,9 @@ data class BalanceDrop(
 
     /** The block covering a square, for turning a tap into a move. */
     fun blockAt(row: Int, col: Int): Int? = placed[Cell(row, col)]?.id
+
+    /** Everything earned this run: the cleared stages plus the one still in play. */
+    val total: Int get() = bank + score
 
     /** The row the surface shows in [col]. Columns outside the tower report [height] plus a margin. */
     fun topRow(col: Int): Int {
@@ -326,7 +336,7 @@ data class BalanceDrop(
         return s.scoreDrop()
     }
 
-    /** Layer and centre bonuses, and the win when the hexagon comes to rest on the base. */
+    /** Layer and centre bonuses, and the stage clear when the hexagon comes to rest on the base. */
     private fun scoreDrop(): BalanceDrop {
         // Count layers in whole rows from the surface it rests on: subtracting the saved centre
         // heights would lose a layer to binary rounding whenever the radius isn't an exact float.
@@ -343,12 +353,23 @@ data class BalanceDrop(
             score = score + bonus,
             lastGain = bonus,
             lastPerfect = centreHit,
-            status = if (landed && status == DropStatus.PLAYING) DropStatus.WON else status,
+            status = if (landed && status == DropStatus.PLAYING) DropStatus.CLEARED else status,
         )
     }
 
     /** The tower's centre line: where a hexagon sits perfectly. */
     fun centre(): Double = width / 2.0
+
+    /**
+     * Takes a cleared stage onward: the stage score joins the bank with a clear bonus, and a taller
+     * tower is dealt with the hexagon back on top. The next seed is derived arithmetically, so one
+     * run always replays the same sequence of towers and undo can walk back across the boundary.
+     */
+    fun nextStage(): BalanceDrop {
+        require(status == DropStatus.CLEARED) { "only a cleared stage advances" }
+        val next = generate(seed * 6364136223846793005L + stage * 1442695040888963407L, level, stage + 1)
+        return next.copy(stage = stage + 1, bank = bank + score + CLEAR_POINTS)
+    }
 
     /** Takes [id] away and lets the tower answer. Null when it can't be tapped. */
     fun remove(id: Int): BalanceDrop? {
@@ -435,19 +456,46 @@ data class BalanceDrop(
             DropLevel(8, 14, 64, Square + Row3 + Corner + Row4 + Tee + Skew),
         )
 
+        /** Shapes the later stages pick up: a four bar, an off-balance T, then an S that tips. */
+        private val GROWTH = listOf(Row4, Tee, Skew)
+
+        const val MAX_WIDTH = 10
+        const val MAX_HEIGHT = 22
+        const val MIN_FILL = 52
+
+        /** Points for getting the ball home, on top of whatever the stage scored. */
+        const val CLEAR_POINTS = 100
+
+        /**
+         * The tower a stage deals out: one row taller each stage, a column wider every three, packed
+         * a little looser as it climbs and taking on shapes that tip. The caps keep any one stage on
+         * a single screen and the generator quick.
+         */
+        fun specFor(setting: Int, stage: Int): DropLevel {
+            require(setting in LEVELS.indices && stage >= 1)
+            val base = LEVELS[setting]
+            val up = stage - 1
+            return DropLevel(
+                width = (base.width + up / 3).coerceAtMost(MAX_WIDTH),
+                height = (base.height + up).coerceAtMost(MAX_HEIGHT),
+                fill = (base.fill - up).coerceAtLeast(MIN_FILL),
+                shapes = base.shapes + GROWTH.take(up / 2).flatten(),
+            )
+        }
+
         /** Builds a tower that stands still on its own and can actually be solved. */
-        fun generate(seed: Long, setting: Int): BalanceDrop {
-            require(setting in LEVELS.indices)
-            for (try_ in 0 until 200) build(seed + try_ * 7_919L, setting).board?.let { return it }
-            error("Couldn't build a Balance drop tower for setting $setting")
+        fun generate(seed: Long, setting: Int, stage: Int = 1): BalanceDrop {
+            require(setting in LEVELS.indices && stage >= 1)
+            for (try_ in 0 until 200) build(seed + try_ * 7_919L, setting, stage).board?.let { return it }
+            error("Couldn't build a Balance drop tower for setting $setting stage $stage")
         }
 
         /** One build, then the same checks the generator makes. Null board means "try again". */
-        fun attempt(seed: Long, setting: Int): BalanceDrop? = build(seed, setting).board
+        fun attempt(seed: Long, setting: Int, stage: Int = 1): BalanceDrop? = build(seed, setting, stage).board
 
-        private fun build(seed: Long, setting: Int): Trace {
+        private fun build(seed: Long, setting: Int, stage: Int): Trace {
             checkpoint()
-            val spec = LEVELS[setting]
+            val spec = specFor(setting, stage)
             val random = Random(seed)
             val w = spec.width
             val h = spec.height
@@ -495,7 +543,7 @@ data class BalanceDrop(
 
             val plate = (h - top).toDouble() - HEX_RADIUS
             val board = BalanceDrop(
-                seed = seed, level = setting, width = w, height = h, blocks = blocks,
+                seed = seed, level = setting, stage = stage, width = w, height = h, blocks = blocks,
                 hexX = middle + 1.0, hexY = plate, startY = plate,
                 totalBlocks = blocks.size,
             )
@@ -506,14 +554,14 @@ data class BalanceDrop(
             if (abs(still.hexX - board.hexX) > 0.01 || abs(still.hexY - board.hexY) > 0.01) return Trace(null, "moved", board)
             if (still.blocks != board.blocks) return Trace(null, "sank", board)
             val run = board.playOut()
-            return if (run == DropStatus.WON) Trace(board, "ok", board) else Trace(null, "dig:$run", board)
+            return if (run == DropStatus.CLEARED) Trace(board, "ok", board) else Trace(null, "dig:$run", board)
         }
 
         /** What the last build attempt decided, for tests and diagnostics. */
         data class Trace(val board: BalanceDrop?, val why: String, val raw: BalanceDrop? = null)
 
         /** Builds once and reports why it was accepted or dropped. */
-        fun probe(seed: Long, setting: Int): Trace = build(seed, setting)
+        fun probe(seed: Long, setting: Int, stage: Int = 1): Trace = build(seed, setting, stage)
 
         /**
          * Runs the obvious strategy — always undercut the column the hexagon sits on — and reports
@@ -534,21 +582,22 @@ data class BalanceDrop(
     }
 }
 
-/** Versioned text save: the tower, the hexagon and the score. Validated on the way back in. */
+/** Versioned text save: the tower, the hexagon, the score and how far the run has climbed. */
 object BalanceDropCodec {
     fun encode(g: BalanceDrop): String = listOf(
-        "1", g.seed.toString(), g.level.toString(), "${g.width}x${g.height}",
+        "2", g.seed.toString(), g.level.toString(), "${g.width}x${g.height}",
         g.blocks.joinToString(";") { b -> "${b.id},${b.color}:" + b.cells.joinToString(",") { c -> "${c.row}.${c.col}" } },
         "${g.hexX},${g.hexY},${g.vx},${g.vy},${g.startY}",
-        "${g.score},${g.layers},${g.moves},${g.totalBlocks},${g.status.name},${g.lastGain},${g.lastPerfect},${g.lastFell}",
+        "${g.score},${g.layers},${g.moves},${g.totalBlocks},${g.status.name},${g.lastGain},${g.lastPerfect},${g.lastFell},${g.stage},${g.bank}",
     ).joinToString("\n")
 
     fun decode(text: String): BalanceDrop? = try {
         val lines = text.split('\n')
-        require(lines.size == 7 && lines[0] == "1")
+        require(lines.size == 7 && lines[0] == "2")
         val size = lines[3].split('x')
         val ball = lines[5].split(',')
         val tally = lines[6].split(',')
+        require(tally.size == 10)
         BalanceDrop(
             seed = lines[1].toLong(), level = lines[2].toInt(),
             width = size[0].toInt(), height = size[1].toInt(),
@@ -562,6 +611,7 @@ object BalanceDropCodec {
             score = tally[0].toInt(), layers = tally[1].toInt(), moves = tally[2].toInt(),
             totalBlocks = tally[3].toInt(), status = DropStatus.valueOf(tally[4]),
             lastGain = tally[5].toInt(), lastPerfect = tally[6].toBoolean(), lastFell = tally[7].toInt(),
+            stage = tally[8].toInt(), bank = tally[9].toInt(),
         )
     } catch (_: Exception) {
         null
