@@ -1,342 +1,338 @@
 # Pencil & Tile
 
-A quiet collection of 44 puzzle, word, card and board games for Android. Everything plays offline, with
-no ads, no account and no tracking.
+一款安静的 Android 谜题、文字、纸牌和棋盘游戏合集，共 44 款游戏。全部离线游玩，无广告、无账号、无追踪。
 
-**Try it:** join the test on Google Play at
-https://play.google.com/apps/testing/com.simplegamegen.puzzles, then install from
-https://play.google.com/store/apps/details?id=com.simplegamegen.puzzles
+**试用：** 在 Google Play 加入测试：
+https://play.google.com/apps/testing/com.simplegamegen.puzzles，然后从
+https://play.google.com/store/apps/details?id=com.simplegamegen.puzzles 安装
 
 <p>
-<img src="docs/store/screenshots/phone-1-home.png" width="200" alt="Home screen">
-<img src="docs/store/screenshots/words-1-wordsworn.png" width="200" alt="Wordsworn">
-<img src="docs/store/screenshots/words-3-loneletter.png" width="200" alt="Lone Letter">
-<img src="docs/store/screenshots/phone-2-sudoku.png" width="200" alt="Sudoku">
+<img src="docs/store/screenshots/phone-1-home.png" width="200" alt="首页">
+<img src="docs/store/screenshots/words-1-wordsworn.png" width="200" alt="词语大作战">
+<img src="docs/store/screenshots/words-3-loneletter.png" width="200" alt="单字母">
+<img src="docs/store/screenshots/phone-2-sudoku.png" width="200" alt="数独">
 </p>
 
-- **Number puzzles:** Sudoku (eight variants and four sizes, with Killer and Samurai Sudoku under it),
-  Calcudoku, Kakuro, Futoshiki, Nonograms and Hitori.
-- **Word games:** Wordsworn (battle monsters with words), Letter Sprawl, Letterfall, Word Quilt, Lone Letter,
-  Blotwords, Word ladder, Common Threads, Five Letters, Word Meaning, crossword, word search, Hangman, cryptogram,
-  word scramble, acrostic, code cracker and dropquote.
-- **Cards and tiles:** Mahjong Solitaire, Solitaire (Klondike, with Spider and Pyramid under it), Dominoes
-  and Memory.
-- **Board and strategy:** Minesweeper, Checkers, Reversi, Dots and Boxes, Sprouts and Magnetic cluster.
-- **Classics:** Connect Four, Mastermind, Battleship, Mancala, Five in a row, Yacht, Shut the Box, Ten Thousand, and Ship, Captain, Crew.
-- **Arcade:** 2048, Tetras, and Knife Flip.
+- **数字谜题：** 数独（八种玩法、四种尺寸，含杀手数独和武士数独）、
+  聪明格、数和、不等式数独、数织和数壹。
+- **文字游戏：** 词语大作战（用单词打怪）、字母链、字母瀑、字母拼布、单字母、
+  墨字格、单词阶梯、共同线索、五字母、词义、填字游戏、找词游戏、猜词游戏、密码谜题、
+  字词重组、藏头词、数字填字和落字格言。
+- **纸牌与牌类：** 麻将连连看、纸牌接龙（克朗代克，含蜘蛛纸牌和金字塔纸牌）、多米诺骨牌
+  和记忆翻牌。
+- **棋盘与策略：** 扫雷、西洋跳棋、黑白棋、点格棋、豆芽棋和磁石堆。
+- **经典游戏：** 四子棋、珠玑妙算、海战棋、曼卡拉、五子棋、快艇、翻盖、一万，以及船、船长、船员。
+- **街机：** 2048、下落方块和飞刀。
 
-Every game has a guided tutorial, four levels, hints, themes and dark mode, screen-reader support, and
-English, 简体中文, 日本語, Español and Deutsch.
+每款游戏都有引导教程、四个难度、提示、主题和深色模式、读屏支持，以及
+英语、简体中文、日本語、Español 和 Deutsch 界面。
 
-Built with Kotlin and Jetpack Compose on a pure-Kotlin engine (`sudoku-engine`); each game saves on its own.
+使用 Kotlin 和 Jetpack Compose 构建，底层为纯 Kotlin 引擎（`sudoku-engine`）；每款游戏独立保存。
 
-## Number puzzles
+## 数字谜题
 
-- **16×16 Sudoku:** digits 1–16 in 4×4 boxes, as Classic, X (both diagonals),
-  Jigsaw or Killer, at four levels. Every puzzle is proven to have one answer;
-  Easy and Medium (and every 16×16 Killer) can be solved step by step without
-  guessing.
-- **Custom grid editor** (Sudoku screen → Custom grid editor): build any grid
-  from 4×4 to 16×16. Paint your own regions (or pick box shapes or a random
-  jigsaw), add Killer cages, odd/even squares, extra groups such as Windoku
-  windows, and whole-grid rules (both diagonals, anti-knight, anti-king,
-  non-consecutive). Place starting digits yourself or let the editor fill them
-  in. A live checker reports broken layouts, clashing digits, no answer, more
-  than one answer (and where the answers differ), or "Ready to play". Only grids
-  with exactly one answer can be played or shared as a code (starting SGG1).
+- **16×16 数独：** 在 4×4 宫内填 1–16 的数字，可作为经典、对角线 X（两条对角线）、
+  锯齿或杀手玩法，共四个难度。每道题都经证明只有一个解；
+  简单和中等（以及所有 16×16 杀手数独）都可以一步步推理解开，无需
+  猜测。
+- **自定义盘面编辑器**（数独界面 → 自定义盘面编辑器）：创建 4×4 到 16×16 的任意盘面。
+  自己涂画区域（或选择宫格形状或随机
+  锯齿），添加杀手笼子、奇偶格、Windoku 窗口等额外组，
+  以及全盘规则（两条对角线、反马步、反王步、
+  不连续）。起始数字可以自己填，也可以让编辑器自动
+  填入。实时检查器会报告布局错误、数字冲突、无解、多解
+  （以及解在哪些格子不同），或"可以开始"。只有恰好一个解的盘面
+  才能开局或作为代码分享（以 SGG1 开头）。
 
-- **Killer Sudoku:** a Sudoku variant (9×9) with its own home tile. Cages are
-  drawn as dashed outlines with their sums, as in printed puzzles.
-- **Samurai Sudoku:** five 9×9 grids that share their corner boxes (369 squares).
-  A map shows the whole board; tap a grid, or use the X-shaped picker, to play it
-  full size. Easy to Expert leave about 215/185/160 givens, or as few as
-  uniqueness allows.
-- **Calcudoku:** 4×4 to 7×7 by level. Every row and column holds each digit once,
-  and each cage's digits make its target with the shown operation. Easy uses
-  only + and −.
-- **Kakuro:** 6×6 to 12×12 cross-sum boards. Each run of white squares adds up to
-  its clue with no repeated digit.
-- **Futoshiki:** 4×4 to 7×7 Latin squares with greater-than signs between
-  squares; easier levels add givens and more signs.
-- **Nonograms:** 5×5 to 12×12 pictures from row and column run clues. Fill and
-  Cross modes; drag along a row or column to paint several squares. Every
-  picture is solvable line by line, so it has one answer.
-- **Hitori:** 5×5 to 8×8. Shade repeated numbers so shaded squares never touch
-  and the white squares stay connected. Tap to shade, again to circle, again to
-  clear. Each puzzle is proven to have exactly one shading.
-- Samurai, Calcudoku, Kakuro and Futoshiki have notes, Undo, Erase, Check (marks wrong squares) and Hint (reveals
-  the selected or first wrong square), with live highlighting of repeats, wrong
-  cage results and runs over their sum. Every puzzle is proven to have exactly
-  one solution before it replaces a save.
+- **杀手数独：** 一种数独玩法（9×9），有独立的首页入口。笼子
+  以虚线框标出并注明总和，与纸质谜题相同。
+- **武士数独：** 五个在角上相连的 9×9 盘面（共 369 格）。
+  总览图显示整个棋盘；点击某个盘面或使用 X 形选择器即可放大游玩。
+  简单到专家难度分别留下约 215/185/160 个已知数，或在保证唯一解的前提下尽量少。
+- **聪明格：** 按难度 4×4 到 7×7。每行每列每个数字只出现一次，
+  每个笼子里的数字通过标注的运算得到目标值。简单难度
+  只用 + 和 −。
+- **数和：** 6×6 到 12×12 的交叉求和盘面。每段连续白格之和等于
+  其提示数，且数字不重复。
+- **不等式数独：** 4×4 到 7×7 的拉丁方阵，格子间带大于/小于号；
+  较简单的难度会给出更多已知数和更多符号。
+- **数织：** 根据行、列提示数还原 5×5 到 12×12 的图案。填涂和
+  划叉两种模式；沿行或列拖动可连续涂多个格子。每幅
+  图案都能逐行推理解出，所以只有唯一解。
+- **数壹：** 5×5 到 8×8。把重复的数字涂黑，使黑格互不相邻
+  且白格保持连通。点一下涂黑，再点画圈，再点
+  清除。每道题都经证明只有唯一一种涂法。
+- 武士数独、聪明格、数和、不等式数独支持笔记、撤销、擦除、检查（标出错误格子）和提示（揭示
+  选中的或第一个错误格子），并实时高亮重复数字、错误的
+  笼子结果和超出提示数的段。每道题在替换存档前都经证明只有
+  唯一解。
 
-## More word games
+## 更多文字游戏
 
-- **Cryptogram:** a public-domain saying (proverbs, pre-1900 authors, the King
-  James Bible, U.S. presidential speeches) in a letter-swap code. Tap a coded
-  letter, then type its letter. Check, Hint and Undo are available.
-- **Word scramble:** rounds of eight jumbled words. Tap tiles to spell; any real
-  bundled word with the same letters counts. Shuffle, Hint and Skip.
-- **Acrostic:** answer the clues; the first letters, read down, spell a hidden word.
-- **Code cracker:** a clue-free crossword (9×9 to 13×13) where each number
-  stands for a letter. Choose a number, type its letter, and every matching
-  square fills. 5/3/2/1 letters are given by level.
-- **Dropquote:** a public-domain saying hidden in a grid; each column's letters
-  sit above it in alphabetical order. Tap a square, then a letter from its column.
-- **Letterfall:** spell a word from tiles that share a side (not diagonally). Those tiles clear,
-  the letters above fall, and new letters drop in from the top. Longer words and rare letters
-  score more, and using a tile that just fell builds a combo up to ×4. Each level is a target
-  score with a limited number of moves. Words are checked against the same list as Letter Sprawl.
-- **Blotwords:** ink every square of a letter grid by writing invented command
-  words (VUM, DRIF, ZUV, KEL) in straight lines, forwards or backwards; inked
-  squares drop out of the way. What each word does is found out by playing: the
-  Discover trail brings them in one small puzzle at a time, each of which can't
-  be finished without its new word. Grids are built backwards from a fully
-  inked grid, so every one can be finished, and Hint follows that solution.
-  Themes change only the look and motion: the built-in **Ink** theme (a purple
-  octopus, ink that bleeds into the paper) and **Mermaids and the Sea** (a
-  cartoon mermaid, squares of moving water), plus a theme studio where players
-  mix colors, drawn parts, their own pictures (creature, squares, board,
-  celebration pieces) and animations (how squares fill, speed, stroke timing,
-  creature moves, celebrations, tracing trail), with a live preview.
+- **密码谜题：** 一段公有领域的名言（谚语、1900 年前的作者、钦定版圣经、
+  美国总统演讲），用字母替换密码加密。点一个密码
+  字母，再输入它对应的字母。支持检查、提示和撤销。
+- **字词重组：** 每轮八个打乱的单词。点字母牌拼词；用相同字母拼出的
+  任何内置单词都算对。支持重排、提示和跳过。
+- **藏头词：** 回答线索；首字母竖着读组成一个隐藏单词。
+- **数字填字：** 没有提示的填字游戏（9×9 到 13×13），每个数字
+  代表一个字母。选一个数字，输入它的字母，所有相同
+  数字的格子都会填入。按难度给出 5/3/2/1 个字母。
+- **落字格言：** 一句公有领域的名言藏在格子里；每列的字母
+  按字母顺序排在列上方。点一个格子，再从该列选一个字母。
+- **字母瀑：** 用共享一条边（不含斜向）的字母牌拼出单词。这些牌会消除，
+  上面的字母落下，新字母从顶部掉入。单词越长、字母越稀有，
+  得分越高；使用刚掉落的牌可以累积连击，最高 ×4。每个难度有一个目标
+  分数和有限的步数。单词检查列表与字母链相同。
+- **墨字格：** 在字母网格上用自创的指令词（VUM、DRIF、ZUV、KEL）
+  沿直线（正向或反向）书写，涂满所有格子；涂黑的
+  格子会掉下去。每个词的作用要靠玩来发现：
+  "发现之旅"用一个个小谜题逐步引入新词，每个小谜题都必须
+  用到它的新词才能通关。盘面从全部涂满的状态
+  反向生成，所以每一关都能完成，提示也遵循该解法。
+  主题只改变外观和动画：内置的 **墨水** 主题（紫色
+  章鱼、渗入纸面的墨迹）和 **美人鱼与大海**（卡通美人鱼、
+  流动的水方块），另有主题工坊，玩家可以
+  混合颜色、绘制部件、自己的图片（生物、方块、棋盘、
+  庆祝元素）和动画（方块填充方式、速度、笔触时机、
+  生物动作、庆祝效果、描线轨迹），并且实时预览。
 
-## Word games
+## 文字游戏
 
-- **Crossword:** connected grids with numbered Across/Down clues. Each puzzle
-  uses the original clues and a sample of short WordNet definitions. Tap a clue or square, enter a full answer,
-  check it, or reveal a letter. Shared letters update both crossing answers.
-- **Word search:** 12 themes: Nature, Animals, Space,
-  Everyday, Food, Travel, Sports, Music, Ocean, Weather, Garden and Science.
-  Themes that match a WordNet category also include those everyday words.
-  Each new puzzle selects a fresh word list and layout. Tap the two endpoints
-  of a word; reverse selection also works. Hints highlight a starting letter.
-- Each mode saves its complete board, entered answers/found words and hint
-  count separately from Sudoku. Reopening a mode restores it automatically.
-  New puzzle replaces only that mode's save after confirmation and successful
-  generation. Completed boards remain available until replaced.
-- Grids use 48 dp touch targets and scroll horizontally on narrow screens.
-  Crosswords use connected English clue grids, not newspaper-style symmetry.
+- **填字游戏：** 连通的网格与编号的横向/纵向线索。每道题
+  使用原创线索和部分简短的 WordNet 释义。点线索或格子，输入完整答案，
+  检查它，或揭示一个字母。交叉字母会同时更新两个方向的答案。
+- **找词游戏：** 12 个主题：自然、动物、太空、
+  日常、食物、旅行、运动、音乐、海洋、天气、花园和科学。
+  与 WordNet 类别匹配的主题还会包含这些日常词汇。
+  每局新题都会选取新的词表和布局。点单词的两个端点
+  即可选中，反向选择也有效。提示会高亮起始字母。
+- 每种模式都独立于数独保存完整盘面、已填答案/已找到单词和提示
+  次数。重新打开会自动恢复。新谜题在确认并成功生成后，
+  只替换该模式的存档。已完成的盘面会一直保留，直到被替换。
+- 网格使用 48 dp 的触控目标，窄屏上可横向滚动。
+  填字游戏使用连通的英文线索网格，而非报纸式的对称
+  布局。
 
-Choose **New puzzle**, then a difficulty (and a search theme), then **Start
-puzzle**. Settings affect the new board, not a game already in progress.
+选择 **新谜题**，再选难度（以及找词主题），然后 **开始
+谜题**。设置只影响新盘面，不影响进行中的游戏。
 
-| Difficulty | Crossword | Word search |
+| 难度 | 填字游戏 | 找词游戏 |
 | --- | --- | --- |
-| Easy | 7×7, 4–5 clues, 3–5 letter answers | 8×8, 6 short words, right/down |
-| Medium | 9×9, 6–8 clues, 4–7 letter answers | 9×9, 8 words, right/down/down-right diagonal |
-| Hard | 11×11, 8–10 clues, 5–8 letter answers | 10×10, 10 words, all eight directions |
-| Expert | 12×12, 10–12 clues, 6–10 letter answers | 12×12, 12 words, all eight directions |
+| 简单 | 7×7，4–5 条线索，3–5 字母答案 | 8×8，6 个短词，向右/向下 |
+| 中等 | 9×9，6–8 条线索，4–7 字母答案 | 9×9，8 个词，向右/向下/右下斜向 |
+| 困难 | 11×11，8–10 条线索，5–8 字母答案 | 10×10，10 个词，全部八个方向 |
+| 专家 | 12×12，10–12 条线索，6–10 字母答案 | 12×12，12 个词，全部八个方向 |
 
-These are structural difficulty settings, not a claim of a calibrated human
-solving rating. Hints and answer checking remain available at every level.
-Save format 3 stores the chosen difficulty and still reads formats 1 and 2;
-older boards show **Original** rather than acquiring a misleading rating.
+这些是结构性的难度设置，并不代表经过校准的人类解题
+难度评级。每个难度都保留提示和答案检查。
+存档格式 3 记录所选难度，并仍可读取格式 1 和 2；
+旧盘面显示 **原版**，而不会套上误导性的难度。
 
-## Hangman, Mahjong and ongoing generation
+## 猜词游戏、麻将连连看与持续生成
 
-- **Hangman:** 12 themes, four levels, letter hints and 8/7/6/5 allowed mistakes.
-  Guesses and the exact word restore independently of other games.
-- **Mahjong Solitaire:** Easy/Medium/Hard/Expert deals contain 24/48/72/96 tiles
-  across 1/2/2/3 layers. Match identical uncovered tiles with an open side.
-  Undo, restart and hints are available; safe hints prove a route to clear the
-  remaining board. A wrong choice can lead to a dead end.
-- Every mode can keep generating new puzzles with no final level. A persistent
-  seed sequence and bounded recent history avoid recent repeats. Finite boards
-  and bundled vocabulary mean this is not a promise of infinitely unique content.
-- The shared factory verifies puzzles before replacing a save. Sudoku requires
-  a proven unique solution; word grids undergo structural checks; every Mahjong
-  deal carries a replay-checked clearing route. Searches distinguish an exhausted
-  budget from a proven impossible position. See [engine details](docs/ENGINE.md).
+- **猜词游戏：** 12 个主题、四个难度、字母提示，允许猜错 8/7/6/5 次。
+  猜过的字母和正确答案独立于其他游戏恢复。
+- **麻将连连看：** 简单/中等/困难/专家牌局包含 24/48/72/96 张牌，
+  分 1/2/2/3 层。匹配相同且有一侧空出的牌。
+  支持撤销、重开和提示；安全提示能证明存在清空当前
+  剩余盘面的路线。错误选择可能导致死局。
+- 每种模式都可以不断生成新谜题，没有最终关。持久的
+  种子序列和有界的近期历史可避免近期重复。有限的盘面和
+  内置词库意味着这并不是"无限不重复内容"的承诺。
+- 共享工厂在替换存档前会验证谜题。数独要求
+  经证明的唯一解；文字网格通过结构性检查；每局麻将
+  都带有经过回放验证的清盘路线。搜索会区分"预算耗尽"
+  和"已证明无解"。详见[引擎细节](docs/ENGINE.md)。
 
-## More cards, strategy and arcade
+## 更多纸牌、策略与街机
 
-- **Spider Solitaire:** two decks with 1, 2 or 4 suits, 10 columns, five
-  deals. Tap to pick up and tap to move, or tap twice to send cards to the best
-  column. Completed King-to-Ace runs leave automatically.
-- **Pyramid Solitaire:** pair uncovered cards totaling 13; Kings go alone.
-  Unlimited, 3, 2 or 1 pass through the stock.
-- **Memory:** 6 to 15 pairs of Mahjong pictures; mismatches turn back after a moment.
-- **Dots and Boxes:** 3×3 to 6×6 boxes. The computer avoids handing over boxes
-  and, at Hard and Expert, searches the ending exactly.
-- **Sprouts:** tap two spots (or one, for a loop) and an optional waypoint to
-  steer the line. Lines are routed so they never cross; the last player able to
-  move wins.
-- **Magnetic cluster:** place 8 magnetic stones inside the ring. Landing within
-  another stone's pull snaps the cluster back into your hand. Tap once to
-  preview (snaps are shown), tap again to place.
-- **Connect Four:** standard 7×6 board. Discs fall to the lowest space. Four in a
-  row across, down or diagonally wins; a full board draws. Four computer strengths.
-  You play red and move first.
-- **Mastermind:** break the computer's code of 4 pegs chosen from 6 colors
-  (duplicates allowed) in 10 guesses. Filled key pegs count a right color in the
-  right place; open key pegs count a right color in the wrong place, without
-  saying which peg is which. Easy uses four different colors from a smaller set;
-  Expert is any classic code. You guess; the computer sets the code.
-- **Battleship:** classic 10×10 fleet against the computer. Place a carrier,
-  battleship, cruiser, submarine and destroyer, then fire first. Easy mostly
-  shoots at random; Expert aims where the remaining ships are most likely.
-- **Mancala:** six pits a side, four stones each. Sow to the right, skip the
-  far store, and capture the pit opposite. Another turn if you land in your store.
-- **Five in a row:** 11×11 board. Five or more in a line wins. You play dark
-  and move first. Pinch to zoom.
-- **Yacht:** five dice and thirteen boxes. Roll up to three times, hold any
-  dice, then score one box. You and the computer each fill a sheet. The higher
-  total wins.
-- **Shut the Box:** nine tiles. Flip a set that adds up to the dice. One die
-  once every tile left is 6 or less. The lower leftover wins.
-- **Ten Thousand:** six dice. Bank scoring rolls, or push and risk losing the
-  turn. The first bank is at least 500. First to 10,000, then one reply turn.
-- **Ship, Captain, Crew:** five dice and three rolls. A 6, then a 5, then a 4.
-  The other two dice are cargo. Five hands. The higher cargo wins.
-- **Word ladder:** change one letter at a time from one English word to another.
-  Every step has to be a real word. Four lengths, with a few spare steps.
-- **2048:** 3×3 to 6×6 boards with goals from 512 to 8192. Swipe or use the arrows.
-- **Tetras:** falling blocks with seeded 7-piece bags, wall kicks, a ghost piece,
-  three next pieces and four starting speeds. It pauses when you leave the screen.
-- **Knife Flip:** toss a chef's knife, throwing knife, pocket knife, or a water bottle.
-  The point sticks, or the bottle lands upright.
-  Fill runs from one quarter to full. Between a quarter and a third full lands most often.
+- **蜘蛛纸牌：** 两副牌，1、2 或 4 种花色，10 列，五局。
+  点选拿起、再点移动，或双击把牌送到最佳
+  列。完成的 K 到 A 同花顺会自动移走。
+- **金字塔纸牌：** 搭配两张未被压住的牌使其点数和为 13；K 单独拿走。
+  发牌堆可无限次、或 3/2/1 张翻牌。
+- **记忆翻牌：** 6 到 15 对麻将图案；不匹配的牌过一会儿会翻回去。
+- **点格棋：** 3×3 到 6×6 个方格。电脑会避免把方格拱手让人，
+  在困难和专家难度会精确搜索残局。
+- **豆芽棋：** 点两个点（画圈时点一个）以及可选的途经点来引导走线。
+  线条自动布线、互不相交；最后还能落子的一方
+  获胜。
+- **磁石堆：** 在圆环里放置 8 块磁石。落点进入
+  另一块磁石的吸力范围会把整堆弹回你手中。先点一次
+  预览（显示吸附情况），再点一次放下。
+- **四子棋：** 标准 7×6 棋盘。棋子落到最低空位。横、竖或斜连成四子
+  获胜；棋盘下满算平局。四种电脑强度。
+  你执红棋先走。
+- **珠玑妙算：** 在 10 次内破解电脑选的 4 枚钉码（6 种颜色，
+  可重复）。实心提示钉表示颜色和位置都对；空心
+  提示钉表示颜色对、位置不对，但不指明是哪一枚。简单难度从较小的颜色集中
+  选 4 种不同颜色；专家是任意经典密码。你来猜，电脑出码。
+- **海战棋：** 经典 10×10 舰队对战电脑。布置航母、
+  战列舰、巡洋舰、潜艇和驱逐舰，然后先开火。简单难度基本
+  随机射击；专家难度瞄准剩余舰船最可能所在的位置。
+- **曼卡拉：** 每方六个坑、每坑四颗石子。向右播种，跳过对方库，
+  并俘获对面坑中的石子。落在己方库中可再走一步。
+- **五子棋：** 11×11 棋盘。连成五子或更多获胜。你执黑
+  先手。双指缩放。
+- **快艇：** 五颗骰子十三个计分格。最多掷三次，可保留任意
+  骰子，然后填入一格。你和电脑各填一张计分表。总分
+  高者胜。
+- **翻盖：** 九块数字牌。翻下一组总和等于骰子的牌。当剩余
+  所有牌都小于等于 6 时只掷一颗骰子。剩余点数越低越好。
+- **一万：** 六颗骰子。把得分的一掷封账，或者继续掷并冒失去
+  本轮的风险。第一次封账至少 500 分。先到 10,000 分，然后对方还有
+  一次机会。
+- **船、船长、船员：** 五颗骰子、三次掷骰。先要 6，再要 5，再要 4。
+  其余两颗是货物。共五手。货物点数高者胜。
+- **单词阶梯：** 每次改变一个字母，把一个英文单词变成另一个。
+  每一步都必须是真实单词。四种长度，允许少量多余步数。
+- **2048：** 3×3 到 6×6 棋盘，目标从 512 到 8192。滑动或使用方向键。
+- **下落方块：** 落下的方块使用带种子的 7 块袋、踢墙、幽灵方块、
+  三个预览方块和四种初始速度。离开界面时会暂停。
+- **飞刀：** 抛掷主厨刀、飞刀、折刀或水瓶。
+  刀尖扎住，或水瓶直立落地。
+  力度条从四分之一到满格。力度在四分之一到三分之一之间最容易成功。
 
-## Cards and board games
+## 纸牌和棋盘游戏
 
-- **Solitaire:** Klondike Draw 1 or Draw 3, movable alternating-color runs,
-  suit foundations, automatic face-up reveals, unlimited stock redeals and Undo.
-  Deals are shuffled, not certified winnable; hints suggest legal moves.
-- **Minesweeper:** 8×8/8, 9×9/10, 16×16/40 and 30×16/99 presets. The first
-  square and its neighborhood are safe. Reveal/Flag modes, flood opening,
-  number chording, loss/win detection and visible-clue deduction hints.
-  Later guesses may be required; user flags are not trusted by the hint engine.
-- **Checkers:** English/American rules, compulsory multi-jumps, forward-only
-  men, short Kings, crowning, blocked-position wins and automatic draw rules.
-- **Reversi:** standard 8×8 Black/White disc game, all-direction flips,
-  automatic forced passes and final majority scoring.
-- **Dominoes:** double-six Draw, seven tiles per player, either-end placement,
-  draw-until-playable using the whole boneyard, blocked-hand pip scoring.
-  This is a single hand, not a multi-round points match; the human leads.
-- The last three games have four computer strengths. Checkers/Reversi use
-  bounded alpha-beta search; Dominoes uses only its own hand and public tiles.
-  Save/restore, Undo, Restart and new games work independently in every mode.
+- **纸牌接龙：** 克朗代克翻 1 张或翻 3 张，可移动的交替花色连牌、
+  按花色上基础堆、自动翻开暗牌、无限次重洗发牌堆和撤销。
+  发牌是随机洗牌，不保证可解；提示会建议合法走法。
+- **扫雷：** 8×8/8、9×9/10、16×16/40 和 30×16/99 预设。首格
+  及其周围安全。翻开/插旗模式、洪水展开、
+  数字和弦、胜负判定和基于可见线索的推理提示。
+  后续可能需要猜测；提示引擎不信任用户插的旗。
+- **西洋跳棋：** 英式/美式规则，必须连跳吃子，普通棋子只能前进，
+  王棋短距离移动，升王，无路可走判负，以及自动和棋规则。
+- **黑白棋：** 标准 8×8 黑白棋，全方向翻转，
+  自动强制跳过，最后按多数计分。
+- **多米诺骨牌：** 双六摸牌玩法，每人七张牌，两端皆可放置，
+  摸到能出为止（使用整个摸牌堆），阻塞时按剩余点数计分。
+  这是单局玩法，不是多轮积分赛；玩家先出。
+- 后三款游戏都有四种电脑强度。西洋跳棋/黑白棋使用
+  有界的 alpha-beta 搜索；多米诺骨牌只使用自己的手牌和公开牌。
+  每种模式的存档/恢复、撤销、重开和新游戏都独立工作。
 
-The home screen's info button (**Games and possibilities**) explains the counts:
-**66 games, 76 rule variants, 482 setting combinations**. These are not unique
-board counts. See [the capacity table](docs/GAME_CAPACITY.md).
+首页的信息按钮（**游戏与可能性**）解释了这些数字：
+**66 款游戏、76 种规则变体、482 种设置组合**。这些不是唯一的
+盘面数量。参见[容量表](docs/GAME_CAPACITY.md)。
 
-## Zoom and move
+## 缩放与移动
 
-Every board (except the falling-block game) can be zoomed from 1× to 4×: pinch
-with two fingers, or use the + and − buttons above the board. When zoomed in,
-drag with two fingers or use the arrow buttons to move around, and tap the fit
-button to see the whole board again. One-finger play is unchanged, so painting,
-dragging and swiping work at any zoom.
+除下落方块外，所有盘面都可以从 1× 缩放到 4×：双指
+捏合，或使用盘面上方的 + 和 − 按钮。放大后，
+用双指拖动或方向按钮移动视野，点适应
+按钮可重新看到完整盘面。单指操作保持不变，所以在任何
+缩放下都能涂画、拖动和滑动。
 
-## Appearance and themes
+## 外观与主题
 
-Every screen shares a themed header with back navigation, a bottom tool bar
-(Undo, Hint and similar) and a bottom sheet for new-game settings. Cards,
-Mahjong tiles, dominoes, checkers, Reversi discs and Minesweeper squares are
-drawn in code to look like the real pieces.
+所有界面共享带返回导航的主题标题栏、底部工具栏
+（撤销、提示等）以及新游戏设置的底部抽屉。纸牌、
+麻将牌、多米诺骨牌、跳棋、黑白棋棋子和扫雷格子都
+用代码绘制，看起来像真实的棋子。
 
-Three built-in themes (**Game table**, **Minimal** and **Playful**) each have
-light and dark palettes; dark mode follows the system unless changed. Under
-**Appearance** (palette icon) players can create their own theme from a
-built-in base, choosing table, card back, tile, board, checker and accent colors,
-corner roundness and home layout, and share or import it as a text code. See
-[themes and game art](docs/THEMES.md), including how to add a built-in theme.
+三个内置主题（**游戏桌**、**简约** 和 **活泼**）各有
+浅色和深色调色板；深色模式跟随系统，除非手动更改。在
+**外观**（调色板图标）中，玩家可以从内置基底创建自己的主题，
+选择牌桌、牌背、牌、棋盘、棋子和强调色、
+圆角大小和首页布局，并可以把它作为文本代码分享或导入。参见
+[主题与游戏美术](docs/THEMES.md)，包括如何添加内置主题。
 
-## Module details
+## 模块细节
 
-- `sudoku-engine/` — pure Kotlin (no Android deps): board model, Classic
-  row/col/box constraints, MRV backtracking solver, symmetric generator
-  with uniqueness guarantee, validator, difficulty rater. Variant API
-  (`Constraint` interface) is ready for X / Jigsaw / Killer / CTC pack.
-- `sudoku-engine/.../words/` — word puzzle generators, progress rules and a
-  validated, versioned full-board save format (no Android dependencies).
-- `sudoku-engine/.../tabletop/` — card/board-game rules, seeded deals, bounded
-  computer search, visible-clue deductions and replay-validated saves.
-- `sudoku-engine/.../grids/` — Nonograms (line solver) and Hitori (counting solver).
-- `sudoku-engine/.../wordplay/`, `cards/`, `arcade/` and `duels/` — the newer
-  games' rules, generators, computer players and versioned saves.
-- `sudoku-engine/.../logic/` — Samurai Sudoku, Calcudoku, Kakuro and Futoshiki: shared model,
-  counting solver, seeded generators, uniqueness verifier and save format.
-- `app/` — Compose UI for all 66 games and Sudoku statistics, backed by the
-  engine. `ui/theme/` holds the theme model, storage and Compose theme;
-  `ui/assets/` the drawn game pieces and icons; `ui/components/` shared chrome.
+- `sudoku-engine/` — 纯 Kotlin（无 Android 依赖）：盘面模型、经典
+  行/列/宫约束、MRV 回溯求解器、带唯一解保证的对称生成器、
+  验证器、难度评级器。变体 API
+  （`Constraint` 接口）已为 X / 锯齿 / 杀手 / CTC 题型包做好准备。
+- `sudoku-engine/.../words/` — 文字谜题生成器、进度规则和
+  经过验证的版本化完整盘面存档格式（无 Android 依赖）。
+- `sudoku-engine/.../tabletop/` — 纸牌/棋盘游戏规则、带种子的发牌、有界的
+  电脑搜索、可见线索推理和经回放验证的存档。
+- `sudoku-engine/.../grids/` — 数织（逐行求解器）和数壹（计数求解器）。
+- `sudoku-engine/.../wordplay/`、`cards/`、`arcade/` 和 `duels/` — 较新
+  游戏的规则、生成器、电脑玩家和版本化存档。
+- `sudoku-engine/.../logic/` — 武士数独、聪明格、数和与不等式数独：共享模型、
+  计数求解器、带种子的生成器、唯一性验证器和存档格式。
+- `app/` — 全部 66 款游戏和数独统计的 Compose 界面，由
+  引擎支撑。`ui/theme/` 存放主题模型、存储和 Compose 主题；
+  `ui/assets/` 绘制游戏零件和图标；`ui/components/` 共享界面骨架。
 
-## Prereqs
+## 环境要求
 
-- JDK 17, Android SDK 36 (build-tools 35.0.0), Android Studio Meerkat Feature Drop or newer
-- Gradle wrapper (`./gradlew`) — downloads Gradle 8.11.1 on first run
+- JDK 17、Android SDK 36（build-tools 35.0.0）、Android Studio Meerkat Feature Drop 或更新版本
+- Gradle wrapper（`./gradlew`）— 首次运行时下载 Gradle 8.11.1
 
-## Commands
+## 命令
 
 ```powershell
-# Engine unit tests (fast, no device needed)
+# 引擎单元测试（快速，无需设备）
 ./gradlew :sudoku-engine:test
 
-# Build debug APK (needs SDK)
+# 构建调试版 APK（需要 SDK）
 ./gradlew :app:assembleDebug
 
-# Full automated verification
+# 完整自动化验证
 ./gradlew :sudoku-engine:test :app:testDebugUnitTest :app:testReleaseUnitTest :app:lintDebug :app:lintRelease :app:assembleDebug :app:bundleRelease
 
-# Install on connected device/emulator
+# 安装到已连接的设备/模拟器
 ./gradlew :app:installDebug
 ```
 
-## Roadmap
+## 路线图
 
-1. Phase 0 — scaffold (done)
-2. Phase 1 — Classic 9x9/6x6/4x4 engine + playable UI (done)
-3. Phase 2 — Diagonal X + Jigsaw (done: `DiagonalConstraint`,
-   `RegionConstraint`, `JigsawMaps` random layouts, variant-aware rater,
-   variant picker + region/diagonal board rendering)
-4. Phase 3 — Killer Sudoku (done: `Cage` model, sum-aware
-   `KillerConstraint` with min/max pruning, `CagePartitioner`, authentic
-   0-given generation with uniqueness retries, cage borders + sum labels)
-5. Phase 4 — CTC pack (done: `ThermoConstraint`, `KropkiConstraint`,
-   `ArrowConstraint`, `SandwichConstraint`, solution-consistent overlay
-   generators, per-cell canvas rendering + sandwich clue frame)
-6. Phase 5 — play polish (done: `HintSolver` naked/hidden singles + reveal,
-   pencil notes with peer auto-clean, snapshot undo, per-move Room autosave
-   with Continue, DataStore wins/best-times, timer, win dialog)
+1. 阶段 0 — 项目骨架（已完成）
+2. 阶段 1 — 经典 9×9/6×6/4×4 引擎 + 可玩界面（已完成）
+3. 阶段 2 — 对角线 X + 锯齿（已完成：`DiagonalConstraint`、
+   `RegionConstraint`、`JigsawMaps` 随机布局、支持变体的评级器、
+   变体选择器 + 区域/对角线棋盘渲染）
+4. 阶段 3 — 杀手数独（已完成：`Cage` 模型、带最小/最大剪枝的
+   求和感知 `KillerConstraint`、`CagePartitioner`、真实的无已知数
+   生成与唯一性重试、笼子边框 + 和数标签）
+5. 阶段 4 — CTC 题型包（已完成：`ThermoConstraint`、`KropkiConstraint`、
+   `ArrowConstraint`、`SandwichConstraint`、与解一致的覆盖层
+   生成器、逐格画布渲染 + 三明治线索边框）
+6. 阶段 5 — 游玩打磨（已完成：`HintSolver` 唯一候选/隐藏唯一候选 + 揭示、
+   自动清理关联格笔记、快照撤销、每步 Room 自动存档
+   与"继续"、DataStore 胜场/最佳用时、计时器、胜利对话框）
 
-## Persistence and lifecycle
+## 持久化与生命周期
 
-Opening the app preserves the unfinished game. Continue resumes it; starting a
-new game replaces it only after generation succeeds. Stale generation and hint
-results are discarded, and saves/clears run in order. Time counts while the game
-screen is visible, is saved every five seconds, and is checkpointed on leaving
-the screen or backgrounding. Abrupt process termination can lose up to the most
-recent checkpoint interval (plus any write still in progress).
+打开应用会保留未完成的游戏。继续游戏会恢复它；开始
+新游戏只在生成成功后才替换它。过期的生成和提示
+结果会被丢弃，保存/清除按顺序执行。计时只在游戏
+界面可见时进行，每五秒保存一次，离开界面或切到后台时
+也会做检查点。进程被意外终止时，最多丢失最近一个检查点间隔
+（以及尚未完成的写入）。
 
-Android backup and device transfer include the saved game and local statistics.
-No accounts, analytics, ads, purchases, or network permissions are added by this
-project. See [Google Play preparation](docs/GOOGLE_PLAY.md) before publishing.
+Android 备份和设备迁移会包含已保存的游戏和本地统计。
+本项目不添加账号、分析、广告、购买或网络权限。发布前请阅读
+[Google Play 准备](docs/GOOGLE_PLAY.md)。
 
-## Credits
+## 致谢
 
-Puzzles, clues, word lists, art and tutorials are original to this app. Third-party parts (full texts in
-`app/src/main/assets/licenses/`, shown in the app under Settings → Credits and licenses):
+谜题、线索、词表、美术和教程均为本应用原创。第三方内容（完整文本见
+`app/src/main/assets/licenses/`，可在应用内 设置 → 致谢与许可 中查看）：
 
-- **Open English WordNet** (CC BY 4.0, derived from Princeton WordNet under the WordNet licence): definitions
-  and example sentences in the English lexicon and in Word Meaning, plus Word Meaning's synonyms and
-  opposites. The reviewed round bank is regenerated with
-  `python tools/meaning/build_meaning_bank.py english-wordnet-2025.xml.gz`. The full lookup database is
-  built by `./gradlew :sudoku-engine:buildLexiconDb` (see `tools/lexicon/DESIGN.md`).
-- **ENABLE** (public domain): the playable word list for letter games. The lexicon marks the same words playable.
-- **Tatoeba** (CC0 English sentences): example sentences in the lexicon when Open English WordNet has none.
-- **all-MiniLM-L6-v2** (Apache 2.0): the quantised on-device sentence model that helps judge Word Meaning answers.
-- **ONNX Runtime** (MIT): runs that model.
-- AndroidX, Jetpack Compose and Kotlin (Apache 2.0).
+- **Open English WordNet**（CC BY 4.0，源自 Princeton WordNet，遵循 WordNet 许可）：英文词库和"词义"中的释义
+  与例句，以及"词义"的同义词和反义词。经审校的题库用
+  `python tools/meaning/build_meaning_bank.py english-wordnet-2025.xml.gz` 重新生成。完整查询数据库由
+  `./gradlew :sudoku-engine:buildLexiconDb` 构建（见 `tools/lexicon/DESIGN.md`）。
+- **ENABLE**（公有领域）：字母类游戏的可玩词表。词库对同一批单词标记为可玩。
+- **Tatoeba**（CC0 英文句子）：当 Open English WordNet 没有例句时，词库中的例句来源。
+- **all-MiniLM-L6-v2**（Apache 2.0）：帮助判定"词义"答案的量化设备端句子模型。
+- **ONNX Runtime**（MIT）：运行该模型。
+- AndroidX、Jetpack Compose 和 Kotlin（Apache 2.0）。
 
-## License
+## 许可
 
-Pencil & Tile is free software: you can redistribute it and/or modify it under the terms of the GNU General
-Public License as published by the Free Software Foundation, either version 3 of the License, or (at your
-option) any later version. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
-see [LICENSE](LICENSE) for details.
+Pencil & Tile 是自由软件：你可以依据自由软件基金会发布的 GNU 通用
+公共许可证（第 3 版，或你选择的任何更高版本）条款重新分发和/或修改它。
+分发本软件是希望它能有用，但不提供任何担保；
+详见 [LICENSE](LICENSE)。
 
-Some parts come from others under their own licences, listed in the app under Settings → Credits and in
-`app/src/main/assets/licenses/`: word definitions and category lists from Open English WordNet (CC BY 4.0),
-the ENABLE word list (public domain), Tatoeba CC0 example sentences, the all-MiniLM-L6-v2 sentence model
-(Apache 2.0) and ONNX Runtime (MIT).
-
+部分内容来自他人并遵循各自的许可，列在应用内 设置 → 致谢 和
+`app/src/main/assets/licenses/` 中：来自 Open English WordNet 的单词释义和类别列表（CC BY 4.0）、
+ENABLE 词表（公有领域）、Tatoeba CC0 例句、all-MiniLM-L6-v2 句子模型
+（Apache 2.0）和 ONNX Runtime（MIT）。

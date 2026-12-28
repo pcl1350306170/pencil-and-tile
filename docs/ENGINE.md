@@ -1,264 +1,266 @@
-# Generation and verification
+# 生成与验证
 
-All ten production modes use `PuzzleFactory`. It allocates a persistent seed,
-generates and verifies a puzzle, then reserves its fingerprint before returning
-it. CPU-heavy board generation runs off the UI thread. The recent window is at
-most 32 per game/settings; Hangman
-uses at most the eligible word-pool size minus one. There is no last level, but
-finite vocabulary and board spaces can eventually repeat. Generation retries
-up to 12 candidates within a 30-second cancellable operation. Failure preserves
-the current game and offers another attempt.
+全部十个生产模式都使用 `PuzzleFactory`。它分配一个持久种子，
+生成并验证谜题，然后在返回前保留其指纹。
+CPU 密集的盘面生成在 UI 线程之外运行。近期窗口对
+每款游戏/每组设置最多 32 个；猜词游戏
+最多使用可选词库大小减一。没有最终关，但
+有限的词汇和盘面空间最终可能重复。生成最多重试
+12 个候选，位于一个 30 秒的可取消操作内。失败会保留
+当前游戏并提供再试一次。
 
-## Sudoku
+## 数独
 
-The solver combines minimum-remaining-values branching and forced single
-propagation. Search reports include visited nodes, forced placements, solutions
-found and whether the search exhausted the possibilities. Uniqueness requires
-exactly one solution and an exhausted search; a node limit produces INCOMPLETE,
-never a false unique or impossible result. Inputs are copied before searching.
+求解器结合最小剩余值分支与强制单一候选传播。
+搜索报告包括访问节点数、强制落子数、找到的解的数量，
+以及搜索是否穷尽了所有可能性。唯一性要求
+恰好一个解且搜索穷尽；达到节点上限会产生 INCOMPLETE，
+绝不会给出错误的"唯一"或"无解"结论。搜索前会复制输入。
 
-The production verifier independently checks digit ranges, givens, the stored
-solution against the active variant constraints, and uniqueness with a bounded
-search. The factory applies this gate to all eight Sudoku variants.
+生产验证器独立检查数字范围、已知数、存储的
+解是否符合当前变体约束，以及以有界搜索检查唯一性。
+工厂对全部八种数独变体应用这道关卡。
 
-## Samurai Sudoku, Calcudoku and Kakuro
+## 武士数独、聪明格和数和
 
-`logic/` holds one model (`LogicRules` + `LogicPuzzle`), one solver and three
-seeded generators. The solver does a most-constrained-cell search with digit
-bitmasks. It checks cages with exact arithmetic bounds, and runs with a
-precomputed table of which digits can still complete a run, given its empty
-squares, remaining sum and used digits. It counts solutions up to a limit and
-reports budget exhaustion separately.
+`logic/` 包含一个模型（`LogicRules` + `LogicPuzzle`）、一个求解器和三个
+带种子的生成器。求解器使用数字位掩码进行最多约束格搜索。
+它用精确的算术边界检查笼子，并使用预计算表
+记录在给定空格、剩余和与已用数字的情况下，
+哪些数字仍能补完一段。它计数解直到上限，并
+单独报告预算耗尽。
 
-- **Samurai:** random full fill, then symmetric removal of given pairs while the
-  puzzle stays uniquely solvable, down to the level's floor.
-- **Calcudoku:** random Latin square and random cage partition, with operations
-  chosen per level. If two solutions exist, a cell where they differ becomes a
-  single-cell cage, and the remaining cells are regrouped.
-- **Kakuro:** a symmetric black-square pattern that never creates one-square
-  runs, and a fill biased toward low and high digits, whose sums have fewer
-  combinations. If two solutions exist, the digits of the runs involved are
-  re-rolled, with an occasional extra black square.
+- **武士数独：** 随机完整填入，然后在保持谜题唯一可解的前提下
+  对称移除已知数对，直到该难度的下限。
+- **聪明格：** 随机拉丁方阵和随机笼子划分，运算按难度
+  选取。如果存在两个解，在两个解不同的某个格子
+  设单格笼子，并重新划分其余格子。
+- **数和：** 对称的黑格图案，且绝不产生单格段；
+  填数偏向低位和高位数字，这些数字的和
+  组合更少。如果存在两个解，就重新掷相关段的
+  数字，偶尔多加一个黑格。
 
-`LogicVerifier` re-proves uniqueness before a puzzle replaces a save. Saves use
-the versioned `LogicSaveCodec` and are validated on load.
+`LogicVerifier` 在谜题替换存档前重新证明唯一性。存档使用
+版本化的 `LogicSaveCodec`，并在加载时验证。
 
-## Futoshiki
+## 不等式数独
 
-Futoshiki uses the same logic solver with "less than" pairs as an extra
-constraint. The generator starts from a random Latin square with a
-level-dependent share of signs (and givens on easier levels). While two
-solutions exist, it adds a sign that the other solution breaks, or pins a cell.
+不等式数独使用相同的逻辑求解器，把"小于"对作为额外
+约束。生成器从随机拉丁方阵出发，带
+随难度变化的符号比例（较简单的难度还有已知数）。当存在两个
+解时，它添加一个另一个解会违反的符号，或固定一个格子。
 
-## Newer games
+## 较新的游戏
 
-All newer games keep their rules in immutable engine states with versioned text
-saves that are validated on load. The app's shared `PlayViewModel` adds saving,
-undo (one step per human action, including the computer's reply) and computer
-turns.
+所有较新的游戏都把规则保存在不可变的引擎状态中，使用版本化文本
+存档并在加载时验证。应用的共享 `PlayViewModel` 添加了保存、
+撤销（每个玩家操作一步，包括电脑的回应）和电脑
+回合。
 
-- **Cryptogram, Word scramble, Acrostic** (`wordplay/`) draw on the shared word
-  lists. Cryptogram and Dropquote use the original sayings plus Tatoeba sentences.
-  Crossword and acrostic clues add short WordNet definitions to the original bank.
-  Scramble and code cracker sample everyday words. Cryptogram codes never map a letter to itself.
-- **Spider, Pyramid, Memory** (`cards/`) are seeded deals. Spider removes
-  finished same-suit runs automatically and offers heuristic hints.
-- **2048 and Tetras** (`arcade/`) derive every tile spawn and piece from the seed
-  and a counter, so saves restore exactly.
-- **Dots and Boxes** (`duels/`): the computer avoids handing over boxes. When it
-  must, it gives away the fewest, and it searches the last 12 (Hard) or 16
-  (Expert) edges exactly with a memoized search.
-- **Magnetic cluster**: the computer samples spots and prefers ones that snap
-  nothing, with more samples at higher strengths.
-- **Sprouts** routes curves on a 48×48 grid where existing curves and other
-  spots are obstacles. A route exists exactly when two spots share a region.
-  Routes are smoothed by corner-cutting, which stays inside free cells. The
-  computer takes immediate wins and, at Hard and Expert, avoids moves that allow
-  an immediate reply win.
-- **Connect Four** (`duels/ConnectFour.kt`): a 7×6 gravity board. Easy drops
-  mostly at random, Medium takes wins and blocks threats, and Hard and Expert
-  search ahead (depth 4 and 6) with alpha-beta. Saves are versioned text.
-- **Mastermind** (`duels/Mastermind.kt`): the computer hides 4 pegs chosen from
-  6 colors, duplicates allowed, and you have 10 guesses. Feedback is two counts
-  only: right color in the right place, and right color in the wrong place.
-  Easy is a permutation of four colors, Medium is four different colors from
-  all six, Hard repeats a color without being four of a kind, and Expert is any
-  classic code. Saves are versioned text.
-- **Battleship** (`duels/Battleship.kt`): a 10×10 fleet (carrier 5, battleship 4,
-  cruiser 3, submarine 3, destroyer 2). Ships may touch and cannot overlap.
-  You place, then fire first. Easy mostly shoots at random, Medium hunts the
-  squares next to a hit, Hard adds checkerboard parity, and Expert counts where
-  the remaining ships can still lie. Saves are versioned text.
-- **Mancala** (`duels/Mancala.kt`): Kalah, six pits a side and four stones.
-  Easy sows at random, Medium takes captures and extra turns, and Hard and
-  Expert search ahead (depth 4 and 6). Saves are versioned text.
-- **Five in a row** (`duels/FiveRow.kt`): an 11×11 board. Five or more in a
-  line wins. Easy places near existing stones, Medium takes wins and blocks,
-  and Hard and Expert search a short list of nearby squares. Saves are versioned text.
-- **Chess** (`tabletop/Chess.kt`): standard chess. You play white. Pawns promote
-  to a queen. Castling and en passant are included. Easy picks a legal move,
-  Medium looks one move ahead, Hard and Expert search two and three moves with
-  a node cap. The same position three times, or 50 moves each with no capture and no pawn move, draws.
-  Saves are versioned text.
-- **Go** (`tabletop/Go.kt`): 19×19. You play black. Chinese area scoring and
-  positional superko. White receives 7.5. Easy places almost at random. Higher
-  levels score a short list of moves and look further ahead, counting nearby stones so it plays toward the middle.
-  KataGo's pretrained network is free to use, but it only runs inside KataGo's own program.
-- **FreeCell** (`cards/FreeCell.kt`): its own table, separate from Klondike,
-  Spider, and Pyramid. Four free cells, eight face-up columns, foundations Ace
-  to King by suit. Not every deal is winnable.
-- **Sliding blocks** (`grids/SlidingBlocks.kt`): vehicles slide along their
-  length on a 6×6 grid. A board is kept only when a search proves the marked
-  vehicle can reach the exit.
-- **Klotski** (`grids/Klotski.kt`): a 4×5 board. The 2×2 block wins on the bottom
-  opening. Each square a block slides counts as one move. Expert is the classic
-  opening, 116 squares. Shorter levels are scrambles a search has proved solvable.
-- **Yacht** (`duels/Yacht.kt`): five dice and thirteen boxes, up to three rolls a
-  turn. Ones through Sixes, three and four of a kind, full house, straights, five
-  of a kind, and chance. 63 or more on the upper boxes scores 35 more. A later five
-  of a kind, after that box scores 50, adds 100 and must use the matching upper box
-  when it is open. You and the computer each fill a sheet. Saves are versioned text.
-- **Shut the Box** (`duels/ShutBox.kt`): nine tiles. Flip a set that adds up to two dice,
-  or one die once every remaining tile is 6 or less. The score is the tiles left up.
-  Each player has a box. The lower score wins.
-- **Ten Thousand** (`duels/TenThousand.kt`): six dice. Ones and fives score, and so do
-  three or more of a kind, a straight, three pairs and two threes. Bank the turn or
-  keep rolling. The first bank is at least 500. Reach 10,000 and the other player
-  has one more turn.
-- **Ship, Captain, Crew** (`duels/ShipCrew.kt`): five dice, three rolls, five hands.
-  A 6, then a 5, then a 4. The other two dice are cargo. The higher cargo wins.
-- **Shogi** (`tabletop/Shogi.kt`): 9×9. You play Sente. Pieces promote in the far
-  three rows. Captures return to the hand and can be dropped. A pawn drop that
-  checkmates is illegal. No legal move loses. The same position four times draws,
-  unless one side gave check on every move of the repeat, in which case that side
-  loses. When both kings are in the enemy camp, either side may count: a rook or
-  bishop is 5, every other piece except the king is 1. Under 24 loses as declared.
-- **Word ladder** (`wordplay/WordLadder.kt`): change one letter at a time
-  between two everyday words. Steps may use any accepted word. Easy is three
-  letters; Expert is five. The par is the shortest route. Saves are versioned text.
-- **Honeycomb** (`wordplay/Honeycomb.kt`): seven letters, one required. Everyday words score their length; any other accepted word scores 1; using all seven scores 7 more.
-- **Letter Draw** (`wordplay/LetterDraw.kt`): a dealt rack and a clock. Each letter is used only as often as it was dealt. The target length wins; the rack is kept only when some accepted word reaches it.
+- **密码谜题、字词重组、藏头词**（`wordplay/`）使用共享词
+  表。密码谜题和落字格言使用原创格言加上 Tatoeba 句子。
+  填字游戏和藏头词的线索在原创题库基础上加入简短的 WordNet 释义。
+  字词重组和数字填字抽取日常词汇。密码谜题的密码绝不会把字母映射到自身。
+- **蜘蛛纸牌、金字塔纸牌、记忆翻牌**（`cards/`）是带种子的发牌。蜘蛛纸牌
+  自动移除完成的同花顺，并提供启发式提示。
+- **2048 和下落方块**（`arcade/`）根据种子和计数器推导每个方块
+  的出现与方块，所以存档能精确恢复。
+- **点格棋**（`duels/`）：电脑会避免把方格拱手让人。当它
+  不得不送时，会送出最少数量，并且用带记忆化的搜索精确搜索最后 12 条（困难）或 16 条
+  （专家）边。
+- **磁石堆**：电脑采样落点，偏好不吸附任何东西的位置，
+  强度越高采样越多。
+- **豆芽棋** 在 48×48 网格上布线，已存在的曲线和其他
+  点是障碍。当且仅当两点位于同一区域时路线存在。
+  路线通过切角平滑，且保持在空闲格内。电脑会抓住
+  立即获胜的机会，并且在困难和专家难度下，避免会留给对方
+  立即获胜回应的走法。
+- **四子棋**（`duels/ConnectFour.kt`）：7×6 重力棋盘。简单难度基本
+  随机落子，中等难度会取胜并阻挡威胁，困难和专家难度
+  用 alpha-beta 向前搜索（深度 4 和 6）。存档为版本化文本。
+- **珠玑妙算**（`duels/Mastermind.kt`）：电脑藏起从 6 种颜色中选的
+  4 枚钉码，可重复，你有 10 次猜测。反馈只有两个计数：
+  颜色和位置都对，以及颜色对、位置错。
+  简单难度是四种颜色的一个排列，中等难度是从全部六种中选四种不同颜色，
+  困难难度有重复颜色但不是四枚相同，专家是任意经典密码。存档为版本化文本。
+- **海战棋**（`duels/Battleship.kt`）：10×10 舰队（航母 5、战列舰 4、
+  巡洋舰 3、潜艇 3、驱逐舰 2）。舰船可以相邻但不能重叠。
+  你先布置，然后先开火。简单难度基本随机射击，中等难度搜索
+  命中点周围的格子，困难难度加入棋盘黑白格奇偶性，专家难度统计
+  剩余舰船还能放在哪里。存档为版本化文本。
+- **曼卡拉**（`duels/Mancala.kt`）：Kalah 规则，每方六个坑、四颗石子。
+  简单难度随机播种，中等难度会抓俘获和额外回合的机会，困难和
+  专家难度向前搜索（深度 4 和 6）。存档为版本化文本。
+- **五子棋**（`duels/FiveRow.kt`）：11×11 棋盘。连成五子或更多
+  获胜。简单难度在已有棋子附近落子，中等难度会取胜并阻挡，
+  困难和专家难度搜索附近格子的短列表。存档为版本化文本。
+- **国际象棋**（`tabletop/Chess.kt`）：标准国际象棋。你执白。兵升变
+  为后。包含王车易位和吃过路兵。简单难度选一个合法走法，
+  中等难度向前看一步，困难和专家难度在节点上限内分别向前搜索
+  两步和三步。同一局面出现三次，或双方各走 50 步无吃子
+  且无兵移动，判和。存档为版本化文本。
+- **围棋**（`tabletop/Go.kt`）：19×19。你执黑。中国数子法，
+  位置超级劫。白方贴 7.5 目。简单难度几乎随机落子。更高
+  难度会评估一小组候选点的分数并看得更远，统计附近棋子以便往中部走。
+  KataGo 的预训练网络可以免费使用，但只能在 KataGo 自己的程序里运行。
+- **空当接龙**（`cards/FreeCell.kt`）：有独立的牌桌，与克朗代克、
+  蜘蛛纸牌、金字塔纸牌分开。四个空当，八列明牌，基础堆按花色从 A
+  到 K。不是每一局都能解开。
+- **滑动方块**（`grids/SlidingBlocks.kt`）：车辆在 6×6 网格上沿自身
+  长度方向滑动。只有当搜索证明标记车辆可以到达出口时，
+  盘面才会被保留。
+- **华容道**（`grids/Klotski.kt`）：4×5 棋盘。2×2 方块从底部
+  开口移出即胜。方块滑过的每个格子算一步。专家难度是经典
+  开局，116 格。较短的难度是经搜索证明可解的乱局。
+- **快艇**（`duels/Yacht.kt`）：五颗骰子、十三个计分格，每回合最多掷三次。
+  一到六、三条和四条、葫芦、顺子、五条
+  以及机会。上半区达到 63 分或以上再加 35 分。
+  填过 50 分的五条之后再出现五条，加 100 分，并且必须使用
+  对应的上半区格（若还空着）。你和电脑各填一张表。存档为版本化文本。
+- **翻盖**（`duels/ShutBox.kt`）：九块数字牌。翻下一组总和等于两颗骰子，
+  或者当剩余所有牌都小于等于 6 时只掷一颗骰子。分数是剩余未翻的牌。
+  每位玩家一个盒子。分数低者胜。
+- **一万**（`duels/TenThousand.kt`）：六颗骰子。1 和 5 得分，三颗或更多
+  相同、顺子、三对和两个三条也得分。封账本轮或
+  继续掷。第一次封账至少 500 分。达到 10,000 分后对方还有
+  一次机会。
+- **船、船长、船员**（`duels/ShipCrew.kt`）：五颗骰子、三次掷骰、五手。
+  先要 6，再要 5，再要 4。其余两颗是货物。货物点数高者胜。
+- **将棋**（`tabletop/Shogi.kt`）：9×9。你执先手。棋子在对方
+  三行内升变。被吃的棋子回到手中可以重新打入。打步将死非法。
+  无合法走法判负。同一局面出现四次判和，
+  除非一方在重复的每一步都在将军，此时该方判负。
+  当双方王都进入敌阵时，任一方都可以数点：飞车或角行
+  算 5 点，除王以外其他棋子各算 1 点。不足 24 点判负。
+- **单词阶梯**（`wordplay/WordLadder.kt`）：每次改变一个字母，
+  在两个日常单词之间转换。中间步骤可用任何已收录单词。简单难度三个
+  字母；专家难度五个字母。标准步数是最短路线。存档为版本化文本。
+- **蜂巢**（`wordplay/Honeycomb.kt`）：七个字母，必需一个。日常单词按长度得分；
+  其他已收录单词得 1 分；用到全部七个再得 7 分。
+- **抽字母**（`wordplay/LetterDraw.kt`）：发一组字母和一个计时器。每个字母
+  的使用次数不能超过发牌数量。达到目标长度即胜；只有存在已收录单词能达到时，
+  发牌才会被保留。
 
-## Grid Sudoku (16×16 and custom grids)
+## 大盘面数独（16×16 与自定义盘面）
 
-`grids/GridSudoku.kt` handles square Sudoku of any size from 4 to 16 with any
-region map, extra groups, Killer cages, odd/even squares and whole-grid rules
-(diagonals, anti-knight, anti-king, non-consecutive).
+`grids/GridSudoku.kt` 处理 4 到 16 的任意大小方形数独，支持任意
+区域图、额外组、杀手笼子、奇偶格和全盘规则
+（对角线、反马步、反王步、不连续）。
 
-- **Solver:** bitmask candidates with naked and hidden singles and cage-sum
-  limits, branching on the square with fewest candidates or the digit with
-  fewest places in a unit, whichever is narrower. It counts solutions up to a
-  limit and reports whether the search finished within its node budget.
-- **Full grids:** random fills restart with short budgets that grow, because
-  search times are heavy-tailed.
-- **Jigsaw regions** for generated puzzles are carved out of a solved grid by
-  swapping same-digit squares between neighbouring regions, so the grid stays a
-  valid answer. The editor's random jigsaw trades squares between neighbouring
-  boxes while keeping regions connected.
-- **Digging:** givens are removed (in symmetric pairs) while the puzzle keeps
-  one answer. Easy and Medium, and all Killer grids above 9×9, must also stay
-  solvable by deduction alone, which is itself a proof of uniqueness.
-- **Editor checks** (`GridDraft.check`): layout problems (region sizes, cage
-  totals that no distinct digits can make, oversized groups), clashing digits,
-  then the solver: no answer, one answer (and whether deduction alone solves
-  it), several answers (with the squares that differ) or too open to decide.
+- **求解器：** 位掩码候选加唯一候选和隐藏唯一候选以及笼子和
+  限制，在候选最少的格子或某单元中位置最少的数字二者之间
+  选更窄的分支。它计数解直到上限，并报告搜索是否在
+  节点预算内完成。
+- **完整盘面：** 随机填入用短预算重试并逐步增大预算，因为
+  搜索时间呈重尾分布。
+- **生成谜题的锯齿区域** 从已解盘面中雕出：
+  在相邻区域之间交换相同数字的格子，使盘面保持
+  有效答案。编辑器的随机锯齿在相邻宫之间交换格子，
+  同时保持区域连通。
+- **挖空：** 在谜题保持唯一解的前提下（成对对称地）移除已知数。
+  简单和中等，以及所有大于 9×9 的杀手盘面，还必须
+  仅靠推理就能解出，这本身就是唯一性的证明。
+- **编辑器检查**（`GridDraft.check`）：布局问题（区域大小、
+  没有任何不同数字能凑出的笼子总和、过大的组）、数字冲突，
+  然后交给求解器：无解、唯一解（以及是否能仅靠推理解出）、
+  多解（列出不同的格子）或过于开放而无法判定。
 
-## Nonograms, Hitori, Code cracker and Dropquote
+## 数织、数壹、数字填字和落字格言
 
-- **Nonograms** (`grids/`): pictures are random noise smoothed into shapes. A
-  picture is kept only if repeated line-by-line reasoning (a forward/backward
-  pass over the possible run placements of each line) fills every square. That
-  proves the answer is unique and needs no guessing.
-- **Hitori**: the generator starts from a random Latin square, chooses a
-  maximal pattern of non-touching shaded squares that keeps the white area
-  connected, and copies a number into each shaded square from its row or column.
-  A counting solver checks it (touching, repeat and cut-point propagation, then
-  branching). Extra shading also counts as a different answer, so a puzzle is
-  kept only when exactly one shading exists.
-- **Code cracker**: words from the bundled vocabulary are packed around a long
-  centre word, always crossing an existing word. A placement is undone if it
-  would create a run of letters that isn't a placed word. The best of 16 layouts
-  is kept, and letters get a shuffled number code.
-- **Dropquote**: a saying is word-wrapped so words never split, then trimmed to
-  its longest line. Each column only accepts its own letters.
+- **数织**（`grids/`）：图案是随机噪声平滑成的形状。
+  只有当反复的逐行推理（对每一行可能的段位置做
+  前向/后向遍历）能填出每个格子时，图案才会被保留。这
+  证明答案唯一且无需猜测。
+- **数壹**：生成器从随机拉丁方阵出发，选择一个
+  保持白格区域连通的最大非相邻黑格图案，并从
+  每格所在的行或列复制一个数字填进黑格。
+  计数求解器进行检查（相邻、重复和割点传播，然后
+  分支）。额外的涂黑也算不同的答案，所以只有当
+  恰好存在一种涂法时谜题才会被保留。
+- **数字填字**：把内置词表中的单词围绕一个长中心词
+  排布，总是与已有单词交叉。如果某个放置会产生
+  不是已放单词的连续字母串，就撤销它。保留 16 种布局中
+  最好的一个，并给字母分配打乱后的数字密码。
+- **落字格言**：格言按词换行（单词不会被拆开），然后裁剪到
+  最长行。每一列只接受自己的字母。
 
-## Word games and Hangman
+## 文字游戏与猜词游戏
 
-Crossword verification discovers maximal across/down runs, compares them to the
-clued entries and checks connectivity. Word-search verification scans the grid
-independently for every target word and checks difficulty rules. Saved word grids
-also pass this validation. Hangman selects from the bundled themed vocabulary,
-validates ordered guesses and rejects progress continuing after a win or loss.
-These difficulty settings are structural, not calibrated human difficulty ratings.
+填字游戏验证会发现最大的横向/纵向段，把它们与
+带线索的条目比较，并检查连通性。找词游戏验证会独立
+扫描网格中的每个目标词，并检查难度规则。保存的文字网格
+也要通过这项验证。猜词游戏从内置主题词库中选题，
+验证猜测顺序，并拒绝在胜负之后继续推进的进度。
+这些难度设置是结构性的，而非经过校准的人类难度评级。
 
-## Mahjong Solitaire
+## 麻将连连看
 
-Tiles occupy two coordinate units in each direction. A tile is free when no
-higher tile overlaps it and either horizontal side is open. Matching pairs are
-removed. The seeded generator first constructs a legal geometry-clearing order,
-then assigns matching faces along that route. An independent replay verifies
-every generated deal and restored move history.
+每张牌在每个方向占据两个坐标单位。当没有更高层的牌
+压住它，且左右至少一侧空出时，牌是自由的。匹配的牌对
+会被移除。带种子的生成器先构造一个合法的几何清盘顺序，
+再沿该路线分配匹配的牌面。独立的回放会验证
+每一局生成的牌局和恢复的走法历史。
 
-Hints reuse the original route when it remains valid. Otherwise a memoized
-depth-first search uses precomputed blocker masks and a remaining-tile bit set.
-The default search budget is 100,000 nodes. Results distinguish SOLVED,
-UNSOLVABLE and LIMIT_REACHED. Only a proven clearing route yields a highlighted
-safe pair. Legal choices can still trap a board; Undo and Restart support recovery.
-The 24–96 tile layouts are compact Solitaire deals, not four-player Mahjong.
+只要原始路线仍然有效，提示就复用它。否则使用带记忆化的
+深度优先搜索，配合预计算的阻挡掩码和剩余牌位集合。
+默认搜索预算是 100,000 个节点。结果区分 SOLVED、
+UNSOLVABLE 和 LIMIT_REACHED。只有经证明的清盘路线才会给出高亮的
+安全牌对。合法选择仍可能让盘面陷入死局；撤销和重开支持恢复。
+24–96 张牌的布局是紧凑的单人纸牌式牌局，不是四人麻将。
 
-## Card and competitive board games
+## 纸牌与对抗性棋盘游戏
 
-The five tabletop modes store the exact initial card/tile/mine-priority
-permutation and an action log. Version 1 restoration validates the permutation
-and replays every action through the rules engine. It does not depend on future
-versions of Kotlin's random-number implementation reproducing an old shuffle.
-Generated Solitaire and Dominoes deals avoid recent identical initial setups.
-Minesweeper reserves mine positions on the first reveal, excluding that square
-and its neighbors; repeat history tracks the initial priority permutation,
-not a proof that resulting mine layouts cannot repeat.
+五个桌面模式保存精确的初始牌/牌块/地雷优先级
+排列和一个操作日志。版本 1 的恢复会验证排列，
+并通过规则引擎回放每个操作。它不依赖未来版本的
+Kotlin 随机数实现能否复现旧的洗牌。
+生成的纸牌接龙和多米诺骨牌发牌会避免与近期相同的初始布置。
+扫雷在第一次翻开时保留地雷位置，排除该格
+及其邻格；重复历史跟踪的是初始优先级排列，
+而不是证明生成的地雷布局不会重复。
 
-Checkers and Reversi intentionally keep the standard starting position. A new
-match obtains a new seed for computer tie-breaking, not a random illegal opening.
-Computer search uses alpha-beta with iterative deepening and a 1,500/6,000/18,000
-node budget for Medium/Hard/Expert; Easy chooses a seeded random legal move.
-Dominoes increases pip-shedding, hand-flexibility and double-tile preferences
-across levels. It never evaluates the opponent's hidden hand or boneyard order.
-These strengths have not been calibrated to human ratings.
+西洋跳棋和黑白棋有意保留标准开局。新对局
+会获得新种子用于电脑的平局选择，而不是随机的非法开局。
+电脑搜索使用带迭代加深的 alpha-beta，节点预算为
+1,500/6,000/18,000（中等/困难/专家）；简单难度选择带种子的随机合法走法。
+多米诺骨牌随难度提高出牌、手牌灵活性和双牌偏好。
+它从不评估对手的隐藏手牌或摸牌堆顺序。
+这些强度没有按人类等级分进行校准。
 
-Solitaire's hints are legal-move suggestions, not a complete win solver.
-Minesweeper uses visible neighbor counts, the total mine count and subset
-deductions. It does not peek at hidden mines or assume flags are correct. If no
-deduction is available, it says so. Shuffled Solitaire deals and Minesweeper's
-later positions are not certified solvable without guessing.
+纸牌接龙的提示是合法走法建议，不是完整的通关求解器。
+扫雷使用可见的邻格数字、总雷数和子集
+推理。它不会偷看隐藏的地雷，也不假定插旗正确。如果无法
+推理，它会如实说明。随机洗牌的纸牌接龙牌局和扫雷的
+后续局面不保证无需猜测即可解出。
 
-Checkers supports compulsory capture chains, crowning that ends a turn,
-threefold repetition and an automatic 40-moves-each no-progress draw. Reversi
-passes automatically only when no move exists. Dominoes uses a documented
-single-hand Draw rule selection: human leads, any opening tile, draw only when
-unable to play, no reserved boneyard tiles, fewer pips wins a blocked hand.
+西洋跳棋支持强制连吃、升王结束该回合、
+三次重复局面，以及双方各 40 步无进展自动和棋。黑白棋
+只在无棋可走时自动跳过。多米诺骨牌采用有文档说明的
+单局摸牌规则选项：玩家先出，开局牌任意，只有无法出牌时才摸牌，
+不预留摸牌堆的牌，阻塞的一手按剩余点数较少者胜。
 
-Opponent work runs off the UI thread, can be cancelled and is checked against
-the current game revision. Interrupted saved computer turns resume on load.
-Undo removes the last player action (the whole capture chain in Checkers) and
-following computer replies; Restart preserves
-the deal. Moves and old queued saves cannot overwrite a replacement game.
+对手计算在 UI 线程之外运行，可以取消，并会对照
+当前游戏版本检查。被中断的已保存电脑回合会在加载时继续。
+撤销移除玩家最后一个操作（西洋跳棋是整条连吃链）以及
+随后的电脑回应；重开保留
+同一牌局。走法和旧的排队保存无法覆盖替换后的游戏。
 
-## Storage and cancellation details
+## 存储与取消细节
 
-DataStore atomically reserves seeds and bounded history. Each game has its own
-save. Ordered writes keep an old snapshot from overwriting newer progress;
-failed writes can be retried. Hint revisions discard results after moves or game
-replacement. Interruptible worker calls and engine checkpoints stop cancelled
-searches instead of leaving cancelled CPU-heavy work running in the background.
+DataStore 以原子方式保留种子和有界历史。每款游戏有独立的
+存档。有序写入可防止旧快照覆盖较新的进度；
+失败的写入可以重试。提示版本会在走棋或替换游戏后
+丢弃结果。可中断的 worker 调用和引擎检查点会停止被取消的
+搜索，而不是让已取消的 CPU 密集任务继续在后台运行。
 
-References consulted:
+参考资料：
 
 - [Android DataStore](https://developer.android.com/topic/libraries/architecture/datastore)
 - [PreferenceDataStoreFactory](https://developer.android.com/reference/kotlin/androidx/datastore/preferences/core/PreferenceDataStoreFactory)
 - [Kotlin runInterruptible](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/run-interruptible.html)
 - [KDE Mahjong Solitaire rules](https://docs.kde.org/trunk_kf6/en/kmahjongg/kmahjongg/howto.html)
-- [Bicycle Klondike](https://bicyclecards.com/how-to-play/klondike) (Draw 1,
-  unlimited redeals and movable partial face-up runs are this app's stated options)
+- [Bicycle Klondike](https://bicyclecards.com/how-to-play/klondike)（翻 1 张、
+  无限次重发和可移动的部分明牌连牌是本应用声明的选项）
 - [WCDF English Checkers rules](https://nccheckers.org/NCCA/WCDF%20Checker%20-%20Draughts%20-%20English%20Rules.htm)
 - [World Othello Federation rules](https://www.worldothello.org/about/about-othello/othello-rules/official-rules/english)
 - [Draw Dominoes rules and variations](https://www.pagat.com/domino/line/draw.html)

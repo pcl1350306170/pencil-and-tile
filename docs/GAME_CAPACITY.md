@@ -1,97 +1,97 @@
-# Supported games and variation counts
+# 支持的游戏与变化数量
 
-Current implementation: **67 games, 77 rule variants, 486 selectable setting
-combinations**. A difficulty, size or theme is a setting, not a distinct ruleset.
-New games are generated on demand without a final level. Finite content can
-eventually repeat; generator coverage has not been exhaustively enumerated.
+当前实现：**67 款游戏、77 种规则变体、486 种可选设置
+组合**。难度、尺寸或主题属于设置，而不是独立的规则集。
+新游戏按需生成，没有最终关。有限的内容最终可能
+重复；生成器的覆盖范围没有做过穷举统计。
 
-| Game | Rule variants | Setting combinations | Distinct boards/deals/answers |
+| 游戏 | 规则变体 | 设置组合 | 不同的盘面/牌局/答案 |
 | --- | ---: | ---: | --- |
-| Sudoku | 8 | 104 | Procedural, including 16×16 Classic, X, Jigsaw and Killer; custom grids unlimited |
-| Samurai Sudoku | 1 | 4 | Procedural; exact generated-puzzle total not measured |
-| Calcudoku | 1 | 4 | 4×4–7×7 by level; cage layouts and operations vary; total not measured |
-| Kakuro | 1 | 4 | 6×6–12×12 by level; patterns and fills vary; total not measured |
-| Futoshiki | 1 | 4 | 4×4–7×7 by level; sign layouts vary; each proven to have one solution |
-| Nonograms | 1 | 4 | Pictures generated per game; each line-solvable, so it has one answer |
-| Hitori | 1 | 4 | 5×5–8×8; each proven to have exactly one shading |
-| Bridges | 1 | 4 | Islands on 7×7 to 9×9. One layout of non-crossing bridges |
-| Slitherlink | 1 | 4 | One loop on 5×5 to 7×7 squares. A number is how many sides the loop uses |
-| Towers | 1 | 4 | 4×4 and 5×5 skylines. Side clues say how many towers are visible |
-| Lights | 1 | 4 | 5×5 to 7×7 rooms. One lamp placement lights every white square |
-| Crossword | 1 | 4 | Original clues plus short WordNet definitions; exact connected-grid total not measured |
-| Word search | 1 | 48 | 12 themes; category themes also use everyday WordNet words; layouts vary; total not measured |
-| Hangman | 1 | 48 | **1,696 distinct eligible answers** across the theme lists, including everyday words from matching WordNet categories |
-| Mahjong Solitaire | 1 | 4 | 4 layout/difficulty presets, shuffled faces; exact deal total not measured |
-| Solitaire | 2 | 2 | Draw 1 / Draw 3; 52! theoretical deck orders, sampled by the generator |
-| Minesweeper | 1 | 4 | 4 presets; theoretical layout counts below, actual coverage not measured |
-| Checkers | 1 | 4 | **1 standard opening**, 4 computer strengths, varying match continuations |
-| Chess | 1 | 4 | **1 standard opening**, 4 computer strengths. You play white. Castling, en passant, queen promotion, threefold repetition, and the 50-move draw |
-| Go | 1 | 4 | **1 empty 19×19 board**, 4 computer strengths. You play black. Area scoring, positional superko, white receives 7.5 |
-| FreeCell | 1 | 1 | Classic FreeCell. Seeded 52-card deals; not every deal is winnable |
-| Sliding blocks | 1 | 4 | 6×6 boards. Each kept only after a search proves the target can reach the exit |
-| Klotski | 1 | 4 | 4×5 boards. The 2×2 block must reach the bottom opening. Expert is the classic layout, 116 squares |
-| Yacht | 1 | 4 | Five dice, thirteen boxes, up to three rolls. Four computer strengths. The higher total wins |
-| Shut the Box | 1 | 4 | Nine tiles. Flip a set that adds up to the dice. One die once every tile left is 6 or less |
-| Ten Thousand | 1 | 4 | Six dice to 10,000. The first bank is at least 500. One more turn after 10,000 |
-| Ship, Captain, Crew | 1 | 4 | Five dice, three rolls, five hands. A 6, then a 5, then a 4; the other two dice are cargo |
-| Shogi | 1 | 4 | 9×9. You play Sente. Promotion, drops, no pawn-drop mate. Four repeats draw unless one side checked every move. Both kings in camp can be counted |
-| Reversi | 1 | 4 | **1 standard opening**, 4 computer strengths, varying match continuations |
-| Cryptogram | 1 | 4 | Original sayings plus Tatoeba sentences, each in a fresh letter code |
-| Word scramble | 1 | 4 | Rounds of 8 everyday words; any real anagram counts |
-| Acrostic | 1 | 4 | Everyday hidden words; original clues plus short WordNet definitions |
-| Code cracker | 1 | 4 | Each grid is a fresh sample of everyday words and a new number code |
-| Dropquote | 1 | 4 | Same sayings as Cryptogram, laid out in columns |
-| Common Threads | 1 | 4 | Built from rules each game; checked to have exactly one way to sort the sixteen words |
-| Word Meaning | 1 | 4 | 337 reviewed sentences, plus lexicon examples and single-meaning Tatoeba sentences; answers judged on the device |
-| Five Letters | 1 | 4 | Hidden words are WordNet lemmas; Easy and Medium use the everyday ones. Guesses are every accepted five-letter word |
-| Blotwords | 1 | 5 | A fixed 12-step Discover trail, then grids built backwards per game (5×5 to 6×6); every grid can be finished |
-| Spider Solitaire | 3 | 3 | 1, 2 or 4 suits; shuffled two-deck deals, not certified winnable |
-| Pyramid Solitaire | 1 | 4 | 52! theoretical deck orders, sampled; not every deal clears |
-| Memory | 1 | 4 | 6–15 pairs of Mahjong pictures, shuffled per game |
-| Dots and Boxes | 1 | 4 | 1 empty board per size; matches differ by play |
-| Sprouts | 1 | 4 | 2–5 starting spots placed per game |
-| Magnetic cluster | 1 | 4 | 1 empty ring; matches differ by play |
-| 2048 | 1 | 4 | Seeded spawns; no final level |
-| Connect Four | 1 | 4 | Standard 7×6 gravity board; four in a row |
-| Mastermind | 1 | 4 | 4 pegs from 6 colors, 10 guesses × 4 code styles |
-| Battleship | 1 | 4 | Classic 10×10 fleet × 4 computer strengths |
-| Tetras | 1 | 4 | Seeded 7-piece bags; no final level |
-| Knife Flip | 1 | 8 | Three knives (chef's, throwing, pocket) plus a bottle at 1/4, 1/3, 1/2, 3/4 and full. Point sticks, or the bottle lands upright. No final level |
-| Letterfall | 1 | 4 | 7×7 boards; orthogonal words of 3+ letters, gravity, combos, and a move-limited target score |
-| Mancala | 1 | 4 | Six pits a side, four stones; sow, extra turns, and captures |
-| Five in a row | 1 | 4 | 11×11 board; five or more in a line |
-| Word ladder | 1 | 4 | One-letter steps between everyday English words; 3 to 5 letters |
-| Honeycomb | 1 | 4 | Seven letters, one required. Everyday words score their length; other accepted words score 1 |
-| Letter Draw | 1 | 4 | A handful of letters and a clock. Reach a target length; the rack always has such a word |
-| Dominoes | 1 | 4 | 137,680,171,200 theoretical pairs of opening hands; boneyard order adds variety |
-| Number slide | 1 | 4 | Classic 15-puzzle on 3×3 to 6×6 boards; each deal is parity-checked so it can be solved |
+| 数独 | 8 | 104 | 程序生成，包括 16×16 经典、对角线、锯齿和杀手；自定义盘面无限 |
+| 武士数独 | 1 | 4 | 程序生成；生成谜题的确切总数未统计 |
+| 聪明格 | 1 | 4 | 按难度 4×4–7×7；笼子布局和运算变化；总数未统计 |
+| 数和 | 1 | 4 | 按难度 6×6–12×12；图案和填数变化；总数未统计 |
+| 不等式数独 | 1 | 4 | 按难度 4×4–7×7；符号布局变化；每题经证明只有一个解 |
+| 数织 | 1 | 4 | 每局生成图案；每题逐行可解，因此只有一个解 |
+| 数壹 | 1 | 4 | 5×5–8×8；每题经证明恰好一种涂法 |
+| 桥梁 | 1 | 4 | 7×7 到 9×9 上的岛屿。一种不交叉的桥梁布局 |
+| 环线 | 1 | 4 | 5×5 到 7×7 方格上的一个环。数字表示环用了几条边 |
+| 高塔 | 1 | 4 | 4×4 和 5×5 的天际线。侧边提示表示能看到多少座塔 |
+| 灯光 | 1 | 4 | 5×5 到 7×7 的房间。一种放灯方式点亮每个白格 |
+| 填字游戏 | 1 | 4 | 原创线索加简短 WordNet 释义；连通网格的确切总数未统计 |
+| 找词游戏 | 1 | 48 | 12 个主题；类别主题还会使用日常 WordNet 词汇；布局变化；总数未统计 |
+| 猜词游戏 | 1 | 48 | 主题词表中的**1,696 个不同可用答案**，包括匹配 WordNet 类别的日常词汇 |
+| 麻将连连看 | 1 | 4 | 4 种布局/难度预设，牌面随机；确切牌局总数未统计 |
+| 纸牌接龙 | 2 | 2 | 翻 1 张 / 翻 3 张；理论上 52! 种牌序，由生成器抽样 |
+| 扫雷 | 1 | 4 | 4 个预设；理论布局数见下文，实际覆盖未统计 |
+| 西洋跳棋 | 1 | 4 | **1 个标准开局**，4 种电脑强度，对局后续变化 |
+| 国际象棋 | 1 | 4 | **1 个标准开局**，4 种电脑强度。你执白。王车易位、吃过路兵、兵升后、三次重复局面和 50 步和棋 |
+| 围棋 | 1 | 4 | **1 个空的 19×19 棋盘**，4 种电脑强度。你执黑。数子法、位置超级劫、白方贴 7.5 目 |
+| 空当接龙 | 1 | 1 | 经典空当接龙。带种子的 52 张牌发牌；不是每局都能解开 |
+| 滑动方块 | 1 | 4 | 6×6 棋盘。只有搜索证明目标可到达出口时才保留 |
+| 华容道 | 1 | 4 | 4×5 棋盘。2×2 方块必须到达底部开口。专家难度是经典布局，116 格 |
+| 快艇 | 1 | 4 | 五颗骰子、十三个计分格、最多掷三次。四种电脑强度。总分高者胜 |
+| 翻盖 | 1 | 4 | 九块牌。翻下一组总和等于骰子的牌。当剩余所有牌都小于等于 6 时只掷一颗骰子 |
+| 一万 | 1 | 4 | 六颗骰子比到 10,000 分。第一次封账至少 500 分。到 10,000 后对方还有一次机会 |
+| 船、船长、船员 | 1 | 4 | 五颗骰子、三次掷骰、五手。先 6 再 5 再 4；其余两颗是货物 |
+| 将棋 | 1 | 4 | 9×9。你执先手。升变、打入、打步将死非法。同一局面四次判和，除非一方每一步都在将军。双方王都入敌阵时可能数点 |
+| 黑白棋 | 1 | 4 | **1 个标准开局**，4 种电脑强度，对局后续变化 |
+| 密码谜题 | 1 | 4 | 原创格言加 Tatoeba 句子，每局使用新的字母密码 |
+| 字词重组 | 1 | 4 | 每轮 8 个日常单词；任何真实的同字母异序词都算对 |
+| 藏头词 | 1 | 4 | 日常隐藏词；原创线索加简短 WordNet 释义 |
+| 数字填字 | 1 | 4 | 每个网格都是重新抽取的日常单词和新数字密码 |
+| 落字格言 | 1 | 4 | 与密码谜题相同的格言，按列排布 |
+| 共同线索 | 1 | 4 | 每局按规则构建；经检查恰好只有一种方式把十六个单词分组 |
+| 词义 | 1 | 4 | 337 条经审校的句子，加上词库例句和单一含义的 Tatoeba 句子；答案在设备上判定 |
+| 五字母 | 1 | 4 | 隐藏词是 WordNet 词元；简单和中等使用日常词。猜测范围为所有已收录的五字母单词 |
+| 墨字格 | 1 | 5 | 固定的 12 关"发现之旅"，之后每局反向生成盘面（5×5 到 6×6）；每个盘面都能完成 |
+| 蜘蛛纸牌 | 3 | 3 | 1、2 或 4 种花色；随机两副牌发牌，不保证可解 |
+| 金字塔纸牌 | 1 | 4 | 理论上 52! 种牌序，抽样；不是每局都能清空 |
+| 记忆翻牌 | 1 | 4 | 6–15 对麻将图案，每局随机洗牌 |
+| 点格棋 | 1 | 4 | 每种尺寸 1 个空棋盘；对局因走法而异 |
+| 豆芽棋 | 1 | 4 | 每局放置 2–5 个起始点 |
+| 磁石堆 | 1 | 4 | 1 个空圆环；对局因走法而异 |
+| 2048 | 1 | 4 | 带种子的新方块；没有最终关 |
+| 四子棋 | 1 | 4 | 标准 7×6 重力棋盘；连四获胜 |
+| 珠玑妙算 | 1 | 4 | 6 种颜色中选 4 枚钉码，10 次猜测 × 4 种密码风格 |
+| 海战棋 | 1 | 4 | 经典 10×10 舰队 × 4 种电脑强度 |
+| 下落方块 | 1 | 4 | 带种子的 7 块袋；没有最终关 |
+| 飞刀 | 1 | 8 | 三把刀（主厨刀、飞刀、折刀）加水瓶，力度 1/4、1/3、1/2、3/4 和满格。刀尖扎住，或水瓶直立落地。没有最终关 |
+| 字母瀑 | 1 | 4 | 7×7 棋盘；正交 3 个字母及以上的单词、重力、连击，以及有步数限制的目标分数 |
+| 曼卡拉 | 1 | 4 | 每方六个坑、四颗石子；播种、额外回合和俘获 |
+| 五子棋 | 1 | 4 | 11×11 棋盘；连成五子或更多 |
+| 单词阶梯 | 1 | 4 | 在日常英文单词之间每次改一个字母；3 到 5 个字母 |
+| 蜂巢 | 1 | 4 | 七个字母，必需一个。日常单词按长度得分；其他收录单词得 1 分 |
+| 抽字母 | 1 | 4 | 一组字母和一个计时器。达到目标长度；发牌中总有能达到的单词 |
+| 多米诺骨牌 | 1 | 4 | 理论上 137,680,171,200 种起手牌对；摸牌堆顺序增加变化 |
+| 数字华容道 | 1 | 4 | 3×3 到 6×6 棋盘上的经典 15 字推盘；每局都做奇偶校验，保证可解 |
 
-Sudoku's 88 combinations are seven variants × three sizes × four difficulties,
-plus Killer's one size × four difficulties. Killer also has its own home tile, but
-it is counted once, as a Sudoku variant. Word search and Hangman each offer
-12 themes × four levels. Hangman's count is the union of eligible answer strings,
-so repeated words across themes or levels are counted only once.
+数独的 88 种组合是七种玩法 × 三种尺寸 × 四个难度，
+加上杀手数独的一种尺寸 × 四个难度。杀手数独还有独立的首页入口，但
+只按数独的一种玩法计一次。找词游戏和猜词游戏各有
+12 个主题 × 四个难度。猜词游戏的数字是可用答案字符串的并集，
+所以跨主题或难度重复的单词只计一次。
 
-## Theoretical spaces are not shipped-content counts
+## 理论空间不是实际收录内容量
 
-- A 52-card deck has 52! ≈ **8.07 × 10^67** orders. Not every Solitaire deal
-  is winnable. This seeded generator is not claimed to reach every deck order.
-- Two labeled Dominoes players receiving seven unordered tiles each have
-  C(28,7) × C(21,7) = **137,680,171,200** possible hand pairs. The remaining
-  14 tiles can also have different draw orders. The app samples this space.
-- For a fixed Minesweeper first click, the board excludes that cell and its
-  neighbors. If that excludes k squares, the theoretical placement count is
-  C(total cells − k, mine count). For an interior opening (k = 9):
+- 一副 52 张的牌有 52! ≈ **8.07 × 10^67** 种顺序。不是每一局纸牌接龙
+  都能解出。本带种子生成器并不宣称能覆盖每一种牌序。
+- 两位有标记的多米诺骨牌玩家各拿七张无序骨牌，有
+  C(28,7) × C(21,7) = **137,680,171,200** 种可能的起手牌对。剩余
+  14 张牌也可以有不同的摸牌顺序。应用从这个空间中抽样。
+- 对于固定的扫雷首次点击，盘面会排除该格及其
+  邻居。如果排除了 k 个格子，理论布局数为
+  C(总格数 − k, 雷数)。对于内部开局（k = 9）：
 
-| Preset | Board / mines | Theoretical layouts for that fixed opening |
+| 预设 | 棋盘 / 雷数 | 该固定开局的布局理论数 |
 | --- | --- | ---: |
-| Easy | 8×8 / 8 | C(55,8) = **1,217,566,350** |
-| Medium | 9×9 / 10 | C(72,10) = **536,211,932,256** |
-| Hard | 16×16 / 40 | C(247,40) ≈ **2.214 × 10^46** |
-| Expert | 30×16 / 99 | C(471,99) ≈ **6.870 × 10^103** |
+| 简单 | 8×8 / 8 | C(55,8) = **1,217,566,350** |
+| 中等 | 9×9 / 10 | C(72,10) = **536,211,932,256** |
+| 困难 | 16×16 / 40 | C(247,40) ≈ **2.214 × 10^46** |
+| 专家 | 30×16 / 99 | C(471,99) ≈ **6.870 × 10^103** |
 
-Corner/edge openings exclude fewer cells and have different counts. A mine
-priority shuffle is retained for restoration; different shuffles can produce
-the same mine layout. Recent-shuffle avoidance does not prove unique minefields.
-Theoretical counts exceed the layouts a finite seeded generator can necessarily
-reach. No exact unique-output count or infinite-uniqueness guarantee is claimed.
+角落/边缘开局的排除格更少，数字也不同。恢复时保留的是地雷
+优先级洗牌；不同的洗牌可能产生
+相同的地雷布局。避免近期重复洗牌不能证明雷区唯一。
+理论数量超过有限带种子生成器必然能
+达到的布局数。不宣称精确的唯一输出数量或无限唯一性保证。

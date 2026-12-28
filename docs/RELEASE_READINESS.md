@@ -1,124 +1,123 @@
-# Release readiness — 26 September 2026
+# 发布就绪状态 — 2026 年 9 月 26 日
 
-## Latest update: 1.1.1 (version code 3)
+## 最新更新：1.1.1（版本代码 3）
 
-Uploaded and submitted to the existing closed Alpha track on September 26, 2026.
-Console lists **Changes in review**, with quick checks still running. The pending
-change is `1.1.1 / Start full rollout` at 100% of the existing Alpha audience.
-Managed publishing is off; successful checks and Google approval are still
-required before this update reaches testers. No production rollout was requested.
+于 2026 年 9 月 26 日上传并提交到现有的封闭 Alpha 轨道。
+控制台显示 **Changes in review**，快速检查仍在运行。待处理的
+变更是 `1.1.1 / Start full rollout`，面向现有 Alpha 受众的 100%。
+托管发布（Managed publishing）已关闭；在本次更新到达测试者之前仍
+需通过检查并获得 Google 批准。未请求正式发布。
 
-Before this upload, Console confirmed 1.1.0 was **Available to selected testers**.
-That is the last confirmed available version; the code-2 review status recorded
-below is historical.
+在这次上传之前，控制台确认 1.1.0 为 **Available to selected testers**。
+那是最后一个确认可用的版本；下文记录的 code 2 审核状态已成为历史。
 
-- Includes the Crossword UI/artwork, board movement, Dots controls/scores and
-  Word Meaning context repairs in commit `d09b283`.
-- Engine tests (286), release app tests (96), release lint and signed release
-  bundle passed. Three context-importer checks also passed. Debug/emulator
-  evidence is in [PUZZLE_UI_VERIFICATION.md](PUZZLE_UI_VERIFICATION.md).
-- `jarsigner -verify` verified bundle integrity. Expected self-signed certificate
-  and missing timestamp warnings remain; Google accepted the upload certificate.
-- Inspected merged release manifest: package `com.simplegamegen.puzzles`, version
-  code 3, name 1.1.1, minimum API 26 and target API 36.
-- Bundle contains the exact updated context resource and translated UI strings.
-- Release notes supplied in all five listing languages, each under 500 characters.
-- Google validation: no blocking errors; warnings for missing deobfuscation and
-  native debug-symbol files. Code obfuscation remains disabled.
-- Google estimates 33.6 MB for a new install on its displayed reference device.
+- 包含提交 `d09b283` 中填字游戏的 UI/插画、棋盘移动、点格棋控制/分数和
+  "词义"语境修复。
+- 引擎测试（286）、发布版应用测试（96）、发布版 lint 和签名的发布
+  包均通过。三个语境导入检查也通过。调试/模拟器
+  证据见 [PUZZLE_UI_VERIFICATION.md](PUZZLE_UI_VERIFICATION.md)。
+- `jarsigner -verify` 验证了发布包的完整性。预期的自签名证书
+  和缺少时间戳的警告依然存在；Google 已接受该上传证书。
+- 检查了合并后的发布清单：包名 `com.simplegamegen.puzzles`，版本
+  代码 3，名称 1.1.1，最低 API 26，目标 API 36。
+- 发布包包含准确更新后的语境资源和已翻译的界面字符串。
+- 五种商店语言都提供了发行说明，每份不超过 500 个字符。
+- Google 验证：没有阻塞性错误；有缺少反混淆映射
+  和原生调试符号文件的警告。代码混淆保持禁用。
+- Google 估算在其显示的参考设备上新安装约 33.6 MB。
 
-Uploaded artifact: `app/build/outputs/bundle/release/app-release.aab`
+上传产物：`app/build/outputs/bundle/release/app-release.aab`
 
-SHA-256: `357129AD66E77BB53C42BF8F94F670B18A86059F8DDCBD4CFC220333A766D8B4`
+SHA-256：`357129AD66E77BB53C42BF8F94F670B18A86059F8DDCBD4CFC220333A766D8B4`
 
-## Earlier code-2 release record
+## 较早的 code 2 发布记录
 
-Verdict: signed local release candidate with Android 8/15/16 smoke checks;
-version 1.1.0 (code 2) is built for closed testing. Public Google Play launch
-is blocked by the account's production-access testing requirement. The signed
-code-2 bundle was uploaded through the native Windows file picker, release notes
-were entered in all five languages, and the Alpha update was submitted. Console
-now lists it under "Changes in review"; quick checks are still running and must
-pass before Google review proceeds. The update is not yet approved or published.
+结论：签名的本地发布候选版，附带 Android 8/15/16 冒烟测试；
+版本 1.1.0（代码 2）用于封闭测试。公开上架 Google Play
+受账号的正式发布权限测试要求所阻。签名的
+code 2 发布包通过 Windows 原生文件选择器上传，五种语言的发行说明
+已填写，Alpha 更新已提交。控制台
+现在将其列在 "Changes in review" 下；快速检查仍在运行，必须先
+通过才能进入 Google 审核。该更新尚未获批或发布。
 
-## Verified locally
+## 本地已验证
 
-- Rechecked engine tests, debug/release app tests, both lint variants, release
-  bundle and release APK through Gradle. Build successful. Unchanged checks
-  reused Gradle's up-to-date results from the preceding full run.
-- 377 distinct tests: 284 engine and 93 app; 470 executions including release
-  app tests, zero failures/errors/skips. Lint: zero errors, 15 warnings and two
-  hints per variant. Warnings are dependency update notices and two KTX suggestions.
-- Application ID `com.simplegamegen.puzzles`, minimum API 26, target API 36,
-  version 1.1.0, version code 2. Target meets the current Play submission rule.
-- Release merged manifest has no internet or dangerous permissions and no
-  debuggable flag. Its only requested permission is an app-owned signature permission.
-- AAB signature integrity verified. APK signature verifies using v2 signing.
-  Both match the upload certificate recorded in the repository workflow:
-  `BE:42:70:FE:B7:74:35:DB:88:FB:32:52:49:2D:98:31:3A:79:08:B6:1B:99:85:3F:11:39:7D:A5:21:46:22:8B`.
-  Matching Play Console's registered certificate was not independently checked.
-- Release APK passes `zipalign -c -P 16 -v 4`. Inspected arm64-v8a and x86_64
-  native LOAD segments use 16 KB alignment. This does not establish runtime
-  compatibility on every 16 KB device. A subsequent x86_64 16 KB runtime smoke
-  test loaded ONNX successfully; physical arm64 device coverage remains outstanding.
-- Public privacy policy is reachable, contains developer contact and backup
-  disclosures, and matches the URL used by Settings. All five store listings
-  and five release-note files pass their applicable character limits.
-- The preceding Android 16 debug-device checks cover Wordsworn combat, rewards,
-  shops, old/new save restoration and larger text; see VERIFICATION.md.
-- The preceding code-1 signed release APK installed on separate Android 8 (API 26), Android 16
-  (API 36), and Android 15 16 KB (API 35) emulators. Android 8 generated a
-  playable Sudoku. Android 16 restored a manually entered 6 in row 1/column 1
-  after backgrounding, force-stop and relaunch through Continue.
-- At 1920x1200, density 240, font scale 1.3, Sudoku's controls remained
-  reachable through scrolling. Its full-width board is oversized in landscape;
-  this is a remaining layout-polish limitation, not a claim of ideal tablet UX.
-- API 35 returned PAGE_SIZE=16384. Word Meaning opened, the native loader
-  reported ONNX JNI loaded successfully, and a submitted definition received
-  "Right!" and two points. No app crash appeared. The emulator's system_server
-  crashed during initial boot before app installation and recovered; that event
-  is retained in build/release16-crash.log, not attributed to the app.
-- Four GitHub signing secrets are now configured and their names verified.
-  The workflow now gates releases on engine tests, debug/release app tests and
-  both Android lint variants. No service-account credential was supplied.
+- 通过 Gradle 重新检查了引擎测试、调试/发布版应用测试、两种 lint 变体、发布
+  包和发布版 APK。构建成功。未变化的检查复用了 Gradle
+  前一次完整运行的 up-to-date 结果。
+- 377 个不同测试：284 个引擎、93 个应用；包括发布版
+  应用测试在内共 470 次执行，零失败/错误/跳过。Lint：每个变体零错误、
+  15 个警告和两条提示。警告是依赖更新提示和两条 KTX 建议。
+- 应用 ID `com.simplegamegen.puzzles`，最低 API 26，目标 API 36，
+  版本 1.1.0，版本代码 2。目标 API 符合当前 Play 提交规则。
+- 发布版合并清单没有联网或危险权限，也没有
+  debuggable 标志。其唯一请求的权限是应用自有的签名权限。
+- AAB 签名完整性已验证。APK 签名使用 v2 签名验证通过。
+  两者都与仓库 workflow 中记录的上传证书一致：
+  `BE:42:70:FE:B7:74:35:DB:88:FB:32:52:49:2D:98:31:3A:79:08:B6:1B:99:85:3F:11:39:7D:A5:21:46:22:8B`。
+  未独立核对是否与 Play Console 注册的证书一致。
+- 发布版 APK 通过 `zipalign -c -P 16 -v 4`。检查了 arm64-v8a 和 x86_64
+  原生 LOAD 段均使用 16 KB 对齐。这不能证明在
+  每台 16 KB 设备上的运行时兼容性。随后的 x86_64 16 KB 运行时冒烟
+  测试成功加载了 ONNX；真机 arm64 覆盖仍待完成。
+- 公开的隐私政策可访问，包含开发者联系方式和备份
+  披露，并与"设置"使用的 URL 一致。五个商店文案
+  和五个发行说明文件都通过了各自的字符数限制。
+- 之前的 Android 16 调试设备检查覆盖了词语大作战的战斗、奖励、
+  商店、新旧存档恢复和较大字体；见 VERIFICATION.md。
+- 之前的 code 1 签名发布 APK 已安装到独立的 Android 8（API 26）、Android 16
+  （API 36）和 Android 15 16 KB（API 35）模拟器。Android 8 生成了
+  可玩的数独。Android 16 在切到后台、强行停止后通过"继续"恢复了
+  手动输入在第 1 行第 1 列的 6。
+- 在 1920x1200、密度 240、字体缩放 1.3 下，数独的控件通过滚动仍可
+  到达。其全宽棋盘在横屏下过大；
+  这是遗留的布局打磨限制，并不声称平板体验理想。
+- API 35 返回 PAGE_SIZE=16384。"词义"打开后，原生加载器
+  报告 ONNX JNI 加载成功，提交的释义得到
+  "Right!" 和两分。没有出现应用崩溃。模拟器的 system_server
+  在应用安装前的初次启动时崩溃并恢复；该事件
+  保留在 build/release16-crash.log 中，不归因于应用。
+- 四个 GitHub 签名密钥现已配置并核对了名称。
+  workflow 现在以引擎测试、调试/发布版应用测试和
+  两种 Android lint 变体作为发布门槛。未提供服务账号凭据。
 
-## Outstanding before release
+## 发布前待办
 
-1. Production access is locked. The authenticated Console dashboard reports one
-   opted-in tester; it requires at least 12 testers opted in continuously for
-   14 days before applying for production access.
-2. Await Google quick checks and review for the submitted code-2 Alpha update.
-   Console accepted the bundle with no blocking validation errors and two
-   warnings: no deobfuscation mapping and no native debug symbols. Release
-   shrinking/obfuscation is disabled; native crash symbolication remains limited.
-   The submitted change targets 100% of the existing closed Alpha track only.
-   Managed publishing is off, so approval can release it to those testers. The
-   prior code-1 / 1.0.0 Alpha release remains the last confirmed available build.
-3. Test the signed, Play-delivered build and review its pre-launch report.
-   Physical arm64 hardware, screen-reader use, system backup/restore and a
-   complete all-game regression remain unverified. The emulator smoke checks
-   above preceded the version-only bump; code 2 passed the build/test/lint gates.
-4. Console's App content page reports no outstanding tasks. IARC is completed,
-   with ESRB Teen and PEGI 12 among its regional ratings. Exact questionnaire
-   answers and rating descriptors were not verified; confirm that they reflect
-   fantasy combat and optional blood/ink effects before submission.
-5. Automated publishing still needs PLAY_SERVICE_ACCOUNT_JSON. Four signing
-   secrets are configured. The browser upload does not require that credential.
-6. Gameplay test results do not establish legal clearance for the
-   reference-inspired game. Final content/branding rights review is outstanding.
+1. 正式发布权限被锁定。经认证的控制台仪表板显示只有一位
+   已加入的测试者；至少需要 12 名测试者连续加入
+   14 天才能申请正式发布权限。
+2. 等待 Google 对提交的 code 2 Alpha 更新进行快速检查和审核。
+   控制台接受了发布包，没有阻塞性验证错误和两条
+   警告：没有反混淆映射、没有原生调试符号。发布版
+   精简/混淆已禁用；原生崩溃符号化仍然有限。
+   提交的变更只针对现有封闭 Alpha 轨道的 100%。
+   托管发布已关闭，所以审核通过后会直接发布给这些测试者。
+   之前的 code 1 / 1.0.0 Alpha 版本仍是最后一个确认可用的构建。
+3. 测试 Play 下发的已签名构建并查看其发布前报告。
+   真机 arm64 硬件、读屏、系统备份/恢复和
+   全游戏完整回归仍未验证。上述模拟器冒烟检查
+   先于仅修改版本号的提交；code 2 已通过构建/测试/lint 门槛。
+4. 控制台的 App content 页面报告没有未完成任务。IARC 已完成，
+   地区评级中包含 ESRB Teen 和 PEGI 12。问卷的确切
+   答案和分级描述未核实；提交前请确认它们反映了
+   奇幻战斗和可选的血液/墨水效果。
+5. 自动发布仍需要 PLAY_SERVICE_ACCOUNT_JSON。四个签名
+   密钥已配置。浏览器上传不需要该凭据。
+6. 玩法测试结果不构成受参考游戏启发的游戏的法律
+   审查结论。最终的内容/品牌权利审查仍待完成。
 
-Console was inspected through the owner's authenticated Edge session on
-26 September 2026. No browser profile was copied. The extension connection
-credential is not stored in repository files. Code changes are on `more-games`;
-no release tag or push was made. The prior implementation is commit `7024813`.
+控制台通过所有者已登录的 Edge 会话于 2026 年 9 月 26 日检查。
+没有复制任何浏览器配置文件。扩展连接
+凭据未存储在仓库文件中。代码改动在 `more-games` 分支；
+没有打发布标签或推送。之前的实现是提交 `7024813`。
 
-## Artifact
+## 产物
 
 `app/build/outputs/bundle/release/app-release.aab`
 
-SHA-256: `50E2755959ED7426E17BD987A7F3613844C470312E7727161AFF58F1EBB764B9`
+SHA-256：`50E2755959ED7426E17BD987A7F3613844C470312E7727161AFF58F1EBB764B9`
 
-## References checked
+## 查阅的参考
 
 - [Google Play target API requirements](https://support.google.com/googleplay/android-developer/answer/11926878?hl=en)
 - [Content ratings](https://support.google.com/googleplay/android-developer/answer/9859655?hl=en)

@@ -1,56 +1,57 @@
-# Puzzle interaction and word-context fixes
+# 谜题交互与词语语境修复
 
-Verified September 26, 2026. These changes were subsequently uploaded as version
-1.1.1 (code 3) to the existing Alpha track and submitted for review. Google quick
-checks and approval were still pending; see `RELEASE_READINESS.md`.
+验证于 2026 年 9 月 26 日。这些改动随后作为版本
+1.1.1（代码 3）上传到现有的 Alpha 轨道并提交审核。
+Google 的快速检查和批准当时仍在等待中；见 `RELEASE_READINESS.md`。
 
-## Findings and scope
+## 发现与范围
 
-- Word Meaning imported short dictionary examples before curated contexts. The
-  importer now binds each reviewed sentence to its exact WordNet sense. All 337
-  word IDs, difficulty levels, definitions, and grading phrases remain unchanged,
-  preserving saved rounds. See `tools/meaning/README.md` for editorial checks.
-- Crossword nested a horizontal scroller inside the shared zoom surface. Its grid
-  now starts fitted, and the shared surface owns movement on both axes. The
-  explicit Move board mode consumes single-finger drags before page scrolling or
-  cell taps; ordinary play and two-finger gestures remain available.
-- Dots and Boxes had an unwrapped score row. Scores now wrap at large text sizes.
-  Two-dot selection is the default, with a switch for the existing line-tap mode.
-  Its instruction remains stable while choosing the first and second dots.
-- Crossword now shows the active clue above the grid, sizes answer slots to fit,
-  separates Across and Down lists, and uses original crossword-and-pencil art.
+- "词义"导入器之前先导入简短的词典例句，后导入审校过的语境。现在
+  导入器把每条审校过的句子绑定到其精确的 WordNet 义项。全部 337 个
+  词条 ID、难度级别、释义和判定用语保持不变，
+  已保存的回合不受影响。编辑检查见 `tools/meaning/README.md`。
+- 填字游戏之前在共享缩放面内嵌套了水平滚动器。现在其网格
+  以适配尺寸开始，共享缩放面统一负责两个方向的移动。
+  显式的"移动棋盘"模式会在页面滚动或
+  格子点击之前消费单指拖动；普通操作和双指手势仍然可用。
+- 点格棋之前有一行未换行的分数行。现在分数在大字号下会换行。
+  默认选中两个点，并为原有的点线模式提供开关。
+  选择第一个和第二个点期间提示文字保持稳定。
+- 填字游戏现在在网格上方显示当前线索，答案槽位自适应大小，
+  分开显示横向和纵向列表，并使用原创的填字游戏与铅笔插画。
 
-## Automated verification
+## 自动化验证
 
-- Engine: 286 tests passed, including complete context-bank checks and grading for
-  words with multiple meanings.
-- App: 96 tests passed, including all Dots edge mappings in both directions,
-  invalid/claimed pairs, and vertical/horizontal zoom bounds.
-- Context source/importer: 3 Python tests passed.
-- Debug assembly and Android lint passed. The final APK contains the new control
-  translations. No release version or signing configuration was changed.
+- 引擎：286 个测试通过，包括完整语境库检查和多义
+  词的判定。
+- 应用：96 个测试通过，包括点格棋两个方向的全部边映射、
+  无效/已被占用的点对，以及垂直/水平缩放边界。
+- 语境来源/导入器：3 个 Python 测试通过。
+- 调试版构建和 Android lint 通过。最终 APK 包含新的操作
+  翻译。没有更改发布版本或签名配置。
 
-## Emulator verification
+## 模拟器验证
 
-Android API 36, 1080 x 1920 viewport:
+Android API 36，1080 x 1920 视口：
 
-- Restored an existing Word Meaning round with its score and new full sentence.
-- Crossword: selected clue visible above the grid; entered RIVER using the
-  keyboard action and observed the solved answer; switched Across/Down lists.
-- At 1.5x zoom, Move board dragged the grid about 199 pixels vertically and 168
-  horizontally while the clue/header stayed fixed and the selected answer stayed
-  unchanged. Fit restored the grid; ordinary page scrolling reached answer entry.
-- Inspected the Crossword home artwork and play layout.
-- Dots: first tap selected without drawing; neighboring tap drew; same-dot tap
-  cancelled; the line-tap switch worked; the computer responded and scored six.
-  The final instruction kept identical board bounds before/after dot selection.
-  A later two-dot move completed a box and displayed You 1 / Computer 6.
-- At font scale 2.0, Computer 6 wrapped onto its own fully visible score chip.
+- 恢复了已有的"词义"回合，包括分数和完整的新句子。
+- 填字游戏：当前线索在网格上方可见；用键盘操作输入 RIVER
+  并看到答案解开；切换了横向/纵向列表。
+- 在 1.5 倍缩放下，"移动棋盘"把网格垂直拖动约 199 像素、水平 168 像素，
+  同时线索/标题栏保持不动，已选答案保持
+  不变。适应按钮恢复了网格；普通页面滚动能到达答案输入处。
+- 检查了填字游戏首页插画和游玩布局。
+- 点格棋：第一次点击只选中不画线；点相邻点画线；点同一点
+  取消；点线开关有效；电脑回应并得到六分。
+  在选点前后，底部提示文字的棋盘边界保持一致。
+  之后再走一步两点连成一方格，显示"你 1 / 电脑 6"。
+- 在字体缩放 2.0 下，"电脑 6"换行到独立的、完整可见的分数
+  标签上。
 
-Physical-device multi-touch and every puzzle screen were not exhaustively tested.
-The shared pan implementation was manually exercised on Crossword.
+真机多点触控和每个谜题界面没有全部穷举测试。
+共享平移实现已在填字游戏上手动验证。
 
-## API references
+## API 参考
 
 - [Compose pointer event handling](https://developer.android.com/develop/ui/compose/touch-input/pointer-input/understand-gestures)
 - [Compose flow layouts](https://developer.android.com/develop/ui/compose/layouts/flow)

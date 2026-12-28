@@ -1,60 +1,62 @@
-# Roadmap
+# 路线图
 
-Work happens top to bottom, one item at a time. Games inspired by other products get their own
-names, art and content; mechanics are shared ideas, names and trade dress are not.
+工作从上往下逐项进行，一次只做一项。受其他产品启发的游戏都有自己的
+名称、美术和内容；机制是共享的想法，名称和装潢不是。
 
-## Done recently
-- **Release 1.0.0 on Google Play** as Pencil & Tile (com.simplegamegen.puzzles): store listing in 5 languages,
-  closed-testing track with the Alpha testers list, sent for review on 26 Sep 2026.
-- **Blotwords** (inspired by LOK): ink a letter grid by writing invented command words (VUM, DRIF, ZUV, KEL)
-  whose effects players find out for themselves; a Discover trail teaches them one puzzle at a time. Goes out in 1.1.0.
-- Common Threads (original rule-generated grouping puzzles, proven to have one answer)
-- Five Letters (five-letter word guessing, colour-free marks)
-- Word Meaning (owner's idea): explain a word from its sentence; definitions and examples from Open English
-  WordNet; judged on the device by word checks that understand "not", with a small sentence model
-  (all-MiniLM-L6-v2) as tie-breaker and an "I was right" override. Credits screen lists all licences.
-- Tutorials checked against the real game rules in tests (Sudoku, Killer, Calcudoku, Kakuro,
-  Futoshiki, Hitori, Nonograms, Five Letters, Common Threads)
-- Interface, rules, tutorials and screen-reader text in 中文, 日本語, Español, Deutsch
+## 最近完成
+- **在 Google Play 发布 1.0.0**，名为 Pencil & Tile（com.simplegamegen.puzzles）：五种语言的商店文案、
+  使用 Alpha 测试者列表的封闭测试轨道，2026 年 9 月 26 日送审。
+- **墨字格**（灵感来自 LOK）：书写自创的指令词（VUM、DRIF、ZUV、KEL）把字母网格涂黑，
+  其效果由玩家自己发现；"发现之旅"一次一个谜题地教会它们。随 1.1.0 发布。
+- 共同线索（原创的、由规则生成的词语分组谜题，经证明只有一个答案）
+- 五字母（五字母猜词，无颜色标记）
+- 词义（所有者的想法）：用句子解释一个单词；释义和例句来自 Open English
+  WordNet；在设备上通过能理解"not"的单词检查来判定，配有小型句子模型
+  （all-MiniLM-L6-v2）作为平局裁决，以及"我答对了"覆盖。致谢页面列出所有许可。
+- 在测试中用真实游戏规则核对教程（数独、杀手数独、聪明格、数和、
+  不等式数独、数壹、数织、五字母、共同线索）
+- 中文、日本語、Español、Deutsch 的界面、规则、教程和读屏文本
 
-## Up next
-1. **Release 1.1.0** with the new games: bump the version, update the store listing's game count and list,
-   and set up the same GitHub Actions upload StandardTune uses (service account, `r0adkll/upload-google-play`).
-   Closed testing still needs 12 opted-in testers for 14 days before production.
-2. **Word content for each language** (es, de, ja, zh): word lists, clues, sayings, Five Letters
-   and Common Threads word banks, and per-language word-game tutorials.
+## 下一步
+1. **发布 1.1.0**，包含新游戏：提升版本号，更新商店文案中的游戏数量和列表，
+   并配置 StandardTune 使用的相同 GitHub Actions 上传（服务账号、`r0adkll/upload-google-play`）。
+   封闭测试仍需要 12 名测试者加入 14 天才能正式发布。
+2. **各语言的文字内容**（es、de、ja、zh）：词表、线索、格言、五字母
+   和共同线索词库，以及各语言的文字游戏教程。
 
-## Built for 1.1.0
-- **Letter Sprawl** (inspired by Boggle): chain touching letters into words; ENABLE dictionary with an
-  everyday tier from WordNet.
-- **Wordsworn** (inspired by Paperback Adventures): spell words from letter tiles to fight a run of monsters.
-- **Word Quilt** (inspired by Knotwords): place each patch's letters so every run across and down is a word.
-- **Lone Letter** (inspired by Scattergories, from the public-domain parlour game "Categories"): one letter,
-  many categories, computer rivals whose matching answers score zero. Lists in
-  `sudoku-engine/src/main/resources/categories/en.tsv` from `tools/words/build_categories.py`.
+## 为 1.1.0 构建
+- **字母链**（灵感来自 Boggle）：把相邻字母连成单词；ENABLE 词典加
+  来自 WordNet 的日常词汇层。
+- **词语大作战**（灵感来自 Paperback Adventures）：用字母牌拼写单词，对抗一连串怪物。
+- **字母拼布**（灵感来自 Knotwords）：放置每块拼布的字母，使横向和纵向的每一段都是单词。
+- **单字母**（灵感来自 Scattergories，源自公有领域派对游戏 "Categories"）：一个字母，
+  多个类别，电脑对手的匹配答案得零分。词表位于
+  `sudoku-engine/src/main/resources/categories/en.tsv`，由 `tools/words/build_categories.py` 生成。
 
-## Marketing (free)
-- Store tags set: Crossword, Logic puzzle, Mahjong solitaire, Solitaire, Word.
-- `docs/store/listing.md` updated for 1.1.0 (37 games, the new word games, "free and open source").
-- A "Word games" custom store listing for word-game searches: `docs/store/listing-word-games.md`, to publish
-  with 1.1.0.
-- Home screen shows base games with their variants underneath (Killer and Samurai under Sudoku, Spider and
-  Pyramid under Solitaire); the store still counts every game.
+## 营销（免费）
+- 商店标签已设置：Crossword、Logic puzzle、Mahjong solitaire、Solitaire、Word。
+- `docs/store/listing.md` 已更新到 1.1.0（37 款游戏、新的文字游戏、"free and open source"）。
+- 面向文字游戏搜索的 "Word games" 自定义商店文案：`docs/store/listing-word-games.md`，随
+  1.1.0 发布。
+- 首页显示基础游戏及其下方的变体（杀手和武士数独在数独下，蜘蛛和
+  金字塔在纸牌接龙下）；商店仍统计每一款游戏。
 
-## Support
-- A separate support Discord, set up by the owner from `docs/community/DISCORD.md`; its invite link then
-  goes in Settings → About, the Play listing and the README.
+## 支持
+- 一个独立的支持 Discord，由所有者根据 `docs/community/DISCORD.md` 创建；其邀请链接随后
+  写入 设置 → 关于、Play 商店文案和 README。
 
-## Shared word data
-- **Open English WordNet** (CC BY 4.0, from Princeton WordNet) feeds Word Meaning through
-  `tools/meaning/build_meaning_bank.py`, and the full English lexicon (`tools/lexicon/build_lexicon_db.py`)
-  for lemma lookup. The reviewed Word Meaning bank stays separate. Crossword and acrostic clues, Five Letters
-  answers, and hangman and word-search themes also use these lists (`tools/words/build_open_content.py`).
-  Cryptogram and Dropquote add Tatoeba CC0 sentences. Letter grids already use the ENABLE lists.
+## 共享词库数据
+- **Open English WordNet**（CC BY 4.0，源自 Princeton WordNet）通过
+  `tools/meaning/build_meaning_bank.py` 为"词义"提供数据，完整英文词库（`tools/lexicon/build_lexicon_db.py`）
+  用于词元查询。经审校的"词义"题库保持独立。填字和藏头词的线索、五字母
+  答案，以及猜词游戏和找词游戏的主题也使用这些列表（`tools/words/build_open_content.py`）。
+  密码谜题和落字格言加入 Tatoeba CC0 句子。字母网格已在使用 ENABLE 词表。
 
-## Ideas
-Not building these now.
+## 想法
+暂时不做。
 
-- **Stronger opponents.** Decided: keep the on-phone players. Stockfish’s NNUE and KataGo’s small b6c64 net are free and strong, but each plays only inside its own C++ engine, and this app does not build native code. The published KataGo ONNX files are the 28-block nets, about 147 MB, and one look is too slow for a turn. Do not add an internet permission to fetch a network. Do not vendor Stockfish or KataGo.
-- **Multiplayer.** Removed. Do not add Wi-Fi, Bluetooth, Nearby, or an internet match until `PRIVACY.md`, the in-app privacy note, and the Play data-safety form say that a game can be shared with another phone. They currently say the app never sends anything. No iPhone app.
-
+- **更强的对手。** 已决定：保留手机端玩家。Stockfish 的 NNUE 和 KataGo 的小型 b6c64 网络免费且强大，
+  但它们只能在各自的 C++ 引擎里运行，而本应用不构建原生代码。公开的 KataGo ONNX 文件是 28 层的网络，
+  约 147 MB，看一步对一回合来说太慢。不要为了下载网络而添加联网权限。不要内嵌 Stockfish 或 KataGo。
+- **多人游戏。** 已移除。在 `PRIVACY.md`、应用内隐私说明和 Play 数据安全表单写明游戏可以
+  与另一部手机共享之前，不要添加 Wi-Fi、蓝牙、Nearby 或联网对战。它们目前声明应用从不发送任何内容。不做 iPhone 应用。

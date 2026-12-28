@@ -1,13 +1,13 @@
-# Mancala assets
+# 曼卡拉素材
 
-The board and the marble are original meshes. `tools/mancala/generate_board.py` builds them in Blender and writes GLB into `app/src/main/assets/mancala/`. Regenerate with:
+棋盘和弹珠为原创网格。`tools/mancala/generate_board.py` 在 Blender 中构建它们，并把 GLB 写到 `app/src/main/assets/mancala/`。用下面的命令重新生成：
 
 ```
 blender --background --python tools/mancala/generate_board.py
 ```
 
-Pit centres and radii are read from `MancalaBoard` in `MancalaScreen.kt`, and the bowl is the same cosine the stones sit on. The board is a rounded wooden slab with six pits a side and a store at each end. Each cup is a cosine bowl with a low lip, using the depths in `MancalaBoard`. The marble is a unit sphere; the app scales it to `MancalaBoard.stoneRadius` and tints each one as coloured glass.
+坑的中心和半径读取自 `MancalaScreen.kt` 中的 `MancalaBoard`，碗与石子所在的余弦面相同。棋盘是一块圆角木板，每方六个坑，两端各一个库。每个杯是带低唇的余弦碗，使用 `MancalaBoard` 中的深度。弹珠是单位球体；应用把它缩放到 `MancalaBoard.stoneRadius`，并逐个染成彩色玻璃。
 
-No model was downloaded. The only image files read from disk are the CC0 Wood051 maps already kept for Knife Flip (`tools/knife-flip/textures/`: Colour, NormalGL, Roughness). They are embedded in `board.glb`. See `knife-flip/ASSETS.md` for the Wood051 and Kiara Interior attribution. Mancala reuses the Kiara HDRI at runtime for image-based light and does not draw it as a background.
+没有下载任何模型。从磁盘读取的图片文件只有已为飞刀保留的 CC0 Wood051 贴图（`tools/knife-flip/textures/`：Colour、NormalGL、Roughness）。它们内嵌在 `board.glb` 中。Wood051 和 Kiara Interior 的署名见 `knife-flip/ASSETS.md`。曼卡拉在运行时复用 Kiara HDRI 做基于图像的光照，不作为背景绘制。
 
-Blender's glTF exporter on this machine has no Draco shared library, so the GLBs are uncompressed.
+本机的 Blender glTF 导出器没有 Draco 共享库，所以 GLB 未压缩。

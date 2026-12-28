@@ -1,74 +1,74 @@
-# Themes and game art
+# 主题与游戏美术
 
-The app draws every screen and game piece from one theme. Players choose a
-theme and dark mode under **Appearance** (palette icon on the home screen), and
-can create, edit, share and import their own.
+应用的所有界面和游戏零件都由同一个主题绘制。玩家在
+**外观**（首页上的调色板图标）中选择主题和深色模式，并且
+可以创建、编辑、分享和导入自己的主题。
 
-## Built-in themes
+## 内置主题
 
-| Theme | Look | Home layout |
+| 主题 | 外观 | 首页布局 |
 | --- | --- | --- |
-| Game table (default) | Navy and amber, green felt, ivory tiles, wooden checkers board | Colored tiles |
-| Minimal | Neutral surfaces with one teal accent | List |
-| Playful | Bright per-game colors, rounded shapes, violet felt, game-colored headers | Colored tiles |
+| 游戏桌（默认） | 藏青与琥珀色、绿色毛毡、象牙色牌块、木纹跳棋盘 | 彩色方块 |
+| 简约 | 中性底色加唯一的青色强调 | 列表 |
+| 活泼 | 每款游戏明亮的配色、圆润造型、紫色毛毡、游戏色标题栏 | 彩色方块 |
 
-Each theme has a light and a dark palette. Dark mode follows the system unless
-the player picks Light or Dark.
+每个主题都有浅色和深色调色板。深色模式跟随系统，除非
+玩家选择"浅色"或"深色"。
 
-## Adding a built-in theme (developers)
+## 添加内置主题（开发者）
 
-1. Add a `ThemeSpec` to `BuiltInThemes` in
-   `app/src/main/java/com/simplegamegen/sudoku/ui/theme/ThemeModel.kt`, giving
-   every `ThemeToken` in both the `light` and `dark` palettes (construction fails
-   if one is missing), 42 `gameColors` in `GameId` order, a corner radius
-   (0–28), a home layout and the two header/tile options.
-2. Add it to `BuiltInThemes.all`. It then appears on the Appearance screen and
-   can be used as the base for player themes.
-3. Keep the `id` stable: saved selections and shared codes refer to it.
+1. 在
+   `app/src/main/java/com/simplegamegen/sudoku/ui/theme/ThemeModel.kt` 的 `BuiltInThemes` 中添加一个 `ThemeSpec`，为
+   `light` 和 `dark` 两套调色板都给出每个 `ThemeToken`（缺少任何一个都会
+   在构造时报错），按 `GameId` 顺序提供 42 个 `gameColors`，一个圆角半径
+   （0–28）、一种首页布局和两个标题栏/牌块选项。
+2. 把它加入 `BuiltInThemes.all`。它随后会出现在外观界面，并且
+   可以作为玩家主题的基底。
+3. 保持 `id` 不变：已保存的选择和分享代码都引用它。
 
-`ThemeModelTest` checks that every built-in theme is complete.
+`ThemeModelTest` 会检查每个内置主题是否完整。
 
-## Player themes
+## 玩家主题
 
-A player theme starts from a built-in theme and overrides only the colors marked
-`editable` in `ThemeToken` (accent, header, table, tile face, Mahjong tile back,
-card back, board squares, checkers and selection), plus corner roundness, home
-layout, colored tiles and game-colored headers. Overrides apply in both light and
-dark mode; surfaces and text colors come from the base theme so they stay readable.
+玩家主题从某个内置主题开始，只覆盖 `ThemeToken` 中标记为
+`editable` 的颜色（强调色、标题栏、牌桌、牌面、麻将牌背、
+牌背、棋盘格、跳棋和选中色），加上圆角程度、首页
+布局、彩色方块和游戏色标题栏。覆盖在浅色和
+深色模式下都生效；表面和文字颜色来自基底主题，因此保持可读。
 
-Themes are stored locally in the `appearance` DataStore and included in Android
-backup like other saves.
+主题本地保存在 `appearance` DataStore 中，并和其他存档一样包含在 Android
+备份中。
 
-### Share codes
+### 分享代码
 
-**Copy** on a player theme puts a one-line code on the clipboard:
+玩家主题上的 **复制** 会把一行代码放进剪贴板：
 
 ```
 SGT1|Night felt|playful|7|LIST|0|1|CARD_BACK=FFABCDEF,TABLE=FF123456
 ```
 
-Fields: version, name, base theme id, corner radius, home layout, colored tiles
-(0/1), game-colored headers (0/1), then `TOKEN=AARRGGBB` overrides. **Import**
-accepts only complete, valid codes with a known base, editable tokens and
-in-range values; anything else is rejected without changes.
+字段依次为：版本、名称、基底主题 id、圆角半径、首页布局、彩色方块
+（0/1）、游戏色标题栏（0/1），然后是 `TOKEN=AARRGGBB` 覆盖项。**导入**
+只接受完整、有效、基底已知、token 可编辑且取值在范围内的代码；
+其他任何内容都会被拒绝且不做改动。
 
-## Game art
+## 游戏美术
 
-Pieces are drawn in code (`ui/assets/`). The Battleship hulls and pins are the one
-third-party set: MZimb's Original Battleship Pieces (Thingiverse 5190846), resized
-from Mattwall's Battleship Game Spare Ships (Thingiverse 4244260). Both are
-Creative Commons Attribution. The hulls are scaled onto the classic fleet. Everything else is original:
+零件都用代码绘制（`ui/assets/`）。海战棋的船体和插针是唯一的
+第三方素材：MZimb 的 Original Battleship Pieces（Thingiverse 5190846），
+由 Mattwall 的 Battleship Game Spare Ships（Thingiverse 4244260）调整尺寸而来。两者均为
+知识共享署名许可（Creative Commons Attribution）。船体按比例缩放到经典舰队。其余全部为原创：
 
-- **Cards:** traditional red/black suits, standard pip layouts for 2–10, rank
-  and suit indices in both corners, and double-headed J/Q/K court portraits. The
-  card back uses the theme's card-back colors.
-- **Mahjong:** layered ivory tiles with a themed back, traditional dots, bamboo
-  (including the one-bamboo bird), characters 一–九 with 萬, winds 東南西北 and the
-  red 中, green 發 and white dragons. Characters also carry a small numeral.
-- **Dominoes:** bevelled tiles with sunk pips, a center groove and a brass spinner.
-- **Checkers and Reversi:** ridged checkers with gold crowns for kings; glossy
-  black and white discs on a green board.
-- **Minesweeper:** raised covered squares, classic number colors (lightened in
-  dark mode), drawn flags and mines.
-- **Battleship:** a navy grid with the adapted carrier, battleship, cruiser,
-  submarine and destroyer, plus white miss pins and red hit pins.
+- **纸牌：** 传统红黑花色、2–10 的标准点数布局、两角的
+  点数和花色索引，以及双头 J/Q/K 宫廷人物像。
+  牌背使用主题的牌背颜色。
+- **麻将：** 分层象牙色牌块带主题牌背、传统筒子、索子
+  （包括一条的鸟）、带 萬 的 一–九 万子、风牌 東南西北 以及
+  红 中、绿 發 和白板。万子还带一个小数字。
+- **多米诺骨牌：** 带凹陷点数的倒角骨牌、中央凹槽和铜质转轴。
+- **跳棋与黑白棋：** 带棱纹的跳棋，王棋带金色王冠；光滑的
+  黑白棋子配绿色棋盘。
+- **扫雷：** 凸起的未翻开方格、经典的数字颜色（深色模式下
+  调亮）、绘制的旗帜和地雷。
+- **海战棋：** 藏青色网格配改编的航母、战列舰、巡洋舰、
+  潜艇和驱逐舰，加上白色未中插针和红色命中插针。

@@ -1,217 +1,218 @@
-# Fix verification — September 23, 2026
+# 修复验证 — 2026 年 9 月 23 日
 
-The review fixes cover startup save replacement, incorrect Killer hints,
-unsatisfiable generated Jigsaw layouts, missing Thermo overlays, overlapping
-generation, stale hints, Jigsaw pencil-mark cleanup, invalid saved boards, and
-lost elapsed time. Persistence writes are ordered; recoverable failures are
-reported without replacing a working board.
+本次审查修复涵盖启动时的存档替换、错误的杀手数独提示、
+无解的生成锯齿布局、缺失的温度计覆盖层、并发生成、
+过期提示、锯齿笔记清理、无效的已保存盘面，以及
+丢失的已用时间。持久化写入是有序的；可恢复的失败会
+被报告，而不会替换正常工作的盘面。
 
-## Checks completed
+## 已完成的检查
 
-- Clean build: debug APK, unsigned release APK, unsigned release app bundle.
-- 84 engine tests and 22 app tests passed. The app tests passed for both debug
-  and release (106 distinct tests, 128 executions).
-- Debug and release Android lint: zero errors; 13 dependency/tool version
-  notices each. No checks were suppressed to obtain this result.
-- Regression coverage includes 200 Jigsaw and 200 Thermo generation seeds,
-  Killer hint sequences, overlapping operations, corrupt saves, queued writes,
-  save failures, and timer checkpoints.
-- Release APK passed `zipalign -v -c -P 16 4`; inspected packaged 64-bit native
-  libraries have 16 KB-aligned LOAD segments. Runtime testing on a 16 KB device
-  remains necessary.
-- Android 16 / API 36 Pixel 5 emulator: fresh install and launch, disabled
-  Continue before a game exists, new 4×4 Classic generation, number entry,
-  returning home, force-stop, relaunch, and Continue succeeded. All 16 cell
-  contents matched before and after restart, including the entered value;
-  elapsed time resumed rather than resetting. No AndroidRuntime errors appeared.
-- Home and restored game screenshots were visually inspected for layout and
-  system-bar overlap. The separate test emulator was stopped afterward.
+- 干净构建：调试版 APK、未签名发布版 APK、未签名发布版应用包。
+- 84 个引擎测试和 22 个应用测试通过。应用测试在调试版和
+  发布版均通过（106 个不同测试，128 次执行）。
+- 调试版和发布版 Android lint：零错误；各 13 条依赖/工具版本
+  提示。没有为获得此结果而屏蔽任何检查。
+- 回归覆盖包括 200 个锯齿和 200 个温度计生成种子、
+  杀手数独提示序列、重叠操作、损坏的存档、排队的写入、
+  保存失败和计时器检查点。
+- 发布版 APK 通过 `zipalign -v -c -P 16 4`；检查了打包的 64 位原生
+  库具有 16 KB 对齐的 LOAD 段。仍需在 16 KB 设备上
+  做运行时测试。
+- Android 16 / API 36 Pixel 5 模拟器：全新安装并启动、游戏存在前
+  "继续"处于禁用状态、生成新的 4×4 经典题、输入数字、
+  返回首页、强行停止、重新启动并"继续"，全部成功。重启动前后
+  16 个格子的内容全部一致，包括输入的数值；
+  已用时间是继续而不是重置。没有出现 AndroidRuntime 错误。
+- 对首页和恢复后的游戏截图做了视觉检查，确认布局和
+  系统栏无重叠。之后关闭了独立的测试模拟器。
 
-Logs, test-device files, and screenshots are in ignored `build/review-checks/`.
-Gradle test and lint reports are under each module's `build/` directory.
+日志、测试设备文件和截图位于被忽略的 `build/review-checks/`。
+Gradle 测试和 lint 报告在各模块的 `build/` 目录下。
 
-## Release limits
+## 发布限制
 
-The bundle is unsigned. Nothing was uploaded to Google Play. Physical devices,
-older Android versions, tablets, 16 KB runtime behavior, backup/restore and Play
-internal-track installation still need release testing. Final identity, signing,
-privacy policy and store listing details remain owner decisions; see
-[Google Play preparation](GOOGLE_PLAY.md).
+发布包未签名。没有向 Google Play 上传任何内容。真机、
+较旧的 Android 版本、平板、16 KB 运行时行为、备份/恢复和 Play
+内部轨道安装仍需要做发布测试。最终身份、签名、
+隐私政策和商店文案细节仍由所有者决定；见
+[Google Play 准备](GOOGLE_PLAY.md)。
 
-## Crossword and word-search addition
+## 填字游戏与找词游戏新增
 
-- Added independent offline modes: connected 9×9 mini crosswords with original
-  English clues, and six-word 8×8 searches in four themes.
-- Full-board DataStore saves preserve crossword letters, found words, selected
-  word paths and hint counts. Word-save format 2 still reads format 1.
-- 117 distinct tests now pass: 90 engine tests and 27 app tests, with the app
-  tests executed in both debug and release (144 executions, zero failures).
-- Seed coverage includes 200 crosswords and 800 word searches. Tests verify
-  connected crossword entries, numbered clues, no unclued adjacent runs,
-  valid selections, completion, corruption rejection, independent restoration,
-  write ordering and storage-error recovery. Alternate word occurrences retain
-  the exact selected path across a save/load round trip.
-- Android 16 emulator checks exercised crossword generation, keyboard answer
-  entry, correct-answer feedback, word selection and found-word feedback.
-  Updating and restarting the app retained the crossword answer and word-search
-  progress, as well as the pre-existing Sudoku save.
-- Visual checks found and corrected feedback moving the grid between taps and
-  highlighting a different occurrence of a selected word. Grid cells remain
-  48 dp and scroll sideways on narrow displays.
+- 新增独立的离线模式：带原创英文线索的连通 9×9 迷你填字，
+  以及四种主题的六词 8×8 找词。
+- 完整盘面的 DataStore 存档保留填字字母、已找到的单词、选中的
+  单词路径和提示次数。文字存档格式 2 仍可读取格式 1。
+- 现共 117 个不同测试通过：90 个引擎测试和 27 个应用测试，应用测试
+  在调试版和发布版都执行（144 次执行，零失败）。
+- 种子覆盖包括 200 个填字和 800 个找词。测试验证
+  连通的填字条目、编号线索、没有无线索的相邻段、
+  有效选择、完成、损坏拒绝、独立恢复、
+  写入顺序和存储错误恢复。其他单词出现位置在
+  保存/加载往返后仍保留精确的选中路径。
+- Android 16 模拟器检查执行了填字生成、键盘答案
+  输入、正确答案反馈、单词选择和找到单词反馈。
+  更新并重启应用后，填字答案和找词进度
+  以及原有的数独存档都保留。
+- 视觉检查发现并修正了：点击之间反馈导致网格移动，
+  以及高亮选中的单词的另一个出现位置。网格格子保持
+  48 dp，在窄屏上可横向滚动。
 
-Implementation references consulted:
-[Compose text input](https://developer.android.com/develop/ui/compose/text/user-input),
-[DataStore](https://developer.android.com/topic/libraries/architecture/datastore),
-[Compose accessibility defaults](https://developer.android.com/develop/ui/compose/accessibility/api-defaults).
+查阅的实现参考：
+[Compose text input](https://developer.android.com/develop/ui/compose/text/user-input)，
+[DataStore](https://developer.android.com/topic/libraries/architecture/datastore)，
+[Compose accessibility defaults](https://developer.android.com/develop/ui/compose/accessibility/api-defaults)。
 
-## More content and difficulty levels
+## 更多内容与难度级别
 
-- Added Easy, Medium, Hard and Expert settings for both word games. Difficulty
-  changes board size and answer count; crosswords also vary permitted answer
-  lengths, and searches vary permitted placement directions. The picker shows
-  these rules before starting. Hints remain available at every level.
-- Expanded the crossword bank to 120 clues and searches to 12 themes with 20
-  words each. New searches sample a word list rather than always using the same
-  answers. See the difficulty table in the README.
-- Word-save format 3 preserves difficulty while reading formats 1 and 2. Older
-  boards are labeled Original without modifying their content or progress.
-- Full verification passed: 121 distinct tests (93 engine, 28 app), 149
-  executions including release app tests, zero failures. Debug/release lint has
-  zero errors and only the 13 existing dependency/tool-version notices. Debug
-  APK and unsigned release AAB builds succeeded.
-- Generator tests cover every theme/difficulty combination, word-list variety,
-  placement directions and counts, plus connected crossword grids across all
-  four levels. Save tests cover difficulty round trips and legacy restoration.
-- Android 16 emulator: existing saves opened as Original; the expanded picker
-  and descriptions rendered correctly; Science/Expert generated a 12×12 search
-  with 12 words; Expert crossword generated a 12×12 board with 12 clues. The
-  large search grid scrolled to row 12, column 12. Both modes retained Expert
-  and their board sizes after force-stop/relaunch. No AndroidRuntime errors were
-  reported. The isolated emulator was stopped after verification.
+- 为两种文字游戏都加入简单、中等、困难和专家设置。难度
+  改变盘面大小和答案数量；填字游戏还改变允许的答案
+  长度，找词游戏改变允许的放置方向。选择器在开始前
+  显示这些规则。每个难度都保留提示。
+- 把填字题库扩充到 120 条线索，找词扩充到 12 个主题、每个 20
+  个单词。新找词会抽取词表，而不是总是使用相同的
+  答案。见 README 中的难度表。
+- 文字存档格式 3 保留难度，同时读取格式 1 和 2。较旧的
+  盘面标记为原版，不修改其内容或进度。
+- 完整验证通过：121 个不同测试（93 引擎、28 应用），149 次
+  执行（含发布版应用测试），零失败。调试/发布版 lint
+  零错误，只有原有的 13 条依赖/工具版本提示。调试版
+  APK 和未签名发布版 AAB 构建成功。
+- 生成器测试覆盖每个主题/难度组合、词表的多样性、
+  放置方向和数量，以及全部四个难度的连通填字网格。
+  存档测试覆盖难度往返和旧版恢复。
+- Android 16 模拟器：已有的存档以原版标记打开；扩展后的选择器
+  和说明正确显示；科学/专家生成了 12×12、12 个词的找词；
+  专家填字生成了 12×12、12 条线索的盘面。
+  大找词网格可滚动到第 12 行、第 12 列。强行停止/重启后
+  两种模式都保留了专家难度和盘面大小。没有报告 AndroidRuntime
+  错误。验证后关闭了独立的模拟器。
 
-Additional implementation reference: [Compose filter chips](https://developer.android.com/develop/ui/compose/components/chip).
+补充实现参考：[Compose filter chips](https://developer.android.com/develop/ui/compose/components/chip)。
 
-## Advanced engine, Hangman and Mahjong Solitaire
+## 高级引擎、猜词游戏和麻将连连看
 
-- Added Hangman (12 themes, four levels) and Mahjong Solitaire (24/48/72/96
-  tiles), separate versioned saves, restart/undo, letter hints and proven safe
-  Mahjong hints. All five production modes share ongoing seeded generation,
-  persistent bounded recent history and verification before replacing a save.
-- Sudoku search now propagates forced values and reports explicit proof status
-  and search statistics. Independent gates check Sudoku uniqueness, crossword
-  connectivity/runs, search-word occurrences and Mahjong clearing witnesses.
-  Budget exhaustion is distinguished from impossibility. See [ENGINE.md](ENGINE.md).
-- Full automated verification passed: **138 distinct tests** (103 engine and
-  35 app), **173 executions** including release app tests, zero failures.
-  Debug/release lint: zero errors, 13 existing dependency/tool-version notices
-  each. Debug APK and unsigned release AAB builds succeeded.
-- New coverage includes 120 seeded Mahjong deals across four levels, Hangman
-  across all theme/level combinations, Mahjong alternate routes/dead ends/budget
-  exhaustion, corrupted saves, ordered writes, stale hints, storage recovery,
-  concurrent seed allocation and reopening real DataStore files.
-- Android 16 emulator: Hangman guesses and hints rendered correctly and restored
-  after force-stop; Mahjong matched a pair, restored 22 remaining tiles, undid
-  that move, generated the 96-tile Expert board and verified a safe hint. Layered
-  boards rendered and scrolled correctly. Existing Expert crossword, Expert
-  Science word search and Classic 4×4 Sudoku saves still opened. No AndroidRuntime
-  errors were reported. An emulator System UI startup ANR cleared after selecting
-  Wait; it was not an app crash. The isolated emulator was stopped afterward.
-- Finite content can eventually repeat. Difficulty is structural; broader device,
-  accessibility and signed Play-track testing remain in the release checklist.
+- 新增猜词游戏（12 个主题、四个难度）和麻将连连看（24/48/72/96
+  张牌）、独立的版本化存档、重开/撤销、字母提示和经证明的
+  安全麻将提示。全部五个生产模式共享持续带种子的生成、
+  持久的有界近期历史和替换存档前的验证。
+- 数独搜索现在会传播强制值，并报告明确的证明状态
+  和搜索统计。独立关卡检查数独唯一性、填字
+  连通性/段、找词单词出现位置和麻将清盘见证。
+  预算耗尽与无解被区分开来。见 [ENGINE.md](ENGINE.md)。
+- 完整自动化验证通过：**138 个不同测试**（103 引擎、
+  35 应用），**173 次执行**（含发布版应用测试），零失败。
+  调试/发布版 lint：零错误，各 13 条原有依赖/工具版本提示。
+  调试版 APK 和未签名发布版 AAB 构建成功。
+- 新增覆盖包括 120 个跨四个难度的带种子麻将牌局、猜词游戏
+  全部主题/难度组合、麻将替代路线/死局/预算
+  耗尽、损坏的存档、有序写入、过期提示、存储恢复、
+  并发种子分配以及重新打开真实的 DataStore 文件。
+- Android 16 模拟器：猜词猜测和提示正确显示并在强行停止后
+  恢复；麻将匹配一对、恢复剩余的 22 张牌、撤销
+  该步、生成 96 张牌的专家盘面并验证了一个安全提示。分层
+  棋盘正确渲染和滚动。已有的专家填字、专家
+  科学找词和经典 4×4 数独存档仍能打开。没有报告 AndroidRuntime
+  错误。模拟器 System UI 启动 ANR 在选择
+  Wait 后消除；不是应用崩溃。之后关闭了独立的模拟器。
+- 有限内容最终可能重复。难度是结构性的；更广泛的设备、
+  无障碍和签名 Play 轨道测试仍留在发布清单中。
 
-## Solitaire, Minesweeper, Checkers, Reversi and Dominoes
+## 纸牌接龙、扫雷、西洋跳棋、黑白棋和多米诺骨牌
 
-- Added five complete offline modes with separate replay-validated saves, Undo,
-  Restart, hints and new-game controls. Solitaire supports Draw 1 / Draw 3;
-  Minesweeper has four board presets; the three competitive games each have
-  four computer strengths. Rules and generation limits are shown in the app.
-- The in-app capacity guide and [GAME_CAPACITY.md](GAME_CAPACITY.md) distinguish
-  **10 games, 18 rule variants and 210 setting combinations** from unique boards.
-  The eligible Hangman answer union is **1,696 words**. Mathematical deal/layout
-  spaces are explicitly not claims of exhaustive generator coverage.
-- Final automated checks: **162 distinct tests** (119 engine, 43 app), **205
-  executions** including release app tests, zero failures. Debug/release lint:
-  zero errors and 13 existing version notices each. Debug APK and unsigned
-  release AAB builds succeeded, including the final visual fixes.
-- New rule tests cover 200 Solitaire deals, 120 safe Minesweeper openings,
-  80 clue-deduction runs, Checkers forced multi-jumps/crowning/draws, 40 complete
-  Reversi matches, 100 complete Dominoes hands, hidden-information isolation,
-  legal computer choices, corrupt saves and all new game/settings round trips.
-- App tests cover isolated saves, computer-turn restoration, Undo across human
-  and computer actions, cancellation on replacement, save ordering/failure
-  recovery, corrupted/wrong-mode saves and repeated generation.
-- Android 16: all five new modes opened and accepted moves. Solitaire moved an
-  8 onto a 9, uncovered the next card, drew an Ace and moved it to a foundation;
-  Minesweeper flood-opened 44 safe cells and proved a mine from visible clues;
-  Expert Checkers/Reversi/Dominoes opponents replied legally. Reversi reached
-  3–3 after the opening exchange; Dominoes formed a matching two-tile chain.
-  Updating/relaunching retained Solitaire's foundation/columns and Checkers'
-  position. Solitaire selection no longer shifts destination buttons. Checkers
-  now renders distinct circular pieces. The capacity guide displayed all totals.
-- No AndroidRuntime errors were reported. The isolated emulator's recurring
-  System UI startup ANR cleared with Wait; it was not an app crash. The emulator
-  was stopped after verification. Larger-device/font-scale/accessibility and
-  signed Play-track checks remain part of the release checklist.
+- 新增五个完整的离线模式，带独立的经回放验证的存档、撤销、
+  重开、提示和新游戏控件。纸牌接龙支持翻 1 张 / 翻 3 张；
+  扫雷有四个盘面预设；三款对抗游戏各有
+  四种电脑强度。规则和生成限制在应用内显示。
+- 应用内容量指南和 [GAME_CAPACITY.md](GAME_CAPACITY.md) 把
+  **10 款游戏、18 种规则变体、210 种设置组合**与唯一盘面区分开来。
+  猜词游戏的可用答案并集为 **1,696 个单词**。数学上的发牌/布局
+  空间明确不代表生成器的穷举覆盖。
+- 最终自动化检查：**162 个不同测试**（119 引擎、43 应用）、**205 次
+  执行**（含发布版应用测试），零失败。调试/发布版 lint：
+  零错误，各 13 条原有版本提示。调试版 APK 和未签名
+  发布版 AAB 构建成功，包括最终的视觉修复。
+- 新增规则测试覆盖 200 局纸牌接龙、120 个安全的扫雷开局、
+  80 次线索推理、西洋跳棋的强制连跳/升王/和棋、40 局完整的
+  黑白棋对局、100 手完整的多米诺骨牌、隐藏信息隔离、
+  合法的电脑选择、损坏存档和所有新游戏/设置往返。
+- 应用测试覆盖独立存档、电脑回合恢复、跨玩家和电脑操作的
+  撤销、替换时的取消、保存顺序/失败恢复、
+  损坏/模式不符的存档以及重复生成。
+- Android 16：五个新模式都能打开并接受走子。纸牌接龙把
+  8 移到 9 上、翻开下一张牌、抽到 A 并移到基础堆；
+  扫雷洪水展开 44 个安全格并从可见线索证明了一颗雷；
+  专家难度的西洋跳棋/黑白棋/多米诺骨牌对手合法回应。黑白棋在开局交换后
+  达到 3–3；多米诺骨牌形成两牌相接的链。
+  更新/重启后保留了纸牌接龙的基础堆/列和西洋跳棋的
+  局面。纸牌接龙的选中不再移动目标按钮。西洋跳棋
+  现在渲染为不同的圆形棋子。容量指南显示了所有总数。
+- 没有报告 AndroidRuntime 错误。独立模拟器反复出现的
+  System UI 启动 ANR 在选择 Wait 后消除；不是应用崩溃。验证后
+  关闭了模拟器。更大设备/字体缩放/无障碍和
+  签名 Play 轨道检查仍属于发布清单。
 
-## Wordsworn follow-up — 2026-09-26
+## 词语大作战后续 — 2026-09-26
 
-- Preserved the current three-hero, three-book overhaul. Fixed the word tray's
-  changing height by reserving space for cards, preview text and Clear. Long
-  previews scroll inside their reserved area. Card letters and edge icons now
-  fit the card geometry, including the crowded M card.
-- Added complete-run replay checks for all 12 hero/difficulty combinations.
-  Each run must reach an ending; replay equality is checked at offers, stage
-  flips, periodic combat turns and endings. This extends the existing short
-  save round-trip test without changing game rules or balance.
-- Full checks passed: **353 distinct tests** (262 engine, 91 app), **444 test
-  executions** including release app tests; no failures or skipped tests.
-  Debug and release lint each report **0 errors, 15 warnings and 2 hints**.
-  The notices concern dependency versions and existing code outside Wordsworn.
-  The debug APK and signed release AAB both built successfully.
-- Android 16 emulator, 1080×1920: selected SOME, switched splay, cleared and
-  reselected the word without moving the remaining hand cards. Playing it
-  reduced the Typo Imp to 1/8 health and left Wren at 17/20 with 1 ink.
-  Force-stop/reopen restored those values and the next monster action.
-  At 1.3× text size, selecting CAR also kept the hand stationary and the preview
-  readable. Restored the original text size afterward. The crash log was empty.
-- Version-1 Wordsworn saves remain incompatible with the new version-2 rules;
-  this pass does not add migration. Automated run completion is not a claim
-  that every difficulty is balanced or every seed is winnable. The bundle was
-  built locally; no Play upload or live-track verification was performed.
+- 保留当前的三英雄、三本书大改版。通过为单词托盘中的牌、预览文字和 Clear
+  预留空间，修复了其高度变化的问题。较长的
+  预览会在预留区域内滚动。牌的字母和边缘图标现在
+  适配牌的几何形状，包括拥挤的 M 牌。
+- 为全部 12 个英雄/难度组合加入完整一局的回放检查。
+  每一局都必须到达结局；在提供选项、阶段切换、
+  周期性战斗回合和结局处检查回放一致性。这在
+  不改变游戏规则或平衡的前提下扩展了现有的短
+  存档往返测试。
+- 完整检查通过：**353 个不同测试**（262 引擎、91 应用）、**444 次测试
+  执行**（含发布版应用测试）；没有失败或跳过的测试。
+  调试版和发布版 lint 各报告 **0 错误、15 个警告和 2 条提示**。
+  这些提示涉及依赖版本和词语大作战之外的现有代码。
+  调试版 APK 和签名发布版 AAB 都构建成功。
+- Android 16 模拟器，1080×1920：选中 SOME、切换 splay、清除并
+  重新选中该单词，同时不移动剩余的手牌。打出它
+  使 Typo Imp 的生命降到 1/8，并让 Wren 剩下 17/20 和 1 点墨水。
+  强行停止/重新打开后恢复了这些数值和下一个怪物行动。
+  在 1.3× 字体下，选中 CAR 也保持手牌不动，预览
+  可读。之后恢复了原字体大小。崩溃日志为空。
+- 版本 1 的词语大作战存档与新的版本 2 规则不兼容；
+  本次不做迁移。自动完成一局并不代表
+  每个难度都平衡或每个种子都可通关。发布包在本地
+  构建；没有进行 Play 上传或线上轨道验证。
 
-Layout references: [Compose modifiers](https://developer.android.com/develop/ui/compose/modifiers-list)
-and [constraints and modifier order](https://developer.android.com/develop/ui/compose/layouts/constraints-modifiers).
+布局参考：[Compose modifiers](https://developer.android.com/develop/ui/compose/modifiers-list)
+和 [constraints and modifier order](https://developer.android.com/develop/ui/compose/layouts/constraints-modifiers)。
 
-## Wordsworn rule-set 3 — September 26, 2026
+## 词语大作战规则集 3 — 2026 年 9 月 26 日
 
-- Compared the final publisher-authored tabletop rulebook and publisher FAQ;
-  the final structure is three books with two encounters each. See
-  [the rule comparison and implementation scope](WORDSWORN_DIRECTION.md).
-- Added checks for six-fight campaigns, finite supplies, phase order, persistent
-  hexes, both core resources, alternate cores, modifiers, mandatory rewards,
-  shop replacement/refill/refresh, malformed replay input and version-2 saves.
-  Separate app tests verify per-hero unlock persistence.
-- Full suite: **377 distinct tests** (284 engine, 93 app), **470 executions**
-  including release app tests; zero failures. Debug and release lint report
-  **0 errors, 15 warnings and 2 hints**. Debug APK and signed release AAB built.
-- Android 16 emulator, 1080×1920: the version-2 save restored Wren at 17/20,
-  one ink and the Typo Imp at 1/8, with the earlier-rules notice. A new Easy run
-  accepted extra provisions and pocket alphabet: 30 health and three wilds.
-  Inspected the deck, both enemy stages, the upcoming boss and read-only shop.
-- Played through the first encounter using words and the hex core. Completed
-  the required reward replacement; purchased an item for two stars and observed
-  immediate refill. Refreshed the letter row once, then force-stopped/reopened:
-  health 29/30, one star, four items, replacement letter, shop stock and used
-  refresh all restored. A paid letter required replacement and refilled its
-  shop slot. Leaving the shop reached encounter two, the book boss.
-- The inspection dialog remained readable and scrollable at 1.3× text size;
-  restored 1.0× afterward. Hints now show a waiting label and discard results
-  if the game changes while calculation is in progress. Pass feedback no longer
-  promises one ink when a run can have several wilds.
-- After rebuilding, a normal hint selected AORTA; starting another hint and
-  immediately passing left the new hand unselected. The crash log was empty.
-- These checks establish the tested solo framework, not card-for-card source
-  equivalence, universal seed solvability, statistical balance, or Play approval.
-  Version-1 saves remain unsupported. No upload or store publication performed.
+- 对照了出版商最终编写的桌游规则书和出版商 FAQ；
+  最终结构是三本书、每本两场遭遇。见
+  [规则对照与实现范围](WORDSWORN_DIRECTION.md)。
+- 新增对六场战斗战役、有限补给、阶段顺序、持久
+  hex、两种核心资源、替代核心、修饰项、强制奖励、
+  商店替换/补充/刷新、格式错误的回放输入和版本 2 存档的检查。
+  独立的应用测试验证每个英雄的解锁持久化。
+- 完整套件：**377 个不同测试**（284 引擎、93 应用）、**470 次执行**
+  （含发布版应用测试）；零失败。调试版和发布版 lint 报告
+  **0 错误、15 个警告和 2 条提示**。调试版 APK 和签名发布版 AAB 构建成功。
+- Android 16 模拟器，1080×1920：版本 2 的存档恢复了 Wren 17/20、
+  一点墨水和 Typo Imp 1/8，并显示旧规则提示。新的简单难度一局
+  接受了额外口粮和口袋字母表：30 点生命和三个万能牌。
+  检查了牌组、两个敌人阶段、即将到来的首领和只读商店。
+- 用单词和 hex 核心打过了第一场遭遇。完成了
+  必需的奖励替换；花两颗星购买了一件物品并观察到
+  立即补充。刷新了字母行一次，然后强行停止/重新打开：
+  生命 29/30、一颗星、四件物品、替换字母、商店库存和已用
+  刷新全部恢复。一个付费字母需要替换，并补充了它的
+  商店槽位。离开商店后进入第二场遭遇，即书本首领。
+- 检查对话框在 1.3× 字体下保持可读并可滚动；
+  之后恢复 1.0×。提示现在显示等待标签，如果计算期间
+  游戏发生变化就丢弃结果。Pass 反馈不再
+  在一局可以有多个万能牌时承诺一点墨水。
+- 重新构建后，普通提示选中了 AORTA；再启动一个提示并
+  立即 pass，新手牌没有被选中。崩溃日志为空。
+- 这些检查确立的是经测试的单人框架，而不是逐张卡牌的源
+  对等性、所有种子可解、统计平衡或 Play 批准。
+  版本 1 存档仍不支持。未进行上传或商店发布。
 
-Async UI reference: [Compose side effects](https://developer.android.com/develop/ui/compose/side-effects).
+异步 UI 参考：[Compose side effects](https://developer.android.com/develop/ui/compose/side-effects)。

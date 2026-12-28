@@ -1,89 +1,89 @@
-# Wordsworn rules and structure
+# 词语大作战的规则与结构
 
-Updated September 26, 2026. The owner requested the reference game's gameplay
-framework with Wordsworn's own characters, environments and creative content.
-This supersedes the proposal to invent unrelated hero systems.
+更新于 2026 年 9 月 26 日。所有者要求采用参考游戏的玩法
+框架，但使用词语大作战自己的角色、环境和创意内容。
+这取代了早先发明无关英雄系统的提案。
 
-## Reference
+## 参考
 
-The final tabletop rulebook has six encounters: one regular enemy and one boss
-in each of three books. The Tabletopia prototype and older digital description
-use a different nine-fight structure and are not the implementation reference.
+最终桌游规则书有六场遭遇：三本书中各有一个普通敌人
+和一个首领。Tabletopia 原型和较早的数字版说明
+使用不同的九场战斗结构，不是本实现的参考。
 
-- [Final publisher-authored rulebook, hosted by Gamer's HQ](https://gamers-hq.de/media/pdf/9a/4d/4f/Paperback_Adventures_rulebook.pdf)
-- [Publisher FAQ and errata](https://www.fowers.games/pages/paperback-adventures)
+- [出版商最终编写的规则书，由 Gamer's HQ 托管](https://gamers-hq.de/media/pdf/9a/4d/4f/Paperback_Adventures_rulebook.pdf)
+- [出版商 FAQ 与勘误](https://www.fowers.games/pages/paperback-adventures)
 
-The scope is the solo gameplay framework. Cooperative variants are not included.
+范围是单人玩法框架。不包含合作变体。
 
-## Rule-set 3
+## 规则集 3
 
-- All difficulties visit three books and six fights. Each guardian is seeded
-  from its book's three choices; the existing boss closes that book. Both enemy
-  stages, the upcoming boss, the deck and shop stock can be inspected.
-- Four-card hands, left/right icons, top-card abilities, fatigue, discard
-  reshuffling and visible actions remain. Enemy actions resolve before the
-  current word enters the discard/fatigue piles.
-- Wilds and blots pass the top-card role to the next eligible letter. The enemy
-  vowel advances the action when used on top, then fatigues. Temporary chosen
-  letters do not consume the unused-permanent-wild ink bonus.
-- Hex counters have no automatic damage or decay. Explicit core abilities and
-  enemy rules give them effects. Ink and hexes clear between fights; health and
-  stars persist. There is no automatic healing or star payout for a victory.
-- Each hero starts with two core abilities and one ordinary item. One core uses
-  stars; the other uses enemy hexes. Direct HP loss bypasses block and can flip
-  or defeat an enemy during preparation.
-- A complete victory unlocks two alternate cores for that hero. Choosing each
-  resource's core independently gives four loadouts per hero. Unlocks are
-  recorded separately from the current-run save.
-- Each run has a finite 50-card generated library and seven-card blot supply.
-  Played blots return to their supply; exhaustion does not invent extras.
-- Guardian rewards replace letters; boss rewards add letters and offer boss
-  keepsakes. Rewards belong to the enemy. Selected reward steps must be resolved.
-  Unchosen offered letters return to the library; replaced cards leave the run.
-  Health loss in a reward can end a run.
-- The persistent shop reserves three items, two paired keepsakes and three
-  letters, refills purchases from finite stocks, sells letter upgrades and
-  permits one free row/column refresh per visit. Paid choices cannot be skipped;
-  empty slots cannot be bought. Inspection during battle does not permit buying.
-- Four optional, independently authored rule modifiers can be combined before
-  starting: extra health, another wild, extra enemy block, and starting blots.
-- Hints consider alternative duplicate-letter, vowel and wild assignments in
-  both directions, bounded at 50,000 assignments. They remain immediate
-  heuristic suggestions, not proof of optimal multi-turn play or a winning run.
+- 所有难度都经历三本书、六场战斗。每个守护者由其
+  所在书的三选一中带种子选出；现有的首领为该书的收尾。两个敌人
+  阶段、即将到来的首领、牌组和商店库存都可查看。
+- 保留四张手牌、左右图标、顶部牌能力、疲劳、弃牌堆
+  重洗和可见的操作。敌方行动在当前单词进入
+  弃牌/疲劳堆之前结算。
+- 万能牌和墨渍把顶部牌角色传给下一个合格字母。敌方
+  元音在顶部使用时推进其行动，然后疲劳。临时选择的
+  字母不消耗"未用永久万能牌"的墨水奖励。
+- Hex 计数没有自动伤害或衰减。显式的核心能力和
+  敌人规则赋予它们效果。墨水和 hex 在战斗之间清除；生命和
+  星星保留。获胜没有自动治疗或星星奖励。
+- 每位英雄初始拥有两个核心能力和一件普通物品。一个核心消耗
+  星星；另一个消耗敌方 hex。直接生命损失无视格挡，并可在准备阶段
+  翻转或击败敌人。
+- 完整通关解锁该英雄的两个替代核心。为每种资源
+  独立选择核心，每位英雄有四种配置。解锁记录
+  与当前局存档分开保存。
+- 每一局都有有限的 50 张牌生成库和七张墨渍补给。
+  打出的墨渍会回到补给；耗尽不会凭空多出。
+- 守护者奖励替换字母；首领奖励增加字母并提供首领
+  纪念品。奖励属于敌人。选中的奖励步骤必须完成。
+  未被选中的提供字母回到牌库；被替换的牌离开本局。
+  奖励中的生命损失可以结束一局。
+- 持久商店保留三件物品、两对纪念品和三
+  个字母，从有限库存中为已购项补货，出售字母升级，并
+  允许每次光顾免费刷新一行/列一次。付费选择不能跳过；
+  空槽位不能购买。战斗中的查看不允许购买。
+- 四个可选、独立编写的规则修饰项可以在开始前组合：
+  额外生命、多一个万能牌、额外敌方格挡，以及起始墨渍。
+- 提示会在两个方向上考虑重复字母、元音和万能牌的替代
+  分配，上限为 50,000 种分配。它们仍是即时的
+  启发式建议，不证明多回合最优打法或必胜。
 
-## Original content and differences
+## 原创内容与差异
 
-Characters, environments, art, wording, enemy values, core abilities, card
-content, reward paths and modifier effects are ours. This is not a card-for-card
-implementation or a claim to support every reference-game card exception.
+角色、环境、美术、措辞、敌人数值、核心能力、卡牌
+内容、奖励路径和修饰项效果均为我们原创。这不是逐张卡牌
+的实现，也不声称支持参考游戏的每个卡牌例外。
 
-The four existing difficulty presets retain their enemy-stat multipliers.
-Easy has 25 health and two permanent wilds; other presets start at 20 health.
-These are Wordsworn presets, not exact reproductions of Training Mode. Original
-enemy hex rules are displayed, including immunity to direct hex damage.
+现有的四个难度预设保留其敌人属性倍率。
+简单难度有 25 点生命和两个永久万能牌；其他预设初始 20 点生命。
+这些是词语大作战自己的预设，不是训练模式的精确复刻。原创的
+敌方 hex 规则会显示，包括对直接 hex 伤害的免疫。
 
-Content comprises three heroes, four unlocked loadouts each, 12 two-stage
-monsters, 11 shared item types, 16 keepsake effects and 16 modifier subsets.
-With four difficulties, that is 768 selectable configurations after all unlocks
-(3 x 4 x 4 x 16), not 768 unique deals. Finite seeded content may eventually repeat.
+内容包括三位英雄、每位四种已解锁配置、12 个两阶段
+怪物、11 种共享物品、16 个纪念品效果和 16 个修饰项子集。
+加上四种难度，全部解锁后是 768 种可选配置
+（3 x 4 x 4 x 16），不是 768 个唯一牌局。有限带种子内容最终可能重复。
 
-## Saves and verification
+## 存档与验证
 
-New runs use version 3. Version-2 saves keep their original campaign, status
-rules, rewards and shop and show an earlier-rules label. Version 1 is still
-unsupported. Malformed tokens, unsupported versions and invalid phase actions
-are rejected. Tests cover resource use, phases, reward/shop exhaustion, alternate
-cores, modifiers, replay, hints and persistent unlocks. See VERIFICATION.md for
-completed build/device checks. These tests do not establish universal balance.
+新的一局使用版本 3。版本 2 存档保留其原来的战役、状态
+规则、奖励和商店，并显示旧规则标签。版本 1 仍
+不支持。格式错误的 token、不支持的版本和无效的阶段操作
+会被拒绝。测试覆盖资源使用、阶段、奖励/商店耗尽、替代
+核心、修饰项、回放、提示和持久解锁。完整的构建/设备检查见
+VERIFICATION.md。这些测试不确立通用平衡性。
 
-## Publication
+## 发布
 
-Reference PDFs and screenshots stay in the ignored build directory and are not
-shipped. Do not imply affiliation or use the source game's brand in marketing.
-Maintain asset/data provenance and licenses. US guidance distinguishes gameplay
-methods from protected text/art; trademarks are a separate consideration. This
-is not legal clearance. The working name and finished release still need proper
-clearance and an IP professional's review; no guarantee against claims is made.
+参考 PDF 和截图保存在被忽略的 build 目录中，不会随包
+发布。不要暗示从属关系，也不要在营销中使用来源游戏的品牌。
+维护素材/数据的来源和许可。美国指南把玩法
+方法与受保护的文本/美术区分开来；商标是另一项考量。这
+不是法律审查结论。暂定名称和最终发布仍需要正式的
+权利检索和知识产权专业人士的审查；不保证不会面临主张。
 
 - [US Copyright Office: Games](https://www.copyright.gov/register/tx-games.html)
 - [USPTO: clearance searches](https://www.uspto.gov/trademarks/search/comprehensive-clearance-search-similar-trademarks)

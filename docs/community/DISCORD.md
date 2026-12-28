@@ -1,94 +1,94 @@
-# Pencil & Tile support Discord
+# Pencil & Tile 支持 Discord
 
-A support and feedback server for Pencil & Tile players and testers, kept completely separate from
-the owner's personal accounts.
+为 Pencil & Tile 玩家和测试者准备的支持与反馈服务器，与拥有者的
+个人账号完全分开。
 
-## 1. A brand-new identity (owner does this)
+## 1. 一个全新的身份（由拥有者完成）
 
-1. Make a new Google account just for the app (for example a "pencilandtile.support" Gmail). Use it for
-   nothing personal.
-2. Sign up at discord.com with that email. Pick a username like `pencil-and-tile`, turn on two-factor
-   sign-in (User Settings → My Account), and don't link Spotify, Xbox, YouTube or other personal
-   connections.
-3. Optional: use the same email as the Play listing's support email so all support lives in one inbox.
+1. 为应用专门注册一个新的 Google 账号（例如 "pencilandtile.support" 的 Gmail）。不要用它
+   处理任何个人事务。
+2. 用该邮箱在 discord.com 注册。取一个类似 `pencil-and-tile` 的用户名，开启两步验证
+   登录（User Settings → My Account），不要关联 Spotify、Xbox、YouTube 或其他个人
+   连接。
+3. 可选：使用与 Play 商店支持邮箱相同的邮箱，让所有支持集中在一个收件箱。
 
-## 2. Create the server
+## 2. 创建服务器
 
-"+" → Create My Own → For a club or community → name **Pencil & Tile**, icon `docs/store/graphics/icon-512.png`.
+"+" → Create My Own → For a club or community → 名称 **Pencil & Tile**，图标 `docs/store/graphics/icon-512.png`。
 
-Then Server Settings → Enable Community (this adds the rules screen and announcement channels).
+然后 Server Settings → Enable Community（这会添加规则页面和公告频道）。
 
-### Channels
+### 频道
 
-| Category | Channel | Purpose |
+| 分类 | 频道 | 用途 |
 |---|---|---|
-| START HERE | #welcome | Read-only. What the app is, how to join testing, where to ask. |
-| | #rules | Read-only. The rules below. |
-| | #announcements | Read-only. New versions and what's in them. |
-| HELP | #help | Questions and problems. One thread per problem (make it a Forum channel with tags: Bug, Question, Solved). |
-| | #bug-reports | Forum channel. Template below. |
-| FEEDBACK | #ideas | Forum channel for game ideas and suggestions. |
-| | #translations | Mistakes or improvements in 中文, 日本語, Español, Deutsch. |
-| PLAY | #puzzle-chat | General chat about the games. |
-| | #screenshots | Share wins and funny moments. |
-| TESTERS | #testers | Closed-testing talk. Visible to the Tester role only. |
+| START HERE | #welcome | 只读。应用是什么、如何加入测试、到哪里提问。 |
+| | #rules | 只读。下方的规则。 |
+| | #announcements | 只读。新版本及其内容。 |
+| HELP | #help | 问题和困难。每个问题一条帖子（可以设为论坛频道，标签：Bug、Question、Solved）。 |
+| | #bug-reports | 论坛频道。使用下方模板。 |
+| FEEDBACK | #ideas | 游戏创意和建议的论坛频道。 |
+| | #translations | 中文、日本語、Español、Deutsch 的错误或改进。 |
+| PLAY | #puzzle-chat | 关于游戏的闲聊。 |
+| | #screenshots | 分享胜利和有趣时刻。 |
+| TESTERS | #testers | 封闭测试讨论。仅 Tester 角色可见。 |
 
-No voice channels; they're hard to moderate for a small team.
+不设语音频道；小团队很难管理它们。
 
-### Roles
+### 角色
 
-- **Developer**: the owner's support account. Can manage messages.
-- **Moderator**: trusted helpers, added later.
-- **Tester**: people in the Play closed test. Unlocks #testers.
-- Everyone else: the default.
+- **Developer**：拥有者的支持账号。可以管理消息。
+- **Moderator**：可信的管理员，之后添加。
+- **Tester**：参加 Play 封闭测试的人。解锁 #testers。
+- 其他人：默认。
 
-### Safety settings (Server Settings)
+### 安全设置（Server Settings）
 
-- Moderation → Verification level **Medium** (verified email, on Discord 5+ minutes).
-- Moderation → Explicit image filter: **filter messages from all members**.
-- AutoMod: turn on **Block spam content**, **Block mention spam** (limit 5), and **Block commonly flagged
-  words** (all three lists). Add a custom rule that blocks invite links from other servers.
-- Safety Setup → turn on DM and friend-request spam protection.
-- Privacy: in #help, remind people never to post emails, phone numbers or passwords. Pencil & Tile never
-  asks for any account.
+- Moderation → Verification level **Medium**（已验证邮箱，在 Discord 上 5 分钟以上）。
+- Moderation → Explicit image filter：**filter messages from all members**。
+- AutoMod：开启 **Block spam content**、**Block mention spam**（限制 5）和 **Block commonly flagged
+  words**（全部三个列表）。添加一条自定义规则，屏蔽其他服务器的邀请链接。
+- Safety Setup → 开启私信和好友请求的垃圾信息防护。
+- 隐私：在 #help 提醒大家永远不要发邮箱、电话号码或密码。Pencil & Tile 永远不会
+  索要任何账号。
 
-Discord's own minimum age is 13, which fits the app's Teen / PEGI 12 rating (Wordsworn has stylised
-blood). Keep every channel family-friendly; nothing needs an age-restricted channel.
+Discord 自身的最低年龄是 13 岁，符合本应用的 Teen / PEGI 12 分级（词语大作战有风格化的
+血液）。所有频道保持适合家庭；不需要任何年龄限制频道。
 
-## 3. Text to paste
+## 3. 待粘贴的文本
 
 ### #welcome
 
-> Welcome to the Pencil & Tile server! Pencil & Tile is a quiet collection of offline puzzle, word, card
-> and board games: no ads, no account, no tracking.
+> 欢迎来到 Pencil & Tile 服务器！Pencil & Tile 是一款安静的离线谜题、文字、纸牌
+> 和棋盘游戏合集：无广告、无账号、无追踪。
 >
-> • Stuck or found a bug? Open a post in #help or #bug-reports.
-> • Got an idea for a game or a fix? #ideas.
-> • Want to test new games early? Join the test on Google Play:
+> • 卡住了或发现 bug？在 #help 或 #bug-reports 发帖。
+> • 有游戏创意或修复建议？到 #ideas。
+> • 想提前测试新游戏？在 Google Play 加入测试：
 >   https://play.google.com/apps/testing/com.simplegamegen.puzzles
 >
-> Please read #rules. Have fun!
+> 请阅读 #rules。玩得开心！
 
 ### #rules
 
-> 1. Be kind. No harassment, hate, slurs or personal attacks.
-> 2. Keep it family-friendly. No adult content, gore or shock images.
-> 3. Keep your privacy. Don't share emails, phone numbers, addresses or passwords, yours or anyone's.
-> 4. No spam, advertising or invite links to other servers.
-> 5. Stay on topic in each channel; use threads for long discussions.
-> 6. Spoilers: wrap puzzle answers in ||spoiler bars||.
-> 7. Moderators' decisions are final. Report problems with Discord's report tool or by pinging @Moderator.
+> 1. 友善待人。禁止骚扰、仇恨、侮辱性称呼或人身攻击。
+> 2. 保持适合家庭。禁止成人内容、血腥或惊吓图片。
+> 3. 保护隐私。不要分享邮箱、电话、地址或密码，无论是自己的还是别人的。
+> 4. 禁止垃圾信息、广告或其他服务器的邀请链接。
+> 5. 每个频道保持主题相关；长讨论请用帖子。
+> 6. 剧透：把谜题答案夹在 ||剧透标记|| 之间。
+> 7. 管理员的决定是最终决定。有问题请用 Discord 的举报工具或 @Moderator。
 
-### #bug-reports post template
+### #bug-reports 发帖模板
 
-> **Game:**
-> **What happened:**
-> **What you expected:**
-> **Steps to make it happen again:**
-> **Phone model and Android version:**
-> **App version** (Settings → About):
+> **游戏：**
+> **发生了什么：**
+> **你期望什么：**
+> **复现步骤：**
+> **手机型号和 Android 版本：**
+> **应用版本**（设置 → 关于）：
 
-## 4. After it's made
+## 4. 创建完成之后
 
-Send the permanent invite link (Server Settings → Invites, never expires, no member limit). It can go on
-the app's Settings → About screen, in the Play listing's full description and in `README.md`.
+发送永久邀请链接（Server Settings → Invites，永不过期，不设成员上限）。它可以放到
+应用的 设置 → 关于 界面、Play 商店完整描述和 `README.md` 中。

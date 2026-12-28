@@ -1,49 +1,49 @@
-# Pencil & Tile: Privacy Policy
+# Pencil & Tile：隐私政策
 
-Last updated: 6 October 2026
+最后更新：2026 年 10 月 6 日
 
-Pencil & Tile ("the app") is made by TryingToDo ("we"). This policy explains what the app does with
-information. The short version: **the app collects nothing, and it has no way to send anything.**
+Pencil & Tile（“本应用”）由 TryingToDo（“我们”）制作。本政策说明本应用如何处理信息。
+简而言之：**本应用不收集任何信息，也没有任何发送信息的能力。**
 
-## What the app stores
+## 本应用存储的内容
 
-To let you continue games and see your records, the app saves on your device:
+为了让你继续游戏并查看记录，本应用会在你的设备上保存：
 
-- games in progress (puzzles, moves, notes, time played and hints used),
-- finished games, best times, scores and wins,
-- your settings (language, theme, timer and hint options) and any custom Sudoku grids or themes you make.
+- 进行中的游戏（谜题、走法、笔记、游玩时间和使用的提示），
+- 已完成的游戏、最佳用时、得分和胜场，
+- 你的设置（语言、主题、计时器和提示选项）以及你制作的自定义数独盘面或主题。
 
-For Word Meaning, the answers you type are judged on your device by a small built-in language model. Your
-answers are saved only as part of your game on the device.
+对于“词义”，你输入的答案由一个内置的小型语言模型在你的设备上判定。
+你的答案只会作为游戏的一部分保存在设备上。
 
-## What the app sends
+## 本应用发送的内容
 
-Nothing. The app does not request internet access, has no accounts, no advertising, no analytics and no
-in-app purchases, and it does not share information with us or anyone else.
+没有。本应用不请求网络访问权限，没有账号、广告、分析或
+应用内购买，也不会与我们或任何其他人共享信息。
 
-## Backups
+## 备份
 
-If Android backup is switched on in your device settings, Android may include the app's saved games and
-records in your device backup (for example, Google's backup service) and restore them to a new device.
-That backup is handled by Android and your backup provider under their terms; we never receive it. You can
-turn backup off in your device's settings.
+如果你在设备设置中开启了 Android 备份，Android 可能会把本应用保存的游戏和
+记录包含在设备备份中（例如 Google 的备份服务），并在新设备上恢复。
+该备份由 Android 及其备份服务提供方按其条款处理，我们永远不会收到它。
+你可以在设备设置中关闭备份。
 
-## Deleting your information
+## 删除你的信息
 
-You can clear finished games and high scores, or every started and finished game, in the app
-(Settings → Your data). You can remove everything by clearing the app's storage in Android settings
-or uninstalling the app.
+你可以在应用内清除已完成的游戏和高分，或清除所有已开始和已完成的游戏
+（设置 → 你的数据）。你也可以在 Android 设置中清除本应用的存储，
+或卸载应用，以移除全部内容。
 
-## Children
+## 儿童
 
-The app contains no ads, accounts, chat or purchases and does not collect personal information from anyone,
-including children.
+本应用不含广告、账号、聊天或购买，也不收集任何人（包括儿童）的
+个人信息。
 
-## Changes
+## 变更
 
-If this policy changes, the new version will be posted here with a new date. The app itself will not start
-collecting information without an update that says so first.
+如果本政策发生变化，新版本会带新的日期发布在这里。除非先发布
+明确说明的更新，否则应用本身不会开始收集信息。
 
-## Contact
+## 联系
 
-Questions: testingpcsforme@gmail.com, or open an issue at https://github.com/unexpear/pencil-and-tile/issues
+如有疑问：testingpcsforme@gmail.com，或在 https://github.com/unexpear/pencil-and-tile/issues 提交 issue
