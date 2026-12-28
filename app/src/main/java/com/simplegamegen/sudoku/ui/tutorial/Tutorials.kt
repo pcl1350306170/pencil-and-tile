@@ -72,5 +72,6 @@ object Tutorials {
         GameId.TRID -> BoardTutorials.trid
         GameId.RAUMSCHACH -> BoardTutorials.raumschach
         GameId.KNIFE_FLIP -> ArcadeTutorials.knifeFlip
+        GameId.NUMBER_SLIDE -> NumberTutorials.numberSlide
     }
 }

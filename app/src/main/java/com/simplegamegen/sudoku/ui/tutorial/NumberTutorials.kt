@@ -379,6 +379,45 @@ internal object NumberTutorials {
         )
     }
 
+    val numberSlide: Tutorial get() {
+        fun scene(rows: List<String>, good: Boolean = false): Scene {
+            val items = gridItems(3, 3) { r, c ->
+                val ch = rows[r][c]
+                Cell(text = if (ch == '.') "" else ch.toString(), fill = if (ch == '.') Fill.SHADED else Fill.PAPER)
+            }
+            val s = Scene(3f, 3f, items, maxUnit = 64)
+            return if (good) s.allTone(Tone.GOOD) else s
+        }
+        val start = scene(listOf("123", "4.5", "786"))
+        val s1 = scene(listOf("123", "45.", "786"))
+        val solved = scene(listOf("123", "456", "78."), good = true)
+        return Tutorial(
+            GameId.NUMBER_SLIDE,
+            "Slide the numbers back into order around one empty square.",
+            rules = listOf(
+                "Slide the tiles into order from 1, left to right and top to bottom, with the empty square last. Boards run from 3×3 to 6×6 by level.",
+                "Tap a tile in the same row or column as the empty square: it slides into the gap, and the tiles in between shift one step.",
+                "Every square a tile slides counts as one move.",
+                "Every board is dealt in a solvable order, so every game can be finished.",
+            ),
+            tips = listOf(
+                "Finish the top row first, then the next; the last two rows are solved together.",
+                "Tapping the tile farthest from the gap slides a whole run in one move.",
+                "Undo takes back any slide, and New game deals a fresh board.",
+            ),
+            steps = listOf(
+                Step("This is the classic number slide: eight tiles and one empty square. The goal is 1 to 8 in order, " +
+                    "left to right and top to bottom, with the gap bottom-right.", start),
+                Step("A tile can only slide when it shares the gap's row or column. Tap the 5 right of the gap.", start,
+                    tap = setOf("r1c2"), after = s1, help = "5 sits just to the right of the empty square."),
+                Step("The gap is now at the right edge. The 6 below it shares its column: tap the 6.", s1,
+                    tap = setOf("r2c2"), after = solved, help = "6 is in the bottom-right corner."),
+                Step("Solved: 1 to 8 run in order and the gap is back in the corner. Bigger boards work the same way, " +
+                    "and a tap slides every tile between the gap and your tile.", solved),
+            ),
+        )
+    }
+
     private fun dots(label: String): Scene = Scene(3f, 1.4f, listOf(
         Item("a", 0f, 0f, look = Letter("2"), describe = "2"),
         Item("b", 2f, 0f, look = Letter("1"), describe = "1"),

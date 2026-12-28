@@ -1,6 +1,6 @@
 # Supported games and variation counts
 
-Current implementation: **66 games, 76 rule variants, 482 selectable setting
+Current implementation: **67 games, 77 rule variants, 486 selectable setting
 combinations**. A difficulty, size or theme is a setting, not a distinct ruleset.
 New games are generated on demand without a final level. Finite content can
 eventually repeat; generator coverage has not been exhaustively enumerated.
@@ -64,6 +64,7 @@ eventually repeat; generator coverage has not been exhaustively enumerated.
 | Honeycomb | 1 | 4 | Seven letters, one required. Everyday words score their length; other accepted words score 1 |
 | Letter Draw | 1 | 4 | A handful of letters and a clock. Reach a target length; the rack always has such a word |
 | Dominoes | 1 | 4 | 137,680,171,200 theoretical pairs of opening hands; boneyard order adds variety |
+| Number slide | 1 | 4 | Classic 15-puzzle on 3×3 to 6×6 boards; each deal is parity-checked so it can be solved |
 
 Sudoku's 88 combinations are seven variants × three sizes × four difficulties,
 plus Killer's one size × four difficulties. Killer also has its own home tile, but

@@ -460,6 +460,20 @@ fun GameArt(id: GameId, modifier: Modifier = Modifier) {
                 drawRoundRect(Color(0xFFD7E7EE).copy(alpha = 0.9f), Offset(size.width * 0.62f, size.height * 0.42f), Size(size.width * 0.22f, size.height * 0.28f), CornerRadius(size.width * 0.08f))
                 drawRect(Color(0xFF2E86C7), Offset(size.width * 0.655f, size.height * 0.56f), Size(size.width * 0.15f, size.height * 0.12f))
             }
+            GameId.NUMBER_SLIDE -> Canvas(Modifier.size(56.dp)) {
+                drawRoundRect(Color(0xFFEFEBE9), cornerRadius = CornerRadius(8f))
+                val cell = size.width / 3
+                val gap = 7
+                for (i in 0 until 9) {
+                    val x = (i % 3) * cell; val y = (i / 3) * cell
+                    if (i == gap) continue
+                    drawRoundRect(Color(0xFFFFFDF7), Offset(x + 1.5f, y + 1.5f), Size(cell - 3f, cell - 3f), CornerRadius(3f))
+                    drawRoundRect(Color(0xFFB8A57E), Offset(x + 1.5f, y + 1.5f), Size(cell - 3f, cell - 3f), CornerRadius(3f), style = Stroke(1.2f))
+                    val n = if (i < gap) i + 1 else i
+                    val layout = measurer.measure(n.toString(), TextStyle(color = Color(0xFF2A2A2E), fontWeight = FontWeight.Bold, fontSize = (cell * 0.36f / density).sp))
+                    drawText(layout, topLeft = Offset(x + (cell - layout.size.width) / 2, y + (cell - layout.size.height) / 2))
+                }
+            }
             else -> Canvas(Modifier.fillMaxSize()) {
                 val side = minOf(size.width, size.height) * 0.86f
                 val o = Offset((size.width - side) / 2, (size.height - side) / 2)

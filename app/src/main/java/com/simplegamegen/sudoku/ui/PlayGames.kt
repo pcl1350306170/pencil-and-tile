@@ -147,10 +147,13 @@ import com.simplegamegen.sudoku.grids.HitoriCodec
 import com.simplegamegen.sudoku.grids.HitoriGame
 import com.simplegamegen.sudoku.grids.Nonogram
 import com.simplegamegen.sudoku.grids.NonogramCodec
+import com.simplegamegen.sudoku.grids.NumberSlide
+import com.simplegamegen.sudoku.grids.NumberSlideCodec
 import com.simplegamegen.sudoku.ui.screens.CodeCrackerScreen
 import com.simplegamegen.sudoku.ui.screens.DropquoteScreen
 import com.simplegamegen.sudoku.ui.screens.HitoriScreen
 import com.simplegamegen.sudoku.ui.screens.NonogramScreen
+import com.simplegamegen.sudoku.ui.screens.NumberSlideScreen
 import com.simplegamegen.sudoku.wordplay.AcrosticCodec
 import com.simplegamegen.sudoku.wordplay.CodeCracker
 import com.simplegamegen.sudoku.wordplay.CodeCrackerCodec
@@ -488,5 +491,8 @@ fun NavGraphBuilder.playGames(nav: NavController, store: ArcadeStore, factory: P
     }
     composable(GameId.KNIFE_FLIP.route) {
         KnifeFlipScreen(nav, playModel<KnifeFlip>(GameId.KNIFE_FLIP, store, codecOf(KnifeFlipCodec::encode, KnifeFlipCodec::decode)), factory)
+    }
+    composable(GameId.NUMBER_SLIDE.route) {
+        NumberSlideScreen(nav, playModel<NumberSlide>(GameId.NUMBER_SLIDE, store, codecOf(NumberSlideCodec::encode, NumberSlideCodec::decode)), factory)
     }
 }
