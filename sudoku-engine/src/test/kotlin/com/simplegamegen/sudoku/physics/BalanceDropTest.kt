@@ -268,6 +268,24 @@ class BalanceDropTest {
     }
 
     @Test
+    fun `a plank hanging off its left end topples the other way`() {
+        val g = tower(
+            listOf(
+                Block(0, listOf(Cell(3, 2), Cell(4, 2), Cell(3, 3), Cell(4, 3)), 0),   // stump on the right
+                Block(1, listOf(Cell(2, 0), Cell(2, 1), Cell(2, 2), Cell(2, 3)), 1),   // plank reaching left
+            ), 2.5, 1.1, width = 5, height = 5,
+        )
+        val settled = g.settled()
+        val tips = settled.topplesSince(g)
+        assertEquals(1, tips.size)
+        assertEquals(-1, tips.getValue(1).dir, "the longer left arm wins")
+        assertEquals(Cell(2, 2), tips.getValue(1).pivot)
+        assertEquals(listOf(1), tips.getValue(1).swing.map { it.col }.distinct(), "it lay down on the left")
+        assertEquals(g.hexX, settled.hexX, 1e-9, "the hexagon was not dragged along")
+        assertNothingFloats(settled)
+    }
+
+    @Test
     fun `blocks wear their row so the tower reads as bands`() {
         val g = BalanceDrop.generate(5150L, 1)
         val byRow = g.blocks.groupBy { it.cells.minOf { c -> c.row } }
