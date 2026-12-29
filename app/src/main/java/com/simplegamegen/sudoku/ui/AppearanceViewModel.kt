@@ -31,6 +31,7 @@ class AppearanceViewModel(private val store: AppearanceStore) : ViewModel() {
 
     fun select(id: String) = update { it.copy(selectedId = id) }
     fun setDarkMode(mode: DarkMode) = update { it.copy(darkMode = mode) }
+    fun setSound(on: Boolean) = update { it.copy(soundOn = on) }
 
     /** Adds a new theme or replaces the one with the same id, then selects it. */
     fun save(theme: CustomTheme) = update { s ->

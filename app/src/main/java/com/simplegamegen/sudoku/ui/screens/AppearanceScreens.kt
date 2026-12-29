@@ -93,6 +93,9 @@ fun AppearanceScreen(nav: NavController, vm: AppearanceViewModel) {
         OptionGroup("Dark mode", DarkMode.entries, settings.darkMode, {
             when (it) { DarkMode.SYSTEM -> "Follow system"; DarkMode.LIGHT -> "Light"; DarkMode.DARK -> "Dark" }
         }, onSelect = vm::setDarkMode)
+        SwitchRow("Sound effects", settings.soundOn, vm::setSound)
+        Text("Short cues for what happens on the board, such as a block smashing in Balance drop.",
+            style = MaterialTheme.typography.bodySmall, color = look.colors.muted)
         SectionTitle("Themes")
         settings.themes.forEach { spec ->
             val selected = spec.id == settings.selected.id

@@ -2,6 +2,7 @@ package com.simplegamegen.sudoku.ui.theme
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
@@ -11,6 +12,8 @@ data class AppearanceSettings(
     val selectedId: String = BuiltInThemes.default.id,
     val darkMode: DarkMode = DarkMode.SYSTEM,
     val customThemes: List<CustomTheme> = emptyList(),
+    /** Sound is on unless the player turns it off; the toy games stay silent without it. */
+    val soundOn: Boolean = true,
 ) {
     val themes: List<ThemeSpec> get() = BuiltInThemes.all + customThemes.map { it.resolve() }
     val selected: ThemeSpec get() = themes.firstOrNull { it.id == selectedId } ?: BuiltInThemes.default
@@ -26,6 +29,7 @@ class DataStoreAppearance(private val data: DataStore<Preferences>) : Appearance
     private val selectedKey = stringPreferencesKey("theme")
     private val darkKey = stringPreferencesKey("dark_mode")
     private val customKey = stringPreferencesKey("custom_themes")
+    private val soundKey = booleanPreferencesKey("sound")
 
     override val settings: Flow<AppearanceSettings> = data.data.map(::read)
 
@@ -34,6 +38,7 @@ class DataStoreAppearance(private val data: DataStore<Preferences>) : Appearance
         darkMode = prefs[darkKey]?.let { runCatching { DarkMode.valueOf(it) }.getOrNull() } ?: DarkMode.SYSTEM,
         // Unreadable entries are skipped rather than breaking the whole list.
         customThemes = prefs[customKey]?.split('\n')?.mapNotNull(ThemeCodec::decodeStored).orEmpty(),
+        soundOn = prefs[soundKey] ?: true,
     )
 
     override suspend fun update(transform: (AppearanceSettings) -> AppearanceSettings) {
@@ -42,6 +47,7 @@ class DataStoreAppearance(private val data: DataStore<Preferences>) : Appearance
             prefs[selectedKey] = next.selectedId
             prefs[darkKey] = next.darkMode.name
             prefs[customKey] = next.customThemes.joinToString("\n", transform = ThemeCodec::encodeStored)
+            prefs[soundKey] = next.soundOn
         }
     }
 }
