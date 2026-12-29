@@ -1,0 +1,57 @@
+package com.simplegamegen.sudoku.ui.assets
+
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.SoundPool
+
+/**
+ * The short cues Balance drop plays, loaded once for the whole app session.
+ *
+ * The wav files are packed into the apk uncompressed, so SoundPool can stream them straight out of
+ * the archive through a file descriptor rather than needing a copy in the cache directory. They are
+ * synthesised by tools/drop/generate_sfx.py, which keeps them free of any licensing question.
+ *
+ * Overlap is expected: a quick run smashes blocks faster than one cue finishes, so the pool holds a
+ * few more streams than there are sounds.
+ */
+class DropSounds(context: Context) {
+    private val pool = SoundPool.Builder()
+        .setMaxStreams(6)
+        .setAudioAttributes(
+            AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_GAME)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build(),
+        )
+        .build()
+
+    // Loaded ahead of the first tap: a cue fetched on demand would arrive a frame or two late.
+    private val ids = CUES.mapValues { (_, file) ->
+        runCatching { context.assets.openFd(file).use { pool.load(it, 1) } }.getOrDefault(0)
+    }
+
+    /** A block coming apart. Bigger ones play lower, deeper layers ring higher. */
+    fun smash(cells: Int, depth: Int = 0) =
+        play(SHATTER, (1.10f - 0.07f * (cells - 1) + 0.04f * depth).coerceIn(0.80f, 1.40f))
+
+    /** The hexagon reached the base: the stage is cleared. */
+    fun cleared() = play(CLEAR)
+
+    /** A fresh tower has been dealt. */
+    fun dealt() = play(STAGE)
+
+    /** [pitch] stretches the cue, within the range SoundPool accepts. */
+    private fun play(name: String, pitch: Float = 1f) {
+        val id = ids[name] ?: return
+        if (id != 0) pool.play(id, 1f, 1f, 1, 0, pitch.coerceIn(0.5f, 2.0f))
+    }
+
+    companion object {
+        private const val SHATTER = "shatter"
+        private const val CLEAR = "clear"
+        private const val STAGE = "stage"
+        private val CUES = mapOf(
+            SHATTER to "drop/shatter.wav", CLEAR to "drop/clear.wav", STAGE to "drop/stage.wav",
+        )
+    }
+}

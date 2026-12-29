@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -42,6 +43,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.navigation.NavController
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.simplegamegen.sudoku.SudokuApp
 import com.simplegamegen.sudoku.data.Outcome
 import com.simplegamegen.sudoku.data.PuzzleFactory
 import com.simplegamegen.sudoku.data.Result
@@ -62,6 +65,7 @@ import kotlin.math.floor
 import kotlin.math.sin
 import kotlin.random.Random
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.map
 
 /** What each tower level is made of, shown on the new-game sheet. */
 private val DropTowers = listOf("6 × 10 tower · neat blocks", "7 × 12 tower · trickier shapes", "8 × 14 tower · tall and loose")
@@ -100,6 +104,10 @@ fun BalanceDropScreen(nav: NavController, vm: PlayViewModel<BalanceDrop>, factor
         val look = LocalGameLook.current
         val c = look.colors
         val palette = bandColors(c)
+        // The cues live on the app so they are opened once, and honour the appearance setting.
+        val app = LocalContext.current.applicationContext as SudokuApp
+        val sounds = app.dropSounds
+        val soundOn by app.appearance.settings.map { it.soundOn }.collectAsStateWithLifecycle(true)
         // The move is worked out at once; the picture replays it so the fall can be seen.
         var from by remember { mutableStateOf(game) }
         var to by remember { mutableStateOf(game) }
@@ -116,6 +124,7 @@ fun BalanceDropScreen(nav: NavController, vm: PlayViewModel<BalanceDrop>, factor
                 // A fresh tower: no reason to morph into it.
                 from = game; to = game; progress = 1f; shards = emptyList(); preview = emptySet()
                 tips = emptyMap(); pop = null
+                if (soundOn) sounds.dealt()
                 return@LaunchedEffect
             }
             from = to
@@ -141,6 +150,8 @@ fun BalanceDropScreen(nav: NavController, vm: PlayViewModel<BalanceDrop>, factor
         LaunchedEffect(game) {
             if (game.status != DropStatus.CLEARED) return@LaunchedEffect
             while (progress < 1f) delay(16)
+            // The fanfare lands when the tower has come to rest, not on the tap that won it.
+            if (soundOn) sounds.cleared()
             delay(1500)
             vm.play(null) { if (it.status == DropStatus.CLEARED) it.nextStage() else null }
         }
@@ -182,7 +193,11 @@ fun BalanceDropScreen(nav: NavController, vm: PlayViewModel<BalanceDrop>, factor
                             if (id !in game.removable) return@detectTapGestures
                             val next = game.remove(id) ?: return@detectTapGestures
                             val tapped = game.blocks.firstOrNull { it.id == id }
-                            if (tapped != null) shards = shardsOf(tapped, palette[tapped.color % palette.size])
+                            if (tapped != null) {
+                                shards = shardsOf(tapped, palette[tapped.color % palette.size])
+                                // Deeper layers ring higher, so a long descent does not hammer one note.
+                                if (soundOn) sounds.smash(tapped.cells.size, game.layers)
+                            }
                             pop = Pop("+${next.lastGain}", at.x / side, at.y / side)
                             val bonus = next.lastGain - BalanceDrop.BLOCK_POINTS
                             val note = when {
@@ -310,7 +325,7 @@ private fun DrawScope.drawTower(
         val swing = if (!turned) 1f else ((t - TREMBLE) / TURN).coerceIn(0f, 1f)
         if (turned && swing < 1f) {
             // Turn the squares that move about the corner they tip over, whole block and all.
-            val hinge = if (tip!!.dir > 0) Offset((tip.pivot.col + 1) * cell, (tip.pivot.row + 1) * cell)
+            val hinge = if (tip.dir > 0) Offset((tip.pivot.col + 1) * cell, (tip.pivot.row + 1) * cell)
             else Offset(tip.pivot.col * cell, (tip.pivot.row + 1) * cell)
             rotate(tip.dir * tip.turn * smooth(swing), hinge) { squares(tip.origin, fill, outline, cell) }
             return@forEach
