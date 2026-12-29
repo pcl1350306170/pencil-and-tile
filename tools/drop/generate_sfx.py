@@ -5,11 +5,12 @@
 
 Written from scratch with the standard library only — no samples, no third-party
 library — so there is nothing to license and a re-run reproduces the same bytes
-(the noise comes from a seeded generator). 16-bit mono at 44100 Hz, about 85 KB
+(the noise comes from a seeded generator). 16-bit mono at 44100 Hz, about 140 KB
 for all three together.
 
 Each one is built the same way: a handful of decaying modes and filtered noise
-bursts, summed, then normalised to a target peak so the three sit at a sensible
+bursts, summed, doubled with a detuned copy and folded through soft clipping so they
+carry some body, then normalised to a target peak so the three sit at a sensible
 level against one another. The peaks are deliberately below full scale; a sound
 that has to be played over a tablet speaker in a bright room gains nothing from
 being clipped.
@@ -90,6 +91,23 @@ def mix(*parts):
     return out
 
 
+def unison(freq, span, tau, harmonics, detune=0.006, **kwargs):
+    """Two copies a hair apart in pitch. The beating between them is what passes for body
+    in a mono effect, and it costs one extra pass over the samples."""
+    return mix(
+        tone(freq, span, tau, harmonics, **kwargs),
+        scale(tone(freq * (1.0 + detune), span, tau, harmonics, **kwargs), 0.6),
+    )
+
+
+def saturate(part, drive):
+    """Fold the mix through tanh. A synthesised sound is only as thick as the harmonics it
+    was built from, and sines have none; soft clipping conjures the odd ones a real edge
+    would put there, which is most of what "thin" and "warm" actually mean."""
+    top = math.tanh(drive)
+    return [math.tanh(drive * v) / top for v in part]
+
+
 def fade_tail(part, span):
     tail = min(len(part), seconds(span))
     edge = len(part) - tail
@@ -117,48 +135,68 @@ def write(name, samples, peak):
 
 
 def shatter():
-    """A block going out: a low knock for weight, a bright crack, two splinters after it.
+    """A block going out: a knock, a mid-bodied break, bright splinters on top of it.
 
-    The two ringing modes outlast the burst and slide down as they fade. Held at a flat
-    pitch they read as an electronic beep; a falling pitch is what a chipping edge does.
+    Thinness here was the missing middle. A crack is not just treble — the weight of a
+    block comes from the 100-400 Hz ringing of the piece itself, so those modes are rung
+    alongside the noise, and the whole thing is saturated so they carry harmonics. Each
+    mode also runs past five time constants; cutting one off early leaves a click that
+    shows up as a spike across every frequency.
     """
     rng = random.Random(7)
     body = mix(
-        tone(82, 0.10, 0.030),
-        scale(crack(rng, 0.13, 0.028, low=7500), 1.8),
-        scale(tone(1900, 0.16, 0.022, slide=-1.5), 0.45),
-        scale(tone(3650, 0.12, 0.013, slide=-2.5), 0.30),
+        tone(62, 0.30, 0.055),
+        scale(tone(118, 0.28, 0.045), 0.70),
+        scale(tone(320, 0.24, 0.038, slide=-1.0), 0.55),
+        scale(crack(rng, 0.13, 0.028, low=7500), 1.6),
+        scale(crack(rng, 0.09, 0.026, high=1, low=900), 1.4),
+        scale(tone(1900, 0.24, 0.022, slide=-1.5), 0.40),
+        scale(tone(3650, 0.20, 0.013, slide=-2.5), 0.22),
     )
     bits = mix(
-        scale(crack(rng, 0.035, 0.012, low=6000), 0.55),
-        scale(delay(crack(rng, 0.030, 0.010, low=6000), 0.045), 0.30),
-        scale(delay(crack(rng, 0.025, 0.008, low=6000), 0.082), 0.16),
+        scale(crack(rng, 0.035, 0.012, low=4000), 0.26),
+        scale(delay(crack(rng, 0.030, 0.010, low=4000), 0.035), 0.16),
+        scale(delay(crack(rng, 0.025, 0.008, low=3600), 0.070), 0.10),
     )
-    return fade_tail(mix(body, bits), 0.05), 0.62
+    return saturate(fade_tail(mix(body, bits), 0.10), 2.1), 0.62
 
 
 def clear():
-    """A stage cleared: three rising notes on a struck bar, A major, with a soft tail."""
+    """A stage cleared: three rising notes on a struck bar, A major, with a soft tail.
+
+    Integer harmonics are added to the inharmonic ones and every note is doubled an octave
+    below, because a bare bell ring is bright but slight. The notes also ring on longer.
+    """
     rng = random.Random(11)
-    bell = ((1.0, 1.0), (2.76, 0.36), (5.40, 0.14))
-    notes = [tone(f, 0.30, 0.085, bell) for f in (440.0, 554.37, 659.26)]
-    voice = mix(notes[0], delay(notes[1], 0.11), delay(notes[2], 0.22))
+    bell = ((1.0, 1.0), (2.0, 0.52), (2.76, 0.30), (4.07, 0.17), (5.40, 0.10))
+    notes = [
+        mix(
+            unison(f, 0.60, 0.100, bell, attack=0.008),
+            scale(tone(f / 2, 0.60, 0.115, ((1.0, 1.0),), attack=0.012), 0.30),
+        )
+        for f in (440.0, 554.37, 659.26)
+    ]
+    voice = mix(notes[0], delay(notes[1], 0.12), delay(notes[2], 0.24))
     # The breath under the last note sits inside it rather than after it; in the gap on its
     # own it reads as a separate hiss.
-    tail = scale(delay(crack(rng, 0.05, 0.020, high=1, low=2600), 0.245), 0.10)
-    return fade_tail(mix(voice, tail), 0.12), 0.55
+    tail = scale(delay(crack(rng, 0.06, 0.024, high=1, low=2200), 0.26), 0.14)
+    return saturate(fade_tail(mix(voice, tail), 0.18), 1.7), 0.56
 
 
 def stage():
-    """A fresh tower dealt: a short rise, quiet enough to stay a prompt rather than a reward.
+    """A fresh tower dealt: a short rise, quieter than the reward so it stays a prompt.
 
     It starts high enough to carry on a tablet speaker — a sweep from 240 Hz is mostly
-    lost there — and the tick at the head is what marks the exact moment the tower appears.
+    lost there — and runs under an octave below it so the two thicken each other.
     """
     rng = random.Random(13)
-    sweep = tone(420.0, 0.30, 0.130, ((1.0, 1.0), (2.0, 0.22)), slide=2.2)
-    tick = scale(crack(rng, 0.022, 0.006, high=2, low=6500), 0.55)
-    return fade_tail(mix(sweep, tick), 0.10), 0.42
+    layers = ((1.0, 1.0), (2.0, 0.45), (3.0, 0.20))
+    sweep = mix(
+        unison(420.0, 0.46, 0.088, layers, slide=1.8, attack=0.008),
+        scale(tone(210.0, 0.46, 0.090, ((1.0, 1.0),), slide=1.8, attack=0.014), 0.40),
+    )
+    tick = scale(crack(rng, 0.026, 0.008, high=2, low=5200), 0.60)
+    return saturate(fade_tail(mix(sweep, tick), 0.12), 1.6), 0.42
 
 
 def main():
