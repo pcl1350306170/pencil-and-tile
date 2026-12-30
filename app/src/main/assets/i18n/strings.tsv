@@ -3113,3 +3113,51 @@ Stage {0} cleared · +{1} · on to stage {2}	第 {0} 关通过 · +{1} 分 · �
 The hexagon rolled off at stage {0} · {1} points	六边形在第 {0} 关滚出塔外 · 共 {1} 分			
 Tap open-sided blocks out of a stacked tower so it sinks and topples, and roll a hexagon down to the base. Clear the stage and a taller tower is dealt: one row up each stage, a column wider every three.	点掉堆塔里透风的方块，它会下沉或翻倒，把六边形安全送到底座。过一关就换一座更高的塔：每关高一行，每三关宽一列。			
 Every tower is generated from a seed and checked to stand still on its own and to be diggable to the base. Layers pay by height lost, and a clear banks 100 more.	每座塔都由种子生成，并校验它能自己站住、且确实能挖到底座。层数按下降的高度计分，过关另存 100 分。			
+Arithmetic park	口算乐园			
+Ten quick sums	十道快算			
+Drill	练习项			
+Times table	九九乘法			
+Division table	表内除法			
+Add and subtract to 10	10以内加减			
+Multiply and divide to 10	10以内乘除			
+Add and subtract to 100	100以内加减			
+Multiply and divide to 100	100以内乘除			
+Everything mixed	混合运算			
+Pace	节奏			
+Gentle	轻松			
+Steady	标准			
+Sharp	挑战			
+Count down	限时			
+Each card is timed.	每张卡都限时。			
+No clock, no pressure.	不计时，也不催你。			
+Start the ten cards again	这十题再来一遍			
+Card {0} of {1}	第 {0} 张 / 共 {1}			
+Run {0}	连对 {0}			
+{0} of {1} right	答对 {0} / {1}			
+best run {0}	最长连对 {0}			
+{0} choices	{0} 个选项			
+{0} s a card	每题 {0} 秒			
+{0} s left	还剩 {0} 秒			
+Ten quick sums. Tap the answer: a right one pays 10 points and lengthens your run, a wrong one stays on the card beside the correct answer and starts the run over. Gentle prints three choices and gives fourteen seconds a card, Steady four and ten seconds, Sharp five and seven. Turn the count-down off to take your time. The sums come from a seed, so a round you leave is still there when you come back.	十道快算题，点一个答案。答对得 10 分，连对也跟着变长；答错不得分，但卡片会留在原地，把你点的那个和正确答案一起摆出来。轻松档给 3 个选项、每题 14 秒；标准档 4 个选项、10 秒；挑战档 5 个选项、7 秒。把限时关掉就能慢慢想。题目由种子决定，退出再进来还是这十题。			
+Keep going — these get easier with practice.	继续练，这些会越算越顺。			
+Good try. A little more practice and they stick.	已经不错了，再练几轮就记住了。			
+Nice work, nearly all of them.	很棒，几乎全对。			
+Perfect! You know this drill cold.	全对！这一项你已经滚瓜烂熟。			
+Ten quick sums from one drill — times table, division, adding and subtracting to 10 and to 100, multiplying and dividing, and everything mixed — tapped from three, four or five printed choices, with the count-down optional.	从一项练习里出十道快算：九九乘法、表内除法、10以内加减、10以内乘除、100以内加减、100以内乘除，或者全部混合；答案从卡片下面印好的 3、4 或 5 个选项里点，限时可以关掉。			
+A round is dealt from its seed, so leaving one and coming back shows the same cards in the same order. Only a right answer scores, and a wrong one is shown beside it rather than hidden.	一轮题由种子发出，退出再进来还是同样的十张卡、同样的顺序。只有答对才计分，答错会把正确答案一起摆在你点的那个旁边。			
+Ten quick sums, one card at a time, tapped from the choices on the card.	十道快算，一张一张来，从卡片上印好的选项里点。			
+A right answer pays 10 points and lengthens your run; the run is how many you got in a row.	答对一题得 10 分，连对也会变长；连对就是连续答对了几题。			
+A wrong answer pays nothing and starts the run over, but the card stays up so you can see which one was right.	答错不得分，连对也归零，但卡片会留着，让你看清哪一个是正确答案。			
+Gentle prints three choices and gives 14 seconds a card, Steady four and 10 seconds, Sharp five and 7.	轻松档给 3 个选项、每题 14 秒；标准档 4 个选项、10 秒；挑战档 5 个选项、7 秒。			
+Switch the count-down off to keep all ten cards with no clock at all.	把限时关掉，十张卡就完全不计时了。			
+The drill is dealt from a seed, so a round you leave can be come back to.	题目由种子发出，中途退出的一轮还能接着做。			
+Division cards are built backwards from the table, so they always divide exactly.	除法卡是从乘法表倒着造的，所以一定除得尽。			
+Beat your own best run rather than the score: the run is the part that gets hard.	别只盯分数，去破自己的最长连对——连对才是真正难的地方。			
+The card shows a sum and the answers it will accept. This one asks 7 × 8.	卡片上是一道算式，下面就是它接受的答案。这张问的是 7 × 8。			
+Tap the answer you think is right.	点你觉得对的那个答案。			
+56 is right: it glows green, 10 points land and the run becomes 1.	56 是对的：它亮成绿色，进账 10 分，连对变成 1。			
+Every choice on the card can be tapped; only one is right.	卡片上的选项都能点，但只有一个是对的。			
+A wrong tap is just as calm. The one you hit turns red and the right answer shows beside it.	点错了也一样平和：你点的那个变红，正确答案就在它旁边。			
+After a short beat the card turns over and the next one is dealt.	稍停一下，这张卡就翻过去，下一张接着发来。			
+On Gentle the clock is long; switch it off and the card waits for you.	轻松档的时间本来就宽裕；把限时关掉，卡片会一直等你。			
+No timer, four choices to read, and no rush at all.	没有倒计时，四个选项慢慢看，一点也不赶。			

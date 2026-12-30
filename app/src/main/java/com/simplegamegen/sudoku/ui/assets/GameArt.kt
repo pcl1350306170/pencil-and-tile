@@ -562,6 +562,17 @@ fun GameArt(id: GameId, modifier: Modifier = Modifier) {
                 drawPath(hex, Color(0xFFFDF3D8))
                 drawPath(hex, Color(0xFFEF9F27), style = Stroke(2.5f))
             }
+            GameId.ARITHMETIC_PARK -> Canvas(Modifier.size(56.dp)) {
+                drawRoundRect(Color(0xFF24463A), cornerRadius = CornerRadius(8f))
+                val w = size.width
+                // The card: a sum on paper, then the choices under it, the middle one lit.
+                drawRoundRect(Color(0xFFFDF3D8), Offset(w * 0.1f, w * 0.12f), Size(w * 0.8f, w * 0.38f), CornerRadius(5f))
+                drawRect(Color(0xFF8A5A1C), Offset(w * 0.44f, w * 0.2f), Size(w * 0.12f, w * 0.22f))
+                drawRect(Color(0xFF8A5A1C), Offset(w * 0.36f, w * 0.28f), Size(w * 0.28f, w * 0.06f))
+                listOf(Color(0xFF9FB6E8), Color(0xFF5DCAA5), Color(0xFFD8A0B4)).forEachIndexed { i, tint ->
+                    drawRoundRect(tint, Offset(w * (0.1f + 0.28f * i), w * 0.6f), Size(w * 0.22f, w * 0.25f), CornerRadius(4f))
+                }
+            }
             else -> Canvas(Modifier.fillMaxSize()) {
                 val side = minOf(size.width, size.height) * 0.86f
                 val o = Offset((size.width - side) / 2, (size.height - side) / 2)

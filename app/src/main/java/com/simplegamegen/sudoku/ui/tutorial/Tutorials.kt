@@ -79,5 +79,6 @@ object Tutorials {
         GameId.ADD_THEM_UP -> KidsTutorials.addThemUp
         GameId.CALENDAR -> KidsTutorials.calendar
         GameId.BALANCE_DROP -> ArcadeTutorials.balanceDrop
+        GameId.ARITHMETIC_PARK -> KidsTutorials.arithmeticPark
     }
 }

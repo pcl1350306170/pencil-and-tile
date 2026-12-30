@@ -85,7 +85,8 @@ enum class GameId(val title: String, val route: String, val blurb: String, val g
     NUMBER_TICK("Number tick", "kids_tick", "Watch the number climb", GameGroup.KIDS),
     ADD_THEM_UP("Add them up", "kids_accumulate", "Watch a sum grow", GameGroup.KIDS),
     CALENDAR("Perpetual calendar", "calendar", "3000 BC to 3026", GameGroup.KIDS),
-    BALANCE_DROP("Balance drop", "play_BALANCE_DROP", "Steer it down", GameGroup.ARCADE);
+    BALANCE_DROP("Balance drop", "play_BALANCE_DROP", "Steer it down", GameGroup.ARCADE),
+    ARITHMETIC_PARK("Arithmetic park", "play_ARITHMETIC_PARK", "Ten quick sums", GameGroup.KIDS);
 
     /** Variants are reached inside their family rather than duplicated on the home screen. */
     val parent: GameId? get() = when (this) {

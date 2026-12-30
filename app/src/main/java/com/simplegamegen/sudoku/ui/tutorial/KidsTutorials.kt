@@ -210,4 +210,52 @@ internal object KidsTutorials {
             ),
         )
     }
+
+    /** A sum with its printed choices. [tapped] is what was hit, [right] the answer that was right. */
+    private fun cardScene(sum: String, choices: List<String>, tapped: String = "", right: String = "", clock: String = "8 s"): Scene {
+        val items = mutableListOf(
+            Item("sum", 0f, 0f, 4f, 1.05f, Cell(text = sum, fill = Fill.COVER), describe = "The sum $sum"),
+            Item("clock", 0f, 1.2f, 4f, 0.38f, Cell(text = clock, fill = Fill.LIGHT), describe = "Time left on this card"),
+        )
+        choices.forEachIndexed { i, value ->
+            items += Item("c$i", (i % 2) * 2.1f, 1.75f + (i / 2) * 1.05f, 1.9f, 0.9f, Cell(text = value),
+                tone = when (value) { right -> Tone.GOOD; tapped -> Tone.WRONG; else -> Tone.PLAIN },
+                describe = "Answer choice $value")
+        }
+        return Scene(4f, if (choices.size > 2) 3.8f else 2.75f, items, maxUnit = 60)
+    }
+
+    /** Ten quick sums, tapped from the choices printed under the card. */
+    val arithmeticPark: Tutorial get() {
+        val open = cardScene("7 × 8", listOf("54", "56", "58"), clock = "10 s")
+        val hit = cardScene("7 × 8", listOf("54", "56", "58"), tapped = "56", right = "56", clock = "7 s")
+        val missed = cardScene("9 × 6", listOf("54", "56", "64"), tapped = "56", right = "54")
+        val next = cardScene("63 ÷ 9", listOf("6", "7", "8"), clock = "10 s")
+        val slow = cardScene("48 ÷ 6", listOf("6", "7", "8", "9"), clock = "no clock")
+        return Tutorial(
+            GameId.ARITHMETIC_PARK,
+            "Ten quick sums, one card at a time, tapped from the choices on the card.",
+            rules = listOf(
+                "A right answer pays 10 points and lengthens your run; the run is how many you got in a row.",
+                "A wrong answer pays nothing and starts the run over, but the card stays up so you can see which one was right.",
+                "Gentle prints three choices and gives 14 seconds a card, Steady four and 10 seconds, Sharp five and 7.",
+                "Switch the count-down off to keep all ten cards with no clock at all.",
+            ),
+            tips = listOf(
+                "The drill is dealt from a seed, so a round you leave can be come back to.",
+                "Division cards are built backwards from the table, so they always divide exactly.",
+                "Beat your own best run rather than the score: the run is the part that gets hard.",
+            ),
+            steps = listOf(
+                Step("The card shows a sum and the answers it will accept. This one asks 7 × 8.", open),
+                Step("Tap the answer you think is right.", open, tap = setOf("c1"), after = hit,
+                    then = "56 is right: it glows green, 10 points land and the run becomes 1.",
+                    help = "Every choice on the card can be tapped; only one is right."),
+                Step("A wrong tap is just as calm. The one you hit turns red and the right answer shows beside it.", missed),
+                Step("After a short beat the card turns over and the next one is dealt.", next),
+                Step("On Gentle the clock is long; switch it off and the card waits for you.", slow,
+                    then = "No timer, four choices to read, and no rush at all."),
+            ),
+        )
+    }
 }

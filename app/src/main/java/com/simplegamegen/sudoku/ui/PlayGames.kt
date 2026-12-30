@@ -184,6 +184,9 @@ import com.simplegamegen.sudoku.ui.screens.ThreadsScreen
 import com.simplegamegen.sudoku.physics.BalanceDrop
 import com.simplegamegen.sudoku.physics.BalanceDropCodec
 import com.simplegamegen.sudoku.ui.screens.BalanceDropScreen
+import com.simplegamegen.sudoku.calc.ArithmeticPark
+import com.simplegamegen.sudoku.calc.ArithmeticParkCodec
+import com.simplegamegen.sudoku.ui.screens.ArithmeticParkScreen
 
 fun <S> codecOf(encode: (S) -> String, decode: (String) -> S?): GameCodec<S> = object : GameCodec<S> {
     override fun encode(state: S) = encode(state)
@@ -500,5 +503,8 @@ fun NavGraphBuilder.playGames(nav: NavController, store: ArcadeStore, factory: P
     }
     composable(GameId.BALANCE_DROP.route) {
         BalanceDropScreen(nav, playModel<BalanceDrop>(GameId.BALANCE_DROP, store, codecOf(BalanceDropCodec::encode, BalanceDropCodec::decode)), factory)
+    }
+    composable(GameId.ARITHMETIC_PARK.route) {
+        ArithmeticParkScreen(nav, playModel<ArithmeticPark>(GameId.ARITHMETIC_PARK, store, codecOf(ArithmeticParkCodec::encode, ArithmeticParkCodec::decode)), factory)
     }
 }
