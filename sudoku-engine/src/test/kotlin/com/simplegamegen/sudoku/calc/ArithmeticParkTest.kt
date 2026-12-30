@@ -1,7 +1,6 @@
 package com.simplegamegen.sudoku.calc
 
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -61,39 +60,71 @@ class ArithmeticParkTest {
         }
     }
 
-    @Test fun `a hit scores and keeps the run, a miss costs only the run`() {
-        val game = round()
-        val hit = game.pick(game.card.answer)
-        assertEquals(ArithmeticPark.POINTS, hit.score)
-        assertEquals(1, hit.right)
-        assertEquals(1, hit.streak)
-        assertEquals(1, hit.bestStreak)
-        assertEquals(true, hit.lastHit)
+    @Test fun `changing the pace keeps the same sums on the table`() {
+        for (mode in ArithmeticPark.MODES.indices) {
+            for (index in 0 until ArithmeticPark.QUESTIONS) {
+                val gentle = ArithmeticPark.deal(4_242L, mode, 0, index)
+                val sharp = ArithmeticPark.deal(4_242L, mode, 2, index)
+                assertEquals(gentle.a to gentle.b to gentle.op, sharp.a to sharp.b to sharp.op, "same card $mode/$index")
+                assertEquals(gentle.answer, sharp.answer)
+                assertEquals(3, gentle.options.size, "a gentler pace prints fewer choices")
+                assertEquals(5, sharp.options.size)
+            }
+        }
+    }
 
-        val missed = hit.pick(hit.card.let { c -> c.options.first { it != c.answer } })
+    @Test fun `a tap marks the card and turning it scores`() {
+        val game = round()
+        val card = game.card
+        val marked = game.pick(card.answer)
+        assertEquals(card.answer, marked.picked)
+        assertEquals(0, marked.asked, "the card stays face up")
+        assertEquals(0, marked.score, "nothing scores until the card turns")
+        assertEquals(true, marked.lastHit)
+        assertEquals(marked, marked.pick(card.options.first { it != card.answer }), "a settled card ignores a second tap")
+
+        val turned = marked.turn()
+        assertEquals(1, turned.asked)
+        assertEquals(ArithmeticPark.POINTS, turned.score)
+        assertEquals(1, turned.right)
+        assertEquals(1, turned.streak)
+        assertEquals(1, turned.bestStreak)
+        assertNull(turned.picked, "the next card comes up blank")
+
+        val missed = turned.pick(turned.card.let { c -> c.options.first { it != c.answer } }).turn()
         assertEquals(ArithmeticPark.POINTS, missed.score, "a miss never takes points back")
         assertEquals(1, missed.right)
         assertEquals(0, missed.streak, "the run breaks")
         assertEquals(1, missed.bestStreak, "the best run is remembered")
-        assertEquals(false, missed.lastHit)
+    }
+
+    @Test fun `an untouched card cannot be turned`() {
+        val game = round()
+        assertEquals(game, game.turn())
+        assertEquals(game, game.pick(999_999), "a choice that is not printed is ignored")
     }
 
     @Test fun `a round ends after ten cards and then ignores taps`() {
         var game = round()
-        repeat(ArithmeticPark.QUESTIONS) { game = game.pick(game.card.answer) }
+        repeat(ArithmeticPark.QUESTIONS) { game = game.pick(game.card.answer).turn() }
         assertEquals(ParkStatus.DONE, game.status)
         assertEquals(ArithmeticPark.QUESTIONS * ArithmeticPark.POINTS, game.score)
         assertEquals(game, game.pick(game.card.options.first()))
+        assertEquals(game, game.turn())
         assertEquals(game, game.timeout())
     }
 
-    @Test fun `the clock only runs on a timed round`() {
+    @Test fun `the clock marks a miss and only runs on a timed round`() {
         val timed = round(timed = true)
         assertEquals(ArithmeticPark.SECONDS[1], timed.seconds)
         val late = timed.timeout()
-        assertEquals(1, late.asked)
-        assertEquals(0, late.score)
+        assertEquals(ArithmeticPark.MISSED, late.picked)
         assertEquals(false, late.lastHit)
+        assertEquals(0, late.asked, "the card still has to be turned over")
+        val turned = late.turn()
+        assertEquals(1, turned.asked)
+        assertEquals(0, turned.score)
+        assertEquals(late, timed.timeout(), "marking the same card twice changes nothing")
 
         val relaxed = round(timed = false)
         assertEquals(relaxed, relaxed.timeout(), "an untimed round cannot run out")
@@ -111,7 +142,7 @@ class ArithmeticParkTest {
         repeat(ArithmeticPark.QUESTIONS) { index ->
             val card = game.card
             val pick = if (index < right) card.answer else card.options.first { it != card.answer }
-            game = game.pick(pick)
+            game = game.pick(pick).turn()
         }
         return game
     }
@@ -123,7 +154,9 @@ class ArithmeticParkTest {
         assertEquals(done, ArithmeticParkCodec.decode(ArithmeticParkCodec.encode(done)))
         val fresh = round()
         assertEquals(fresh, ArithmeticParkCodec.decode(ArithmeticParkCodec.encode(fresh)))
-        assertFalse(ArithmeticParkCodec.encode(fresh).isEmpty())
+        // A face-up card has to survive a restart, or the child loses the answer they just gave.
+        val marked = fresh.pick(fresh.card.answer)
+        assertEquals(marked, ArithmeticParkCodec.decode(ArithmeticParkCodec.encode(marked)))
 
         val text = ArithmeticParkCodec.encode(fresh)
         assertNull(ArithmeticParkCodec.decode("nonsense"))
@@ -132,8 +165,9 @@ class ArithmeticParkTest {
         assertNull(ArithmeticParkCodec.decode(text.replaceFirst("^1".toRegex(), "2")))
         assertNull(ArithmeticParkCodec.decode(text.split('\n').dropLast(1).joinToString("\n")))
         // Only a card that has been answered carries a hit flag to corrupt.
-        val answered = ArithmeticParkCodec.encode(round().pick(round().card.answer))
-        assertNull(ArithmeticParkCodec.decode(answered.replace("\ntrue", "\nmaybe")))
-        assertEquals(1, round().pick(round().card.answer).asked, "the flag needs an answered round")
+        val game = round()
+        val flagged = game.pick(game.card.answer)
+        assertNotNull(flagged.picked)
+        assertNull(ArithmeticParkCodec.decode(ArithmeticParkCodec.encode(flagged).replace("\ntrue", "\nmaybe")))
     }
 }

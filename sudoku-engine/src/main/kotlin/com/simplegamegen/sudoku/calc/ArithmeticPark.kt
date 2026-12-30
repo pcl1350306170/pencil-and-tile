@@ -14,9 +14,13 @@ enum class ParkStatus { PLAYING, DONE }
  * Arithmetic park: ten quick sums from one drill, tapped answer-first.
  *
  * A round is fully determined by its [seed], [mode], [pace] and how many cards have been turned
- * over, so nothing but those four numbers has to be saved — and undo, replay and a rebuilt board all
- * land on the same card. The web version this came from shuffled a fresh question whenever it
- * felt like it, which no save could have caught up with.
+ * over, so nothing but those numbers has to be saved — and undo, replay and a rebuilt board all
+ * land on the same card. The web version this came from shuffled a fresh question whenever it felt
+ * like it, which no save could have caught up with.
+ *
+ * Answering is two steps on purpose: [pick] marks the card and leaves it face up so the child can
+ * see what was tapped beside what was right, and [turn] moves on. One step would have flipped the
+ * card before anyone could read it.
  */
 data class ArithmeticPark(
     val seed: Long,
@@ -31,6 +35,8 @@ data class ArithmeticPark(
     val status: ParkStatus = ParkStatus.PLAYING,
     /** Whether the last card was hit, so the screen can flash the right colour once. */
     val lastHit: Boolean? = null,
+    /** The choice tapped on the face-up card, [MISSED] for a card the clock ran out on, or null. */
+    val picked: Int? = null,
 ) {
     init {
         require(mode in MODES.indices) { "unknown drill $mode" }
@@ -39,6 +45,7 @@ data class ArithmeticPark(
         require(score >= 0 && right >= 0 && right <= asked) { "points can't be negative" }
         require(streak >= 0 && bestStreak >= streak) { "the run cannot beat its own best" }
         require(score == POINTS * right) { "only a hit scores" }
+        require(picked == null || picked >= MISSED) { "a marked card holds a choice or a miss" }
     }
 
     /** The card being answered now. */
@@ -57,16 +64,25 @@ data class ArithmeticPark(
         else -> 0
     }
 
-    /** Answers the card. A miss costs the run but never the points already won. */
+    /** True once a choice (or the clock) has settled the face-up card. */
+    val answered: Boolean get() = picked != null
+
+    /** Marks the tapped choice and leaves the card face up. Ignored once the card is settled. */
     fun pick(option: Int): ArithmeticPark {
-        if (status != ParkStatus.PLAYING || option !in card.options) return this
-        return advance(option == card.answer)
+        if (status != ParkStatus.PLAYING || picked != null || option !in card.options) return this
+        return copy(picked = option, lastHit = option == card.answer)
     }
 
-    /** The clock reaching zero counts as a miss, with no choice attached to it. */
+    /** The clock reaching zero settles the card as a miss, with no choice attached to it. */
     fun timeout(): ArithmeticPark {
-        if (status != ParkStatus.PLAYING || !timed) return this
-        return advance(false)
+        if (status != ParkStatus.PLAYING || !timed || picked != null) return this
+        return copy(picked = MISSED, lastHit = false)
+    }
+
+    /** Turns the settled card over, scoring it and dealing the next. */
+    fun turn(): ArithmeticPark {
+        if (status != ParkStatus.PLAYING || picked == null) return this
+        return advance(picked == card.answer)
     }
 
     private fun advance(hit: Boolean): ArithmeticPark {
@@ -80,13 +96,15 @@ data class ArithmeticPark(
             bestStreak = maxOf(bestStreak, run),
             status = if (turned >= QUESTIONS) ParkStatus.DONE else status,
             lastHit = hit,
+            picked = null,
         )
     }
 
     companion object {
-        /** Cards per round, points per hit, and the four grades [verdict] walks through. */
+        /** Cards per round, points per hit, and the mark a timed-out card carries. */
         const val QUESTIONS = 10
         const val POINTS = 10
+        const val MISSED = -1
 
         /** What the round drills. Order matches the home screen's sheet. */
         val MODES = listOf(
@@ -117,9 +135,13 @@ data class ArithmeticPark(
             return game
         }
 
-        /** The [index]th card of a round. Deterministic in [seed], [mode], [pace] and [index]. */
+        /**
+         * The [index]th card of a round. The sums come from [seed], [mode] and [index] alone — the
+         * pace only changes how many choices are printed — so switching pace mid-round keeps the
+         * same cards on the table.
+         */
         fun deal(seed: Long, mode: Int, pace: Int, index: Int): Card {
-            val random = Random(seed * 1_000_003L + mode * 4_099L + pace * 97L + index * 131L)
+            val random = Random(seed * 1_000_003L + mode * 4_099L + index * 131L)
             val sum = ask(mode, random)
             return sum.copy(options = choices(sum.answer, mode, pace, random))
         }
@@ -200,17 +222,18 @@ data class ArithmeticPark(
     }
 }
 
-/** Versioned text save: four numbers fix the round, four more say how far it has got. */
+/** Versioned text save: four numbers fix the round, the rest say how far it has got. */
 object ArithmeticParkCodec {
     fun encode(g: ArithmeticPark): String = listOf(
         "1", g.seed.toString(), g.mode.toString(), g.pace.toString(), if (g.timed) "1" else "0",
         g.asked.toString(), g.score.toString(), g.right.toString(),
         "${g.streak},${g.bestStreak}", g.status.name, (g.lastHit?.toString() ?: "-"),
+        g.picked?.toString() ?: "-",
     ).joinToString("\n")
 
     fun decode(text: String): ArithmeticPark? = try {
         val lines = text.split('\n')
-        require(lines.size == 11 && lines[0] == "1")
+        require(lines.size == 12 && lines[0] == "1")
         val run = lines[8].split(',')
         require(run.size == 2)
         ArithmeticPark(
@@ -225,6 +248,7 @@ object ArithmeticParkCodec {
             bestStreak = run[1].toInt(),
             status = ParkStatus.valueOf(lines[9]),
             lastHit = when (lines[10]) { "true" -> true; "false" -> false; "-" -> null; else -> return null },
+            picked = if (lines[11] == "-") null else lines[11].toInt(),
         )
     } catch (_: IllegalArgumentException) {
         null
