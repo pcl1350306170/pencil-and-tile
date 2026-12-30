@@ -35,8 +35,8 @@ class SudokuApp : Application() {
     val appearance by lazy { DataStoreAppearance(appearanceDataStore) }
     /** On-device sentence model for Word Meaning, loaded on first use. */
     val meaningModel by lazy { com.simplegamegen.sudoku.data.MeaningModel(this) }
-    /** The Balance drop cues, opened the first time a tower is played. */
-    val dropSounds by lazy { com.simplegamegen.sudoku.ui.assets.DropSounds(this) }
+    /** The short cues the toy games play, opened the first time one of them is reached. */
+    val sounds by lazy { com.simplegamegen.sudoku.ui.assets.SoundCues(this) }
     val player by lazy { PlayerService(DataStorePlayer(playerDataStore), MainScope()) }
 
     val database: SudokuDatabase by lazy {

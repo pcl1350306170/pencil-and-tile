@@ -5,16 +5,16 @@ import android.media.AudioAttributes
 import android.media.SoundPool
 
 /**
- * The short cues Balance drop plays, loaded once for the whole app session.
+ * The short cues the toy games play, loaded once for the whole app session.
  *
- * The wav files are packed into the apk uncompressed, so SoundPool can stream them straight out of
+ * The wav files are packed into the apk uncompressed, so SoundPool can read them straight out of
  * the archive through a file descriptor rather than needing a copy in the cache directory. They are
- * synthesised by tools/drop/generate_sfx.py, which keeps them free of any licensing question.
+ * synthesised by tools/sfx/generate_sfx.py, which keeps them free of any licensing question.
  *
- * Overlap is expected: a quick run smashes blocks faster than one cue finishes, so the pool holds a
- * few more streams than there are sounds.
+ * Overlap is expected: a quick run smashes blocks or answers cards faster than one cue finishes, so
+ * the pool holds more streams than there are sounds.
  */
-class DropSounds(context: Context) {
+class SoundCues(context: Context) {
     private val pool = SoundPool.Builder()
         .setMaxStreams(6)
         .setAudioAttributes(
@@ -40,6 +40,12 @@ class DropSounds(context: Context) {
     /** A fresh tower has been dealt. */
     fun dealt() = play(STAGE)
 
+    /** A right answer. Quieter than the rest, because a round fires it ten times. */
+    fun right() = play(RIGHT)
+
+    /** A miss, or a clock that ran out. Dull rather than harsh. */
+    fun wrong() = play(WRONG)
+
     /** [pitch] stretches the cue, within the range SoundPool accepts. */
     private fun play(name: String, pitch: Float = 1f) {
         val id = ids[name] ?: return
@@ -50,8 +56,11 @@ class DropSounds(context: Context) {
         private const val SHATTER = "shatter"
         private const val CLEAR = "clear"
         private const val STAGE = "stage"
+        private const val RIGHT = "right"
+        private const val WRONG = "wrong"
         private val CUES = mapOf(
-            SHATTER to "drop/shatter.wav", CLEAR to "drop/clear.wav", STAGE to "drop/stage.wav",
+            SHATTER to "sfx/shatter.wav", CLEAR to "sfx/clear.wav", STAGE to "sfx/stage.wav",
+            RIGHT to "sfx/right.wav", WRONG to "sfx/wrong.wav",
         )
     }
 }

@@ -106,7 +106,7 @@ fun BalanceDropScreen(nav: NavController, vm: PlayViewModel<BalanceDrop>, factor
         val palette = bandColors(c)
         // The cues live on the app so they are opened once, and honour the appearance setting.
         val app = LocalContext.current.applicationContext as SudokuApp
-        val sounds = app.dropSounds
+        val sounds = app.sounds
         val soundOn by app.appearance.settings.map { it.soundOn }.collectAsStateWithLifecycle(true)
         // The move is worked out at once; the picture replays it so the fall can be seen.
         var from by remember { mutableStateOf(game) }

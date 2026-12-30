@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Synthesised sound effects for Balance drop: shatter, clear, stage.
+"""Synthesised cues for the toy games: shatter, clear, stage, right, wrong.
 
     python tools/drop/generate_sfx.py
 
 Written from scratch with the standard library only — no samples, no third-party
 library — so there is nothing to license and a re-run reproduces the same bytes
-(the noise comes from a seeded generator). 16-bit mono at 44100 Hz, about 140 KB
-for all three together.
+(the noise comes from a seeded generator). 16-bit mono at 44100 Hz, about 180 KB
+for all five together.
 
 Each one is built the same way: a handful of decaying modes and filtered noise
 bursts, summed, doubled with a detuned copy and folded through soft clipping so they
@@ -24,7 +24,7 @@ import wave
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
-OUT = os.path.join(REPO, "app", "src", "main", "assets", "drop")
+OUT = os.path.join(REPO, "app", "src", "main", "assets", "sfx")
 
 RATE = 44100
 
@@ -199,11 +199,36 @@ def stage():
     return saturate(fade_tail(mix(sweep, tick), 0.12), 1.6), 0.42
 
 
+def right():
+    """A correct tap: two rising notes, short enough to fire again a second later.
+
+    This one plays ten times a round, so it stays quiet and thin — a fanfare on every
+    answer would turn a drill into noise.
+    """
+    bell = ((1.0, 1.0), (2.0, 0.40), (3.01, 0.14))
+    notes = [tone(f, 0.17, 0.032, bell, attack=0.006) for f in (659.26, 987.77)]
+    voice = mix(notes[0], delay(notes[1], 0.075))
+    return saturate(fade_tail(voice, 0.04), 1.5), 0.40
+
+
+def wrong():
+    """A miss: a low, slightly beating pair. Dull rather than harsh, since a child just tried."""
+    rng = random.Random(19)
+    body = mix(
+        tone(196.0, 0.24, 0.045, ((1.0, 1.0), (2.0, 0.18))),
+        scale(tone(207.7, 0.24, 0.045, ((1.0, 0.8),)), 0.7),   # a semitone apart: the wobble
+        scale(delay(crack(rng, 0.03, 0.012, high=1, low=1400), 0.02), 0.35),
+    )
+    return saturate(fade_tail(body, 0.06), 1.4), 0.34
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     write("shatter.wav", *shatter())
     write("clear.wav", *clear())
     write("stage.wav", *stage())
+    write("right.wav", *right())
+    write("wrong.wav", *wrong())
     print(f"\nwrote to {os.path.relpath(OUT, REPO)}")
 
 
